@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const testDir = mkdtempSync(join(tmpdir(), 'labmate-test-'));
+process.env.LABMATE_DATA_DIR = testDir;
+const { extractDocument, makeChunks } = await import('../src/server/documents.ts');
+const { rankChunks, vectorBuffer } = await import('../src/server/embedding.ts');
+const { createApp } = await import('../src/server/app.ts');
+const { db } = await import('../src/server/db.ts');
+
+const fixture = (name: string) => readFileSync(join(process.cwd(), 'tests/fixtures', name));
+const fakeEmbed = async (text: string) => new Float32Array([text.length % 17 + 1, [...text].filter(char => /[\u4e00-\u9fff]/.test(char)).length + 1, 1]);
+const fakeModel = async (system: string, user: string): Promise<unknown> => {
+  if (system.includes('Manual Agent')) {
+    const source = user.match(/\[([0-9a-f-]{36})\]/)?.[1];
+    return { goal: '读取文件并统计行数', prerequisites: ['Python'], steps: [{ id: 'step-1', title: '编写程序', instruction: '读取 input.txt 并统计行数', check: '输出正确的行数', sourceChunkIds: [source] }], acceptanceCriteria: ['输出正确的行数'], pitfalls: [] };
+  }
+  if (system.includes('结合 Manual')) {
+    const input = JSON.parse(user);
+    return { rationale: '根据当前环境加入文件创建步骤', plan: { ...input.plan, steps: [...input.plan.steps, { id: 'step-2', title: '创建输入文件', instruction: '创建 input.txt', check: '文件存在', sourceChunkIds: [] }] } };
+  }
+  if (system.includes('Review Agent')) return { summary: '完成了实验中的部分步骤，并记录了报错。', strengths: ['记录了执行进度'], weaknesses: ['需要检查文件路径'], suggestions: ['复习相对路径'] };
+  const input = JSON.parse(user);
+  return { answer: '请检查文件路径。', suggestedActions: ['确认 input.txt 位于当前目录'], referenceChunkIds: [input.evidence[0]?.id], inference: '路径问题需根据你的本机环境确认。', errorCategory: input.kind === 'debug' ? '环境问题' : null };
+};
+
+test('PDF 和 DOCX 解析保留出处；向量检索按相似度排序', async () => {
+  const docx = await extractDocument('manual.docx', fixture('manual.docx'));
+  const pdf = await extractDocument('manual.pdf', fixture('manual.pdf'));
+  assert.ok(docx.some(item => item.text.includes('统计行数')));
+  assert.ok(docx[0].locator.startsWith('段落'));
+  assert.ok(pdf[0].text.includes('Python file handling lab'));
+  assert.equal(pdf[0].locator, '第 1 页');
+  const chunks = makeChunks('manual-1', docx);
+  chunks.forEach((chunk, index) => chunk.embedding = vectorBuffer(new Float32Array(index === 0 ? [1, 0] : [0, 1])));
+  assert.equal(rankChunks(new Float32Array([1, 0]), chunks, 1)[0].id, chunks[0].id);
+});
+
+test('完整实验闭环可恢复状态，模型仅分析代码', async () => {
+  const app = await createApp({ caller: fakeModel, embedder: fakeEmbed });
+  const boundary = 'labmate-test-boundary';
+  const payload = Buffer.concat([
+    Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="manual.docx"\r\nContent-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document\r\n\r\n`),
+    fixture('manual.docx'), Buffer.from(`\r\n--${boundary}--\r\n`),
+  ]);
+  const upload = await app.inject({ method: 'POST', url: '/api/manuals', headers: { 'content-type': `multipart/form-data; boundary=${boundary}` }, payload });
+  assert.equal(upload.statusCode, 200, upload.body);
+  const manualId = upload.json().id;
+  const brokenApp = await createApp({ caller: async () => { throw new Error('模型暂不可用'); }, embedder: fakeEmbed });
+  const failedCreate = await brokenApp.inject({ method: 'POST', url: '/api/experiments', payload: { manualId, title: '失败的实验', environment: '' } });
+  assert.equal(failedCreate.statusCode, 503);
+  assert.equal((await brokenApp.inject({ method: 'GET', url: '/api/experiments' })).json().length, 0);
+  await brokenApp.close();
+  const create = await app.inject({ method: 'POST', url: '/api/experiments', payload: { manualId, title: '文件处理实验', environment: 'macOS, Python 3.11' } });
+  assert.equal(create.statusCode, 200, create.body);
+  const experimentId = create.json().id;
+  const firstStep = create.json().plan.steps[0];
+  assert.ok(firstStep.sourceChunkIds.length);
+  const progress = await app.inject({ method: 'PATCH', url: `/api/experiments/${experimentId}/steps/${firstStep.id}`, payload: { done: true, note: '得到正确的行数' } });
+  assert.equal(progress.statusCode, 200, progress.body);
+  const debug = await app.inject({ method: 'POST', url: `/api/experiments/${experimentId}/messages`, payload: { kind: 'debug', question: '为何找不到文件？', code: 'process.exit(1)', errorLog: 'FileNotFoundError' } });
+  assert.equal(debug.statusCode, 200, debug.body);
+  assert.equal(debug.json().errorCategory, '环境问题');
+  assert.ok(debug.json().sources.length);
+  const revision = await app.inject({ method: 'POST', url: `/api/experiments/${experimentId}/messages`, payload: { kind: 'revision', question: '先创建输入文件' } });
+  assert.equal(revision.statusCode, 200, revision.body);
+  const apply = await app.inject({ method: 'POST', url: `/api/experiments/${experimentId}/revisions/${revision.json().revisionId}/apply` });
+  assert.equal(apply.statusCode, 200, apply.body);
+  assert.equal(apply.json().currentVersion, 2);
+  const reopened = await app.inject({ method: 'GET', url: `/api/experiments/${experimentId}` });
+  assert.equal(reopened.json().progress[firstStep.id].done, true);
+  assert.equal(reopened.json().messages[0].code, 'process.exit(1)');
+  assert.equal(reopened.json().versions.length, 2);
+  const finish = await app.inject({ method: 'POST', url: `/api/experiments/${experimentId}/finish` });
+  assert.equal(finish.statusCode, 200, finish.body);
+  assert.equal(finish.json().completed, 1);
+  assert.equal(finish.json().total, 2);
+  assert.equal(finish.json().errorCounts['环境问题'], 1);
+  const completed = await app.inject({ method: 'GET', url: `/api/experiments/${experimentId}` });
+  assert.equal(completed.json().status, 'finished');
+  assert.equal(completed.json().report.completed, 1);
+  const second = await app.inject({ method: 'POST', url: '/api/experiments', payload: { manualId, title: '进行中的实验', environment: '' } });
+  assert.equal(second.statusCode, 200, second.body);
+  const activeId = second.json().id;
+  assert.equal((await app.inject({ method: 'DELETE', url: `/api/experiments/${activeId}` })).statusCode, 200);
+  assert.equal((await app.inject({ method: 'GET', url: `/api/experiments/${activeId}` })).statusCode, 404);
+  assert.equal((await app.inject({ method: 'GET', url: '/api/experiments' })).json().length, 1);
+  assert.equal((await app.inject({ method: 'DELETE', url: `/api/experiments/${experimentId}` })).statusCode, 200);
+  assert.equal((await app.inject({ method: 'DELETE', url: `/api/experiments/${experimentId}` })).statusCode, 404);
+  assert.equal((await app.inject({ method: 'GET', url: '/api/experiments' })).json().length, 0);
+  for (const table of ['versions', 'step_progress', 'messages', 'revisions', 'reports']) {
+    assert.equal((db.prepare(`SELECT COUNT(*) AS count FROM ${table} WHERE experiment_id = ?`).get(experimentId) as { count: number }).count, 0);
+  }
+  assert.equal((await app.inject({ method: 'GET', url: '/api/manuals' })).json().length, 1);
+  await app.close();
+});
+
+process.on('exit', () => { db.close(); rmSync(testDir, { recursive: true, force: true }); });
