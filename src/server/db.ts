@@ -1,7 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { config } from './config.js';
-import type { Chunk } from './schema.js';
 
 export const db = new DatabaseSync(join(config.dataDir, 'labmate.sqlite'));
 db.exec(`
@@ -18,6 +17,29 @@ CREATE TABLE IF NOT EXISTS experiments (
   id TEXT PRIMARY KEY, manual_id TEXT NOT NULL REFERENCES manuals(id), title TEXT NOT NULL,
   environment TEXT NOT NULL, current_version INTEGER NOT NULL DEFAULT 1,
   status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS courses (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE, built_in INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS experiment_courses (
+  experiment_id TEXT NOT NULL REFERENCES experiments(id) ON DELETE CASCADE,
+  course_id TEXT NOT NULL REFERENCES courses(id),
+  PRIMARY KEY (experiment_id, course_id)
+);
+CREATE TABLE IF NOT EXISTS course_documents (
+  id TEXT PRIMARY KEY, course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS course_documents_by_course ON course_documents(course_id);
+CREATE TABLE IF NOT EXISTS course_chunks (
+  id TEXT PRIMARY KEY, document_id TEXT NOT NULL REFERENCES course_documents(id) ON DELETE CASCADE,
+  locator TEXT NOT NULL, content TEXT NOT NULL, embedding BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS course_chunks_by_document ON course_chunks(document_id);
+CREATE TABLE IF NOT EXISTS course_builtin_vectors (
+  course_id TEXT NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  card_id TEXT NOT NULL, version TEXT NOT NULL, embedding BLOB NOT NULL,
+  PRIMARY KEY (course_id, card_id)
 );
 CREATE TABLE IF NOT EXISTS versions (
   id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiments(id) ON DELETE CASCADE,
@@ -39,22 +61,41 @@ CREATE TABLE IF NOT EXISTS revisions (
   base_version INTEGER NOT NULL, plan_json TEXT NOT NULL, rationale TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS revision_course_references (
+  revision_id TEXT PRIMARY KEY REFERENCES revisions(id) ON DELETE CASCADE,
+  references_json TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS reports (
   experiment_id TEXT PRIMARY KEY REFERENCES experiments(id) ON DELETE CASCADE,
   report_json TEXT NOT NULL, created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS code_analyses (
+  id TEXT PRIMARY KEY,
+  experiment_id TEXT NOT NULL REFERENCES experiments(id) ON DELETE CASCADE,
+  workspace_path TEXT NOT NULL,
+  question TEXT NOT NULL,
+  files_json TEXT NOT NULL,
+  result_json TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 `);
 
-type Row = Record<string, unknown>;
+type SqlValue = string | number | Uint8Array | null;
+type Row = Record<string, SqlValue>;
 export const now = () => new Date().toISOString();
 export const id = () => crypto.randomUUID();
-export const get = (sql: string, ...values: (string | number)[]) => db.prepare(sql).get(...values) as Row | undefined;
-export const all = (sql: string, ...values: (string | number)[]) => db.prepare(sql).all(...values) as Row[];
-export const run = (sql: string, ...values: (string | number | Buffer)[]) => db.prepare(sql).run(...values);
+export const get = <T extends Row = Row>(sql: string, ...values: SqlValue[]) => db.prepare(sql).get(...values) as T | undefined;
+export const all = <T extends Row = Row>(sql: string, ...values: SqlValue[]) => db.prepare(sql).all(...values) as T[];
+export const run = (sql: string, ...values: SqlValue[]) => db.prepare(sql).run(...values);
 
-export function chunksForManual(manualId: string): Chunk[] {
-  return all('SELECT id, manual_id, locator, content, embedding FROM chunks WHERE manual_id = ?', manualId).map(row => ({
-    id: String(row.id), manualId: String(row.manual_id), locator: String(row.locator),
-    content: String(row.content), embedding: row.embedding as Buffer,
-  }));
+export function transaction<T>(write: () => T): T {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result = write();
+    db.exec('COMMIT');
+    return result;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
 }

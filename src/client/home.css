@@ -1,0 +1,287 @@
+.home-heading {
+  margin-bottom: 25px;
+}
+
+.home-heading h1 {
+  margin: 0;
+}
+
+.home-grid {
+  grid-template:
+    "experiments setup" auto
+    "library setup" 1fr / minmax(0, 1.2fr) minmax(335px, .85fr);
+  gap: 22px 26px;
+}
+
+.home-grid > .experiments-section {
+  grid-area: experiments;
+  min-width: 0;
+}
+
+.home-grid > .setup {
+  grid-area: setup;
+  min-width: 0;
+  scroll-margin-top: 86px;
+}
+
+.home-grid > .course-library {
+  grid-area: library;
+  min-width: 0;
+  margin-top: 0;
+}
+
+.home-grid .section-head {
+  margin-bottom: 16px;
+}
+
+.home-grid .section-head h2 {
+  margin: 0;
+}
+
+.course-library .section-head p {
+  margin-top: 4px;
+}
+
+.home .overview-strip {
+  padding-block: 15px;
+  margin-bottom: 23px;
+  background: #fbfcfa;
+}
+
+.home .overview-item strong {
+  font-size: 21px;
+}
+
+.home .overview-item div > span {
+  margin-top: 3px;
+}
+
+.home .experiment-toolbar {
+  margin-bottom: 12px;
+}
+
+.home .experiment-row {
+  padding-block: 14px;
+}
+
+.home .experiment-icon {
+  width: 41px;
+  height: 43px;
+}
+
+.home .experiment-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.home .experiment-date {
+  display: block;
+  margin-top: 5px;
+}
+
+.home .experiment-open .pill {
+  display: inline-flex;
+}
+
+.home .experiment-delete {
+  opacity: .72;
+}
+
+.home .experiment-delete:hover:not(:disabled),
+.home .experiment-delete:focus-visible {
+  opacity: 1;
+}
+
+.home .experiment-empty {
+  min-height: 154px;
+  padding: 23px 16px;
+}
+
+.home .experiment-empty .empty-icon {
+  width: 43px;
+  height: 43px;
+  border-radius: 12px;
+}
+
+.home .experiment-empty h3 {
+  margin: 10px 0 4px;
+}
+
+.home .setup-flow {
+  margin-bottom: 16px;
+}
+
+.home .source-tabs {
+  margin-bottom: 11px;
+}
+
+.home .upload-zone {
+  min-height: 79px;
+  padding: 13px;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 11px;
+  text-align: left;
+}
+
+.home .upload-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+}
+
+.upload-zone-label {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.home .file-selection-status {
+  justify-content: flex-end;
+  padding-top: 3px;
+}
+
+.home .field {
+  margin-top: 14px;
+}
+
+.home .field > span {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 6px;
+}
+
+.home .field textarea {
+  display: block;
+  min-height: 64px;
+}
+
+.home .field.manual-field {
+  margin-top: 0;
+}
+
+.home .course-picker {
+  margin-top: 15px;
+}
+
+.home .course-options {
+  gap: 4px;
+  max-height: 172px;
+  padding: 5px;
+  border: 1px solid #e5ece2;
+  border-radius: 9px;
+  background: #f8faf7;
+}
+
+.home .course-option {
+  min-height: 35px;
+  padding: 6px 8px;
+  gap: 8px;
+  border-color: transparent;
+  line-height: 1.4;
+}
+
+.home .course-option:has(input:enabled) {
+  cursor: pointer;
+}
+
+.home .course-option:hover:has(input:enabled:not(:checked)) {
+  background: #edf3ea;
+}
+
+.home .course-option:has(input:checked) {
+  color: var(--green-dark);
+  border-color: #c4d8bf;
+  background: #eaf3e7;
+}
+
+.home .course-option:has(input:focus-visible) {
+  outline: 2px solid #78aa8a;
+  outline-offset: 1px;
+}
+
+.home .course-option input {
+  width: 14px;
+  height: 14px;
+}
+
+.home .setup > .button.primary {
+  margin-top: 17px;
+}
+
+.home .setup > .button.primary:disabled:not(:has(.spinner)) {
+  background: #e8efea;
+  color: #5f7467;
+  opacity: 1;
+  box-shadow: none;
+}
+
+.home .course-library form {
+  max-width: none;
+}
+
+.course-library input[type="file"] {
+  padding: 7px;
+}
+
+.course-library input::file-selector-button {
+  margin-right: 9px;
+  padding: 6px 9px;
+  border: none;
+  border-radius: 5px;
+  background: #edf3ea;
+  color: var(--green);
+  cursor: pointer;
+}
+
+.course-library input:disabled::file-selector-button {
+  cursor: not-allowed;
+}
+
+.home .course-import-result {
+  margin: 12px 0 0;
+}
+
+@media (max-width: 1200px) {
+  .home-grid {
+    column-gap: 20px;
+  }
+}
+
+@media (max-width: 1020px) {
+  .home-grid {
+    grid-template:
+      "experiments"
+      "setup"
+      "library" / minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .home-heading {
+    flex-wrap: wrap;
+    margin-bottom: 21px;
+  }
+
+  .home .experiment-icon {
+    width: 33px;
+    height: 37px;
+  }
+
+  .home .experiment-open > .icon {
+    display: none;
+  }
+
+  .home-grid > .setup,
+  .home-grid > .course-library {
+    scroll-margin-top: 68px;
+  }
+}

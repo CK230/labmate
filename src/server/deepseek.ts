@@ -1,8 +1,7 @@
 import { config } from './config.js';
+import type { ModelCaller } from './model.js';
 
-export type ModelCaller = (system: string, user: string) => Promise<unknown>;
-
-export const callDeepSeek: ModelCaller = async (system, user) => {
+export const callDeepSeek: ModelCaller = async ({ system, user }) => {
   if (!config.apiKey) throw new Error('尚未配置 DEEPSEEK_API_KEY，请在 project/.env 中填写后重试');
   let lastError: Error | undefined;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -12,7 +11,9 @@ export const callDeepSeek: ModelCaller = async (system, user) => {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.apiKey}` },
         body: JSON.stringify({
           model: config.model, response_format: { type: 'json_object' },
-          max_tokens: 8192, temperature: 0.2, stream: false,
+          // deepseek-flash 为推理模型，max_tokens 同时计入 reasoning 与正文；
+          // 8192 在代码分析等复杂任务上会被思考过程耗尽，导致正文为空。
+          max_tokens: 32768, temperature: 0.2, stream: false,
           messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
         }),
         signal: AbortSignal.timeout(90000),

@@ -2,6 +2,10 @@ import { join } from 'node:path';
 import { config } from './config.js';
 import type { Chunk } from './schema.js';
 
+const MODEL_NAME = 'Xenova/bge-small-zh-v1.5';
+const MODEL_DTYPE = 'q8';
+export const EMBEDDING_VERSION = `${MODEL_NAME}:${MODEL_DTYPE}:cls-normalized`;
+
 let extractor: Promise<any> | undefined;
 
 async function getExtractor() {
@@ -10,7 +14,7 @@ async function getExtractor() {
     env.cacheDir = join(config.dataDir, 'models');
     env.remoteHost = config.modelHost;
     env.remotePathTemplate = '{model}/resolve/master/';
-    return pipeline('feature-extraction', 'Xenova/bge-small-zh-v1.5', { dtype: 'q8' });
+    return pipeline('feature-extraction', MODEL_NAME, { dtype: MODEL_DTYPE });
   })();
   try { return await extractor; }
   catch (error) { extractor = undefined; throw new Error(`本地向量模型加载失败：${String(error)}`); }
@@ -27,6 +31,10 @@ export function vectorBuffer(vector: Float32Array): Buffer {
   return Buffer.from(vector.buffer, vector.byteOffset, vector.byteLength);
 }
 
+export function readVector(bytes: Uint8Array): Float32Array {
+  return new Float32Array(Uint8Array.from(bytes).buffer);
+}
+
 export function cosine(a: Float32Array, b: Float32Array): number {
   if (a.length !== b.length) throw new Error('向量维度不一致');
   let dot = 0, aa = 0, bb = 0;
@@ -35,8 +43,6 @@ export function cosine(a: Float32Array, b: Float32Array): number {
 }
 
 export function rankChunks(query: Float32Array, chunks: Chunk[], limit = 5): Chunk[] {
-  return chunks.map(chunk => {
-    const bytes = Uint8Array.from(chunk.embedding!);
-    return { chunk, score: cosine(query, new Float32Array(bytes.buffer)) };
-  }).sort((a, b) => b.score - a.score).slice(0, limit).map(item => item.chunk);
+  return chunks.map(chunk => ({ chunk, score: cosine(query, readVector(chunk.embedding!)) }))
+    .sort((a, b) => b.score - a.score).slice(0, limit).map(item => item.chunk);
 }

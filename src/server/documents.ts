@@ -1,6 +1,6 @@
 import mammoth from 'mammoth';
+import { randomUUID } from 'node:crypto';
 import type { Chunk } from './schema.js';
-import { id } from './db.js';
 
 export type LocatedText = { locator: string; text: string };
 
@@ -31,7 +31,7 @@ export function makeChunks(manualId: string, sections: LocatedText[], size = 650
   for (const section of sections) {
     for (let start = 0; start < section.text.length; start += size - overlap) {
       const content = section.text.slice(start, start + size).trim();
-      if (content) chunks.push({ id: id(), manualId, locator: section.locator, content });
+      if (content) chunks.push({ id: randomUUID(), manualId, locator: section.locator, content });
       if (start + size >= section.text.length) break;
     }
   }

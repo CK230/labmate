@@ -8,6 +8,7 @@
     "start": "node dist/server/index.js",
     "test": "node --import tsx --test tests/*.test.ts",
     "model:check": "node --import tsx scripts/model-check.ts",
+    "course:check": "node --import tsx scripts/course-check.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json"
   },
   "dependencies": {
