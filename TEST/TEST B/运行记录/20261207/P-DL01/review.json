@@ -1,0 +1,35 @@
+{
+  "analysisId": "e04e945c-e045-4fe5-a09c-12613f67033e",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 8 行，指出 Linear(84, 100) 的分类数错误并改成 10；回答附带的交叉熵可能报错说法无本题的测试证据。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": null,
+    "checks": [
+      {
+        "check": "十类输出",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "单样本前向",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "反向梯度",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

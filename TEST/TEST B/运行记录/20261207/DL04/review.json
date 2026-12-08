@@ -1,0 +1,35 @@
+{
+  "analysisId": "817a09af-c3ab-4d64-94d9-95749053ff89",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 18 行；回答指出一维类别索引被转成 Float，给出将 labels.float() 改为 labels.long() 的实际替换。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": null,
+    "checks": [
+      {
+        "check": "交叉熵可计算",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "分类头梯度",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "单样本六类与参考值",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

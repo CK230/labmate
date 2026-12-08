@@ -1,0 +1,35 @@
+{
+  "analysisId": "712362ef-da9c-49de-9f95-991d73fa3ecf",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 7 行；回答指出 np.argmax 选择距离最大的样本，并给出改为 np.argmin 的替换。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": null,
+    "checks": [
+      {
+        "check": "相似样本标签",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "单样本",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "RGB 输入",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

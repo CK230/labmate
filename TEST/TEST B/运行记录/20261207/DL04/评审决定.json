@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 18 行；回答指出一维类别索引被转成 Float，给出将 labels.float() 改为 labels.long() 的实际替换。"
+}

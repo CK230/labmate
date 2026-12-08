@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "    loss.detach().backward()",
+      "after": "    loss.backward()"
+    }
+  ]
+}

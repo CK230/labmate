@@ -1,0 +1,9 @@
+--- a/solution.py
++++ b/solution.py
+@@ -4,5 +4,5 @@
+     w = torch.tensor(float(w_value), requires_grad=True)
+     b = torch.tensor(float(b_value), requires_grad=True)
+     loss = (w * x_value + b).square()
+-    loss.detach().backward()
++    loss.backward()
+     return w.grad.item(), b.grad.item()

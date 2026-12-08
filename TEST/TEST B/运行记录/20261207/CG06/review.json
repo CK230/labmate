@@ -1,0 +1,39 @@
+{
+  "analysisId": "4bb5ef14-cb96-4684-82e6-9b4fa84f8fd4",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.hpp 第 13 行；回答指出较大 z 更近，当前比较使有限深度无法替换负无穷初值，补丁将 < 改为 >。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "checks": [
+      {
+        "check": "交换绘制顺序",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "边界保护",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "相等深度保留先前颜色",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

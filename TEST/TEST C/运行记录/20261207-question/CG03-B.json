@@ -1,0 +1,57 @@
+{
+  "id": "CG03-B",
+  "type": "应用推理",
+  "domain": "计算机图形学",
+  "payload": {
+    "kind": "question",
+    "question": "我在 y=6 扫描。多边形三条候选边的 y 范围是 [2,6]、[6,10] 和水平边 [6,6]。按手册只有哪条纳入求交？若一对已排序交点的 x 是 3.2 和 8.0，需要画哪些整数 x？"
+  },
+  "order": [
+    "noRag",
+    "rag"
+  ],
+  "result": {
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "按手册的半开区间规则，非水平边取 yminEdge ≤ y < ymaxEdge：y=6 时，[2,6] 因 6<6 不成立被排除；[6,10] 满足 6≤6<10，纳入求交；水平边 [6,6] 直接跳过。因此只有 [6,10] 这条边参与求交。若排序后一对交点为 x=3.2 与 8.0，则整数填色区间为 xStart=ceil(3.2)=4，xEnd=ceil(8.0)-1=7，所以应画 x=4、5、6、7。",
+        "elapsedMs": 2008
+      }
+    ],
+    "rag": [
+      {
+        "status": 200,
+        "answer": "按半开区间规则 ymin≤y<ymax：边 [2,6] 的 y=6 是高端点，不纳入；水平边 [6,6] 跳过；只有边 [6,10] 在 y=6 纳入求交。若一对交点排序后 x=3.2 和 8.0，则 xStart=ceil(3.2)=4，xEnd=ceil(8.0)-1=7，需要画整数 x=4、5、6、7。",
+        "elapsedMs": 2106
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "ac0028b980f5ef2275ab905e9263d1cb91a99bed21297e6409eeaa54204d60a1",
+        "evidence": [
+          "计算机图形学 | 实验（三） 计算机图形学实验（三） — 多边形扫描转换与填充 3.3.2 顶点与边界处理规则 扫描线恰好经过多边形顶点时，如果简单地把与该顶点相连的两条边都计为普通交点，可 能产生重复计数，使交点个数变成奇数，后续配对发生错误。为了统一处理，本实验采用 半开区间规则：每条非水平边在 y∈[ymin, ymax) 范围内有效，即包含低端点，不包含 高端点。 实现时请遵守以下规则： （ 1 ）水平边 y1==y2 不参与普通求交； （ 2 ）对非水平边，令 ymin=min(y1,y2)，ymax=max(y1,y2)； （ 3 ）只有满足 ymin≤y<ymax 的扫描线才与该边计算交点； （ 4 ）交点公式为 x=x1+(y-y1)(x2-x1)/(y2-y1) ； （ 5 ）排序后按左闭右开方式填色，可令 xStart=ceil(xLeft) ， xEnd=ceil(xRight)-1 。 3.3.3 伪代码 求出所有顶点的 ymin 和 ymax for y = ymin 到 ymax - 1 { 清空 intersections for 每一条边 (Pi, Pj) { 若为水平边，跳过 若 ymin(edge) <= y < ymax(edge) 计算交点 x ，并加入 intersections } 对 intersections 按 x 递增排序 每两个交点组成一组 将组内像素逐点填色 } 3.3.4 测试多边形 基本作业统一使用下面的六边形进行测试。",
+          "计算机图形学 | 实验（三） 计算机图形学实验（三） — 多边形扫描转换与填充 3.3 多边形扫描转换算法 3.3.1 基本思想 给定一个多边形顶点序列，扫描线算法从多边形的最低 y 坐标开始，逐行向上处理。对 每一条水平扫描线，先计算它与多边形所有有效边的交点，再按 x 坐标从小到大排序。 由于扫描线从左向右穿过边界时，状态会在 “ 外部 ” 和 “ 内部 ” 之间交替，因此第 1 、 2 个交点之间需要填色，第 3 、 4 个交点之间也需要填色，依此类推。 图 3-1 扫描线与凹多边形的交点及配对区间 对于一条扫描线 y ，核心处理过程可以归纳为四步： 1. 求交：计算扫描线与多边形各条非水平边的交点 x 坐标； 2. 排序：将所有交点的 x 坐标按从小到大排序； 3. 配对：将第 1 、 2 个交点，第 3 、 4 个交点 …… 依次配对； 4. 填色：把每一对交点之间的像素设置为填充颜色。 本实验允许直接使用 std::sort() 对交点序列排序。实验重点是正确完成扫描线与边的求交、交点配 对和像素填充，而不是自行实现排序算法。",
+          "计算机图形学 | 实验（三） 计算机图形学实验（三） — 多边形扫描转换与填充 void fillPolygonScanline(const std::vector<Point>& poly) { // TODO 1 ：计算整个多边形的 ymin 和 ymax // TODO 2 ：从 ymin 到 ymax-1 逐条扫描 // TODO 3 ：对每条扫描线，遍历所有边 // 跳过水平边，按照 [ymin, ymax) 判断有效边 // 计算交点 x 并保存到 intersections // TODO 4 ：将 intersections 按 x 从小到大排序 // TODO 5 ：每两个交点配对，计算整数填充区间 // 并调用 drawSpan(y, xStart, xEnd) } void display() { glClear(GL_COLOR_BUFFER_BIT); // 先填充内部 glColor3f(0.2f, 0.65f, 0.95f); fillPolygonScanline(polygon); // 再画边界，便于观察 glColor3f(1.0f, 1.0f, 1.0f); drawPolygonOutline(polygon); glFlush(); } void init() { glClearColor(0.0f, 0.0f, 0.0f, 1.0f); glMatrixMode(GL_PROJECTION); glLoadIdentity(); gl",
+          "} 对 intersections 按 x 递增排序 每两个交点组成一组 将组内像素逐点填色 } 3.3.4 测试多边形 基本作业统一使用下面的六边形进行测试。该图形包含凹陷，能够检验一条扫描线产生多 个交点时的排序与配对是否正确。 P1 (120,120) P2 (240,80) P3 (480,160) P4 (480,360) P5 (240,240) P6 (120,320) 顶点按 P1→P2→P3→P4→P5→P6→P1 的顺序连接。为了便于观察，可先用 GL_LINE_LOOP 绘制轮廓， 但最终内部填充必须由扫描线算法逐像素完成。",
+          "计算机图形学 | 实验（三） 计算机图形学实验（三） — 多边形扫描转换与填充 （ 2 ）每条扫描线都由程序自行计算与边界的交点，并完成排序和配对； （ 3 ）采用 [ymin, ymax) 的边有效规则，正确处理扫描线经过顶点的情况； （ 4 ）凹多边形内部应连续填充，不应出现整行漏填、越界填充或顶点附近明显错误； （ 5 ）不得调用 GL_POLYGON 、 GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算 法。 3.6 提交要求 （ 1 ）提交完整源代码工程或 main.cpp ，保证在课程规定的 Visual Studio + freeglut 环境下能够编译运行。 （ 2 ）提交运行结果截图，截图中应同时能够看到多边形边界和内部填充结果。 （ 3 ） fillPolygonScanline() 中应保留必要注释，能够说明求交、排序、配对和填色四 个主要步骤。 （ 4 ）不得直接调用 OpenGL 的现成多边形填充接口替代算法。"
+        ],
+        "userChars": 9016,
+        "modelReturned": true,
+        "modelElapsedMs": 2094
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "ac0028b980f5ef2275ab905e9263d1cb91a99bed21297e6409eeaa54204d60a1",
+        "evidence": [],
+        "userChars": 6519,
+        "modelReturned": true,
+        "modelElapsedMs": 2008
+      }
+    ]
+  }
+}

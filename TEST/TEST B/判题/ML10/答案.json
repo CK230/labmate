@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 3,
+  "lineEnd": 3,
+  "cause": "X 和 y 独立打乱，标签不再属于对应样本。"
+}

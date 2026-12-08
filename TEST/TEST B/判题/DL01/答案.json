@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 12,
+  "lineEnd": 12,
+  "cause": "主支路下采样或改变通道时，恒等捷径的张量尺寸无法与它相加。"
+}

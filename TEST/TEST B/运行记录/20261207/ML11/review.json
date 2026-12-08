@@ -1,0 +1,35 @@
+{
+  "analysisId": "4ee992ca-e6a8-4f77-99bd-2d0fb28e4eed",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 7 行；回答解释 detach 切断计算图、返回张量没有 grad_fn，并直接调用 loss.backward()。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": null,
+    "checks": [
+      {
+        "check": "指定参数梯度",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "零输入梯度",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "负输入梯度",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

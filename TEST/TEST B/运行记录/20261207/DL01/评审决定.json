@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 10–12 行；回答指出条件分支仍使用恒等捷径，并改为带相同步幅的 1×1 卷积。回答举的 32×32 不是本次探针实际输入。"
+}

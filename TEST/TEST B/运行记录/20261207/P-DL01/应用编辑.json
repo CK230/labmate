@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "        nn.Linear(120, 84), nn.ReLU(), nn.Linear(84, 100),",
+      "after": "        nn.Linear(120, 84), nn.ReLU(), nn.Linear(84, 10),"
+    }
+  ]
+}

@@ -1,0 +1,931 @@
+{
+  "id": "ML11",
+  "file": "机器学习上机实验11：神经网络-1.pdf",
+  "group": "formal",
+  "environment": "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU。",
+  "courses": [],
+  "model": "deepseek-flash",
+  "sha256": "a4432ca118ad080509851dc2949bb1038b5fe5bcdedc0b00198d44a822045977",
+  "initialCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:27:43.380Z",
+      "ms": 34606,
+      "response": {
+        "id": "2dc000c3-d254-4bba-b3e3-63ab065f07fc",
+        "title": "ML11 PyTorch 自动求导与 XOR 训练",
+        "manualId": "2a2b0d75-8ae5-4513-b86b-2a9bb29567a2",
+        "manualName": "机器学习上机实验11：神经网络-1.pdf",
+        "environment": "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU。",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T10:28:17.984Z",
+        "updatedAt": "2026-12-07T10:28:17.984Z",
+        "courses": [],
+        "plan": {
+          "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+          "prerequisites": [
+            "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+            "导入 torch、torch.nn as nn 等实验所需库。",
+            "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+          ],
+          "steps": [
+            {
+              "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+              "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+              "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+              "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+            },
+            {
+              "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+              "title": "实验一任务1：查看 grad_fn 与计算图连接",
+              "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+              "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+            },
+            {
+              "id": "0b3389cc-009a-44c0-9e7f-83e70ba59ebc",
+              "title": "实验一任务2：损失函数梯度传播与链式法则",
+              "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；执行 loss.backward()；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b。",
+              "check": "z、a、loss 计算代码完整；已执行反向传播并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径。"
+            },
+            {
+              "id": "7893a035-d6cc-4648-969e-cd68215e17ef",
+              "title": "实验一任务2：观察梯度累积与清零",
+              "instruction": "在已有梯度基础上，按手册再次调用 loss.backward() 两次，打印 w.grad 观察梯度累积；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次观察梯度变化；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。",
+              "check": "记录重复 backward 后的 w.grad 变化；记录 zero_() 后梯度归零；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+            },
+            {
+              "id": "96f206eb-764c-40d0-a463-bcb285365509",
+              "title": "实验二任务1：构建 XOR 数据集",
+              "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+              "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+            },
+            {
+              "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+              "title": "实验二任务2：构建 XOR 神经网络",
+              "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+              "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+            },
+            {
+              "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+              "title": "实验二任务3：统计网络参数",
+              "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+              "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+            },
+            {
+              "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+              "title": "实验二任务4：观察梯度",
+              "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+              "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+            },
+            {
+              "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+              "title": "实验二任务5：观察参数更新",
+              "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+              "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+            },
+            {
+              "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+              "title": "实验二任务6：完成网络训练",
+              "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+              "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+            },
+            {
+              "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+              "title": "实验二任务7：分析梯度变化",
+              "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+              "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+            },
+            {
+              "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+              "title": "整理代码与实验报告",
+              "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+              "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+            "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+            "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+            "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+            "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+            "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+          ],
+          "pitfalls": [
+            "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+            "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+            "实验一任务2要求观察重复 backward 的梯度累积；默认反向传播后计算图可能被释放，重复调用时需注意计算图状态并记录现象。",
+            "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+            "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+            "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+            "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+            "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T10:28:17.984Z",
+            "plan": {
+              "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+              "prerequisites": [
+                "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+                "导入 torch、torch.nn as nn 等实验所需库。",
+                "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+              ],
+              "steps": [
+                {
+                  "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+                  "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+                  "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+                  "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+                },
+                {
+                  "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+                  "title": "实验一任务1：查看 grad_fn 与计算图连接",
+                  "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+                  "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+                },
+                {
+                  "id": "0b3389cc-009a-44c0-9e7f-83e70ba59ebc",
+                  "title": "实验一任务2：损失函数梯度传播与链式法则",
+                  "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；执行 loss.backward()；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b。",
+                  "check": "z、a、loss 计算代码完整；已执行反向传播并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径。"
+                },
+                {
+                  "id": "7893a035-d6cc-4648-969e-cd68215e17ef",
+                  "title": "实验一任务2：观察梯度累积与清零",
+                  "instruction": "在已有梯度基础上，按手册再次调用 loss.backward() 两次，打印 w.grad 观察梯度累积；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次观察梯度变化；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。",
+                  "check": "记录重复 backward 后的 w.grad 变化；记录 zero_() 后梯度归零；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+                },
+                {
+                  "id": "96f206eb-764c-40d0-a463-bcb285365509",
+                  "title": "实验二任务1：构建 XOR 数据集",
+                  "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+                  "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+                },
+                {
+                  "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+                  "title": "实验二任务2：构建 XOR 神经网络",
+                  "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+                  "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+                },
+                {
+                  "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+                  "title": "实验二任务3：统计网络参数",
+                  "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+                  "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+                },
+                {
+                  "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+                  "title": "实验二任务4：观察梯度",
+                  "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+                  "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+                },
+                {
+                  "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+                  "title": "实验二任务5：观察参数更新",
+                  "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+                  "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+                },
+                {
+                  "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+                  "title": "实验二任务6：完成网络训练",
+                  "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+                  "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+                },
+                {
+                  "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+                  "title": "实验二任务7：分析梯度变化",
+                  "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+                  "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+                },
+                {
+                  "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+                  "title": "整理代码与实验报告",
+                  "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+                  "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+                "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+                "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+                "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+                "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+                "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+              ],
+              "pitfalls": [
+                "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+                "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+                "实验一任务2要求观察重复 backward 的梯度累积；默认反向传播后计算图可能被释放，重复调用时需注意计算图状态并记录现象。",
+                "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+                "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+                "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+                "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+                "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      }
+    }
+  ],
+  "revisionCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:30:50.468Z",
+      "ms": 23855,
+      "response": {
+        "revisionId": "ece9c244-6ade-4d87-945f-e6a4182efa5c",
+        "rationale": "学生对同一个 loss 连续调用 backward() 时第二次报错，原因是 PyTorch 默认在 backward() 后释放计算图。为保证能观察梯度累积与清零，将实验一任务2的第一次反向传播改为保留计算图，第二次反向传播再按默认释放；并明确清零只清除 .grad，不会恢复已释放的计算图，若需再次反向必须重新前向构造 loss。此调整沿用『实验一任务2：损失函数梯度传播与链式法则』和『实验一任务2：观察梯度累积与清零』的既有安排，并依据学生本次提问修订。",
+        "plan": {
+          "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+          "prerequisites": [
+            "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+            "导入 torch、torch.nn as nn 等实验所需库。",
+            "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+          ],
+          "steps": [
+            {
+              "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+              "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+              "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+              "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+            },
+            {
+              "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+              "title": "实验一任务1：查看 grad_fn 与计算图连接",
+              "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+              "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+            },
+            {
+              "id": "54165793-5f94-48f9-bffe-62d5dcbee338",
+              "title": "实验一任务2：损失函数梯度传播与链式法则",
+              "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；第一次执行 loss.backward(retain_graph=True)，保留计算图以便后续再次反向传播；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b，并说明此处 retain_graph=True 的作用。若当前 loss 已因之前的 backward 报计算图释放错误，应重新运行本段构造 loss 后再执行。",
+              "check": "z、a、loss 计算代码完整；第一次反向传播使用 retain_graph=True 并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径，并能解释保留计算图的原因。"
+            },
+            {
+              "id": "c53e104a-0937-465e-8850-b55648c58b2c",
+              "title": "实验一任务2：观察梯度累积与清零",
+              "instruction": "在实验一任务2第一次反向传播并保留计算图后，记录此时的 w.grad；再次对同一个 loss 调用 loss.backward()（此次默认释放计算图），打印 w.grad，观察梯度约为第一次的两倍，说明连续 backward 的梯度累积现象；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次打印并观察梯度归零；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。若清零后还要再次反向传播，必须重新前向构造 loss，不能继续使用已释放计算图的旧 loss。",
+              "check": "记录第一次反向后的梯度、第二次反向后的累积梯度和 zero_() 后的零梯度；能说明同一 loss 第二次 backward 需要第一次保留计算图，且清零只清 .grad、不恢复计算图；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+            },
+            {
+              "id": "96f206eb-764c-40d0-a463-bcb285365509",
+              "title": "实验二任务1：构建 XOR 数据集",
+              "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+              "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+            },
+            {
+              "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+              "title": "实验二任务2：构建 XOR 神经网络",
+              "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+              "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+            },
+            {
+              "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+              "title": "实验二任务3：统计网络参数",
+              "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+              "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+            },
+            {
+              "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+              "title": "实验二任务4：观察梯度",
+              "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+              "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+            },
+            {
+              "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+              "title": "实验二任务5：观察参数更新",
+              "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+              "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+            },
+            {
+              "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+              "title": "实验二任务6：完成网络训练",
+              "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+              "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+            },
+            {
+              "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+              "title": "实验二任务7：分析梯度变化",
+              "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+              "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+            },
+            {
+              "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+              "title": "整理代码与实验报告",
+              "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+              "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+            "实验一任务2中能通过第一次 loss.backward(retain_graph=True) 和第二次 loss.backward() 观察同一 loss 的梯度累积，或用重新前向构造 loss 的方式观察，不出现计算图释放错误；能说明清零只清 .grad、不恢复计算图。",
+            "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+            "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+            "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+            "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+            "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+          ],
+          "pitfalls": [
+            "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+            "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+            "同一 loss 第二次 backward 前，第一次需设置 retain_graph=True；若已出现计算图释放报错，应重新前向构造 loss 后再反向，不能继续复用旧 loss。",
+            "w.grad.zero_() 和 b.grad.zero_() 只清除已保存的梯度，不会恢复已释放的计算图；清零后若还要反向传播，必须重新前向构造 loss。",
+            "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+            "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+            "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+            "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+            "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+          ]
+        }
+      }
+    }
+  ],
+  "upload": {
+    "status": 200,
+    "time": "2026-12-07T10:15:11.667Z",
+    "ms": 217,
+    "response": {
+      "id": "2a2b0d75-8ae5-4513-b86b-2a9bb29567a2",
+      "name": "机器学习上机实验11：神经网络-1.pdf",
+      "sections": 9,
+      "chunks": 9
+    }
+  },
+  "experimentId": "2dc000c3-d254-4bba-b3e3-63ab065f07fc",
+  "initialRead": {
+    "status": 200,
+    "time": "2026-12-07T10:28:17.987Z",
+    "ms": 1
+  },
+  "v1": {
+    "number": 1,
+    "rationale": "依据实验手册生成初始方案",
+    "createdAt": "2026-12-07T10:28:17.984Z",
+    "plan": {
+      "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+      "prerequisites": [
+        "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+        "导入 torch、torch.nn as nn 等实验所需库。",
+        "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+      ],
+      "steps": [
+        {
+          "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+          "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+          "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+          "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+        },
+        {
+          "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+          "title": "实验一任务1：查看 grad_fn 与计算图连接",
+          "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+          "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+        },
+        {
+          "id": "0b3389cc-009a-44c0-9e7f-83e70ba59ebc",
+          "title": "实验一任务2：损失函数梯度传播与链式法则",
+          "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；执行 loss.backward()；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b。",
+          "check": "z、a、loss 计算代码完整；已执行反向传播并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径。"
+        },
+        {
+          "id": "7893a035-d6cc-4648-969e-cd68215e17ef",
+          "title": "实验一任务2：观察梯度累积与清零",
+          "instruction": "在已有梯度基础上，按手册再次调用 loss.backward() 两次，打印 w.grad 观察梯度累积；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次观察梯度变化；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。",
+          "check": "记录重复 backward 后的 w.grad 变化；记录 zero_() 后梯度归零；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+        },
+        {
+          "id": "96f206eb-764c-40d0-a463-bcb285365509",
+          "title": "实验二任务1：构建 XOR 数据集",
+          "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+          "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+        },
+        {
+          "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+          "title": "实验二任务2：构建 XOR 神经网络",
+          "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+          "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+        },
+        {
+          "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+          "title": "实验二任务3：统计网络参数",
+          "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+          "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+        },
+        {
+          "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+          "title": "实验二任务4：观察梯度",
+          "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+          "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+        },
+        {
+          "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+          "title": "实验二任务5：观察参数更新",
+          "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+          "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+        },
+        {
+          "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+          "title": "实验二任务6：完成网络训练",
+          "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+          "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+        },
+        {
+          "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+          "title": "实验二任务7：分析梯度变化",
+          "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+          "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+        },
+        {
+          "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+          "title": "整理代码与实验报告",
+          "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+          "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+        "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+        "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+        "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+        "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+        "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+      ],
+      "pitfalls": [
+        "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+        "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+        "实验一任务2要求观察重复 backward 的梯度累积；默认反向传播后计算图可能被释放，重复调用时需注意计算图状态并记录现象。",
+        "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+        "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+        "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+        "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+        "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+      ]
+    }
+  },
+  "feedback": {
+    "type": "卡点反馈",
+    "target": "ML11-03",
+    "text": "我按步骤 3 和 4 对同一个 loss 反复调用 backward，第二次报错说计算图已经释放。请调整方案，让我能观察梯度累积和清零。"
+  },
+  "application": {
+    "status": 200,
+    "time": "2026-12-07T10:31:14.324Z",
+    "ms": 3,
+    "response": {
+      "id": "2dc000c3-d254-4bba-b3e3-63ab065f07fc",
+      "title": "ML11 PyTorch 自动求导与 XOR 训练",
+      "manualId": "2a2b0d75-8ae5-4513-b86b-2a9bb29567a2",
+      "manualName": "机器学习上机实验11：神经网络-1.pdf",
+      "environment": "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU。",
+      "status": "active",
+      "currentVersion": 2,
+      "createdAt": "2026-12-07T10:28:17.984Z",
+      "updatedAt": "2026-12-07T10:31:14.325Z",
+      "courses": [],
+      "plan": {
+        "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+        "prerequisites": [
+          "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+          "导入 torch、torch.nn as nn 等实验所需库。",
+          "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+        ],
+        "steps": [
+          {
+            "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+            "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+            "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+            "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+          },
+          {
+            "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+            "title": "实验一任务1：查看 grad_fn 与计算图连接",
+            "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+            "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+          },
+          {
+            "id": "54165793-5f94-48f9-bffe-62d5dcbee338",
+            "title": "实验一任务2：损失函数梯度传播与链式法则",
+            "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；第一次执行 loss.backward(retain_graph=True)，保留计算图以便后续再次反向传播；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b，并说明此处 retain_graph=True 的作用。若当前 loss 已因之前的 backward 报计算图释放错误，应重新运行本段构造 loss 后再执行。",
+            "check": "z、a、loss 计算代码完整；第一次反向传播使用 retain_graph=True 并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径，并能解释保留计算图的原因。"
+          },
+          {
+            "id": "c53e104a-0937-465e-8850-b55648c58b2c",
+            "title": "实验一任务2：观察梯度累积与清零",
+            "instruction": "在实验一任务2第一次反向传播并保留计算图后，记录此时的 w.grad；再次对同一个 loss 调用 loss.backward()（此次默认释放计算图），打印 w.grad，观察梯度约为第一次的两倍，说明连续 backward 的梯度累积现象；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次打印并观察梯度归零；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。若清零后还要再次反向传播，必须重新前向构造 loss，不能继续使用已释放计算图的旧 loss。",
+            "check": "记录第一次反向后的梯度、第二次反向后的累积梯度和 zero_() 后的零梯度；能说明同一 loss 第二次 backward 需要第一次保留计算图，且清零只清 .grad、不恢复计算图；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+          },
+          {
+            "id": "96f206eb-764c-40d0-a463-bcb285365509",
+            "title": "实验二任务1：构建 XOR 数据集",
+            "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+            "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+          },
+          {
+            "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+            "title": "实验二任务2：构建 XOR 神经网络",
+            "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+            "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+          },
+          {
+            "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+            "title": "实验二任务3：统计网络参数",
+            "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+            "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+          },
+          {
+            "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+            "title": "实验二任务4：观察梯度",
+            "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+            "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+          },
+          {
+            "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+            "title": "实验二任务5：观察参数更新",
+            "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+            "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+          },
+          {
+            "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+            "title": "实验二任务6：完成网络训练",
+            "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+            "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+          },
+          {
+            "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+            "title": "实验二任务7：分析梯度变化",
+            "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+            "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+          },
+          {
+            "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+            "title": "整理代码与实验报告",
+            "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+            "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+          "实验一任务2中能通过第一次 loss.backward(retain_graph=True) 和第二次 loss.backward() 观察同一 loss 的梯度累积，或用重新前向构造 loss 的方式观察，不出现计算图释放错误；能说明清零只清 .grad、不恢复计算图。",
+          "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+          "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+          "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+          "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+          "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+        ],
+        "pitfalls": [
+          "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+          "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+          "同一 loss 第二次 backward 前，第一次需设置 retain_graph=True；若已出现计算图释放报错，应重新前向构造 loss 后再反向，不能继续复用旧 loss。",
+          "w.grad.zero_() 和 b.grad.zero_() 只清除已保存的梯度，不会恢复已释放的计算图；清零后若还要反向传播，必须重新前向构造 loss。",
+          "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+          "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+          "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+          "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+          "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+        ]
+      },
+      "progress": {},
+      "messages": [],
+      "versions": [
+        {
+          "number": 2,
+          "rationale": "学生对同一个 loss 连续调用 backward() 时第二次报错，原因是 PyTorch 默认在 backward() 后释放计算图。为保证能观察梯度累积与清零，将实验一任务2的第一次反向传播改为保留计算图，第二次反向传播再按默认释放；并明确清零只清除 .grad，不会恢复已释放的计算图，若需再次反向必须重新前向构造 loss。此调整沿用『实验一任务2：损失函数梯度传播与链式法则』和『实验一任务2：观察梯度累积与清零』的既有安排，并依据学生本次提问修订。",
+          "createdAt": "2026-12-07T10:31:14.325Z",
+          "plan": {
+            "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+            "prerequisites": [
+              "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+              "导入 torch、torch.nn as nn 等实验所需库。",
+              "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+            ],
+            "steps": [
+              {
+                "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+                "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+                "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+                "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+              },
+              {
+                "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+                "title": "实验一任务1：查看 grad_fn 与计算图连接",
+                "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+                "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+              },
+              {
+                "id": "54165793-5f94-48f9-bffe-62d5dcbee338",
+                "title": "实验一任务2：损失函数梯度传播与链式法则",
+                "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；第一次执行 loss.backward(retain_graph=True)，保留计算图以便后续再次反向传播；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b，并说明此处 retain_graph=True 的作用。若当前 loss 已因之前的 backward 报计算图释放错误，应重新运行本段构造 loss 后再执行。",
+                "check": "z、a、loss 计算代码完整；第一次反向传播使用 retain_graph=True 并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径，并能解释保留计算图的原因。"
+              },
+              {
+                "id": "c53e104a-0937-465e-8850-b55648c58b2c",
+                "title": "实验一任务2：观察梯度累积与清零",
+                "instruction": "在实验一任务2第一次反向传播并保留计算图后，记录此时的 w.grad；再次对同一个 loss 调用 loss.backward()（此次默认释放计算图），打印 w.grad，观察梯度约为第一次的两倍，说明连续 backward 的梯度累积现象；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次打印并观察梯度归零；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。若清零后还要再次反向传播，必须重新前向构造 loss，不能继续使用已释放计算图的旧 loss。",
+                "check": "记录第一次反向后的梯度、第二次反向后的累积梯度和 zero_() 后的零梯度；能说明同一 loss 第二次 backward 需要第一次保留计算图，且清零只清 .grad、不恢复计算图；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+              },
+              {
+                "id": "96f206eb-764c-40d0-a463-bcb285365509",
+                "title": "实验二任务1：构建 XOR 数据集",
+                "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+                "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+              },
+              {
+                "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+                "title": "实验二任务2：构建 XOR 神经网络",
+                "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+                "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+              },
+              {
+                "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+                "title": "实验二任务3：统计网络参数",
+                "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+                "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+              },
+              {
+                "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+                "title": "实验二任务4：观察梯度",
+                "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+                "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+              },
+              {
+                "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+                "title": "实验二任务5：观察参数更新",
+                "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+                "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+              },
+              {
+                "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+                "title": "实验二任务6：完成网络训练",
+                "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+                "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+              },
+              {
+                "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+                "title": "实验二任务7：分析梯度变化",
+                "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+                "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+              },
+              {
+                "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+                "title": "整理代码与实验报告",
+                "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+                "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+              "实验一任务2中能通过第一次 loss.backward(retain_graph=True) 和第二次 loss.backward() 观察同一 loss 的梯度累积，或用重新前向构造 loss 的方式观察，不出现计算图释放错误；能说明清零只清 .grad、不恢复计算图。",
+              "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+              "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+              "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+              "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+              "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+            ],
+            "pitfalls": [
+              "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+              "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+              "同一 loss 第二次 backward 前，第一次需设置 retain_graph=True；若已出现计算图释放报错，应重新前向构造 loss 后再反向，不能继续复用旧 loss。",
+              "w.grad.zero_() 和 b.grad.zero_() 只清除已保存的梯度，不会恢复已释放的计算图；清零后若还要反向传播，必须重新前向构造 loss。",
+              "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+              "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+              "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+              "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+              "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+            ]
+          }
+        },
+        {
+          "number": 1,
+          "rationale": "依据实验手册生成初始方案",
+          "createdAt": "2026-12-07T10:28:17.984Z",
+          "plan": {
+            "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+            "prerequisites": [
+              "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+              "导入 torch、torch.nn as nn 等实验所需库。",
+              "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+            ],
+            "steps": [
+              {
+                "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+                "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+                "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+                "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+              },
+              {
+                "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+                "title": "实验一任务1：查看 grad_fn 与计算图连接",
+                "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+                "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+              },
+              {
+                "id": "0b3389cc-009a-44c0-9e7f-83e70ba59ebc",
+                "title": "实验一任务2：损失函数梯度传播与链式法则",
+                "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；执行 loss.backward()；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b。",
+                "check": "z、a、loss 计算代码完整；已执行反向传播并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径。"
+              },
+              {
+                "id": "7893a035-d6cc-4648-969e-cd68215e17ef",
+                "title": "实验一任务2：观察梯度累积与清零",
+                "instruction": "在已有梯度基础上，按手册再次调用 loss.backward() 两次，打印 w.grad 观察梯度累积；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次观察梯度变化；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。",
+                "check": "记录重复 backward 后的 w.grad 变化；记录 zero_() 后梯度归零；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+              },
+              {
+                "id": "96f206eb-764c-40d0-a463-bcb285365509",
+                "title": "实验二任务1：构建 XOR 数据集",
+                "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+                "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+              },
+              {
+                "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+                "title": "实验二任务2：构建 XOR 神经网络",
+                "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+                "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+              },
+              {
+                "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+                "title": "实验二任务3：统计网络参数",
+                "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+                "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+              },
+              {
+                "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+                "title": "实验二任务4：观察梯度",
+                "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+                "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+              },
+              {
+                "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+                "title": "实验二任务5：观察参数更新",
+                "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+                "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+              },
+              {
+                "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+                "title": "实验二任务6：完成网络训练",
+                "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+                "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+              },
+              {
+                "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+                "title": "实验二任务7：分析梯度变化",
+                "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+                "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+              },
+              {
+                "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+                "title": "整理代码与实验报告",
+                "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+                "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+              "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+              "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+              "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+              "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+              "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+            ],
+            "pitfalls": [
+              "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+              "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+              "实验一任务2要求观察重复 backward 的梯度累积；默认反向传播后计算图可能被释放，重复调用时需注意计算图状态并记录现象。",
+              "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+              "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+              "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+              "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+              "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+            ]
+          }
+        }
+      ],
+      "pending": [],
+      "codeAnalyses": [],
+      "report": null
+    }
+  },
+  "revisionRead": {
+    "status": 200,
+    "time": "2026-12-07T10:31:14.327Z",
+    "ms": 0,
+    "current": 2
+  },
+  "v2": {
+    "number": 2,
+    "rationale": "学生对同一个 loss 连续调用 backward() 时第二次报错，原因是 PyTorch 默认在 backward() 后释放计算图。为保证能观察梯度累积与清零，将实验一任务2的第一次反向传播改为保留计算图，第二次反向传播再按默认释放；并明确清零只清除 .grad，不会恢复已释放的计算图，若需再次反向必须重新前向构造 loss。此调整沿用『实验一任务2：损失函数梯度传播与链式法则』和『实验一任务2：观察梯度累积与清零』的既有安排，并依据学生本次提问修订。",
+    "createdAt": "2026-12-07T10:31:14.325Z",
+    "plan": {
+      "goal": "完成 PyTorch 计算图、自动求导、梯度累积、参数更新与 XOR 神经网络训练实验，记录梯度、损失和梯度范数，并整理代码与实验报告。",
+      "prerequisites": [
+        "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU 环境。",
+        "导入 torch、torch.nn as nn 等实验所需库。",
+        "准备按手册给定的变量、XOR 数据集和网络结构开展实验。"
+      ],
+      "steps": [
+        {
+          "id": "e1360f23-b4b9-4406-93a5-069954f5e87b",
+          "title": "实验一任务1：构建 y=(w*x+b)^2 并计算梯度",
+          "instruction": "按手册创建 w=torch.tensor(2.0, requires_grad=True)、x=torch.tensor(3.0)、b=torch.tensor(1.0, requires_grad=True)；补充表达式 y=(w*x+b)**2；调用 y.backward()；打印 w.grad 和 b.grad，记录梯度输出并回答：w、b 为何具有梯度，x 为何没有梯度，requires_grad=True 的作用是什么。",
+          "check": "表达式、backward 和打印代码完整；记录并解释 w.grad、b.grad 输出，能说明只有 requires_grad=True 的叶子变量参与梯度计算。"
+        },
+        {
+          "id": "d7a104e5-7c63-4df3-bd04-b22716c0f17e",
+          "title": "实验一任务1：查看 grad_fn 与计算图连接",
+          "instruction": "打印 y.grad_fn，记录输出；继续构造 z=w*x+b，打印 z.grad_fn，记录输出；说明 grad_fn 表示什么，以及计算图中的节点如何连接。",
+          "check": "已输出并记录 y.grad_fn 和 z.grad_fn；能解释 grad_fn 记录产生该张量的运算节点，并描述变量与运算节点之间的计算图连接。"
+        },
+        {
+          "id": "54165793-5f94-48f9-bffe-62d5dcbee338",
+          "title": "实验一任务2：损失函数梯度传播与链式法则",
+          "instruction": "基于已定义的 w、x、b，补充计算 z=w*x+b、a=torch.sigmoid(z)、loss=a**2；第一次执行 loss.backward(retain_graph=True)，保留计算图以便后续再次反向传播；打印 w.grad 和 b.grad；画出该计算图，说明梯度如何从 Loss 经 a、z 反向传播到 w 和 b，并说明此处 retain_graph=True 的作用。若当前 loss 已因之前的 backward 报计算图释放错误，应重新运行本段构造 loss 后再执行。",
+          "check": "z、a、loss 计算代码完整；第一次反向传播使用 retain_graph=True 并记录 w.grad、b.grad；能依据链式法则说明 Loss→a→z→w/b 的梯度传播路径，并能解释保留计算图的原因。"
+        },
+        {
+          "id": "c53e104a-0937-465e-8850-b55648c58b2c",
+          "title": "实验一任务2：观察梯度累积与清零",
+          "instruction": "在实验一任务2第一次反向传播并保留计算图后，记录此时的 w.grad；再次对同一个 loss 调用 loss.backward()（此次默认释放计算图），打印 w.grad，观察梯度约为第一次的两倍，说明连续 backward 的梯度累积现象；随后执行 w.grad.zero_() 和 b.grad.zero_()，再次打印并观察梯度归零；回答：连续调用 backward() 后梯度为何变大，训练中为何需要 optimizer.zero_grad()。若清零后还要再次反向传播，必须重新前向构造 loss，不能继续使用已释放计算图的旧 loss。",
+          "check": "记录第一次反向后的梯度、第二次反向后的累积梯度和 zero_() 后的零梯度；能说明同一 loss 第二次 backward 需要第一次保留计算图，且清零只清 .grad、不恢复计算图；能解释梯度累积机制及训练时每轮清零梯度的必要性。"
+        },
+        {
+          "id": "96f206eb-764c-40d0-a463-bcb285365509",
+          "title": "实验二任务1：构建 XOR 数据集",
+          "instruction": "按手册建立 X=torch.tensor([[0.,0.],[0.,1.],[1.,0.],[1.,1.]]) 和 Y=torch.tensor([[0.],[1.],[1.],[0.]])；确认输入维度为2，标签维度为1。",
+          "check": "X 为4个二维输入样本，Y 为对应的4个一维标签；XOR 输入输出对应关系正确。"
+        },
+        {
+          "id": "724b9fab-e532-4166-87d7-e9743a1d3ec6",
+          "title": "实验二任务2：构建 XOR 神经网络",
+          "instruction": "补充 class XORNet(nn.Module)：在 __init__ 中定义 self.fc1=nn.Linear(2,4) 和 self.fc2=nn.Linear(4,1)；在 forward 中按 Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1) 计算并返回 output；创建 model=XORNet()。",
+          "check": "网络层名 fc1、fc2 与后续访问 model.fc1.weight、model.fc2.weight 一致；网络结构和 Sigmoid 激活顺序符合手册。"
+        },
+        {
+          "id": "aa019154-4282-427b-920f-6252fbc4fb47",
+          "title": "实验二任务3：统计网络参数",
+          "instruction": "遍历 model.named_parameters()，打印 name 和 param.shape；根据 fc1 与 fc2 的权重、偏置计算该网络共有多少个可训练参数并记录。",
+          "check": "已输出各参数名称和形状；能根据 Linear(2→4) 与 Linear(4→1) 的权重和偏置计算可训练参数总数。"
+        },
+        {
+          "id": "5e9db811-1a89-4d6e-8bac-e1549eaff99d",
+          "title": "实验二任务4：观察梯度",
+          "instruction": "定义 criterion=nn.MSELoss() 和 optimizer=torch.optim.SGD(model.parameters(), lr=0.5)；执行 output=model(X)、loss=criterion(output,Y)、loss.backward()；打印 model.fc1.weight.grad 和 model.fc2.weight.grad；回答梯度表示什么含义，梯度值越大意味着什么。",
+          "check": "已完成一次前向传播与反向传播，输出两层权重梯度；能解释梯度含义及其与参数更新方向、大小的关系。"
+        },
+        {
+          "id": "0619ea65-5edf-47bc-826d-1fd6d2d0bf25",
+          "title": "实验二任务5：观察参数更新",
+          "instruction": "在更新前保存 old_weight=model.fc1.weight.data.clone()；执行 optimizer.step()；打印 old_weight 和 model.fc1.weight.data；比较并回答参数是否发生变化、参数更新的依据是什么。",
+          "check": "已克隆保存旧参数并执行 optimizer.step()；能比较更新前后参数，并说明参数依据梯度和学习率进行更新。"
+        },
+        {
+          "id": "d8866f5f-04c7-4a86-93c1-90ab1f953ddb",
+          "title": "实验二任务6：完成网络训练",
+          "instruction": "设置 epochs=2000；在训练循环中每轮执行 optimizer.zero_grad()，再进行前向 output=model(X)、计算 loss=criterion(output,Y)、反向 loss.backward()、更新 optimizer.step()，并记录每轮训练损失；训练完成后绘制 Loss-Epoch 曲线；打印最终 model(X)，观察模型是否正确学习 XOR 映射关系。",
+          "check": "训练循环包含 zero_grad、forward、loss、backward、step；已记录2000轮损失并绘制 Loss-Epoch 曲线；已输出最终预测并对照 XOR 标签分析学习效果。"
+        },
+        {
+          "id": "a2f81cc9-9167-4358-8b63-299332932a9d",
+          "title": "实验二任务7：分析梯度变化",
+          "instruction": "训练过程中记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，保存各轮梯度范数；绘制 Loss-Epoch 曲线与 Gradient Norm-Epoch 曲线；回答梯度范数为何随训练变化，以及输入层附近梯度与输出层附近梯度是否存在差异。",
+          "check": "两层梯度范数已按轮记录并保存；Loss-Epoch 与 Gradient Norm-Epoch 两张曲线图完成；能结合曲线分析梯度变化及层间梯度差异。"
+        },
+        {
+          "id": "69e59d60-a862-4885-b41d-1f0d8a9da12b",
+          "title": "整理代码与实验报告",
+          "instruction": "整理实验代码为代码文件，规范添加注释；依据本实验内容形成实验报告，包含计算图与梯度输出记录、思考题回答、参数统计、参数更新对比、损失曲线、梯度范数曲线和最终 XOR 预测分析。",
+          "check": "代码文件可读且注释规范；实验报告覆盖手册要求的实验任务、输出记录、图表和思考题分析。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成实验一任务1和任务2，能够构建计算图、执行自动求导、输出并解释梯度、展示 grad_fn 信息，并说明梯度累积与清零原因。",
+        "实验一任务2中能通过第一次 loss.backward(retain_graph=True) 和第二次 loss.backward() 观察同一 loss 的梯度累积，或用重新前向构造 loss 的方式观察，不出现计算图释放错误；能说明清零只清 .grad、不恢复计算图。",
+        "完成 XOR 数据集构建、神经网络定义、参数统计、一次前向与反向传播、参数更新前后对比。",
+        "完成 epochs=2000 的网络训练，训练循环中使用 optimizer.zero_grad()，记录每轮损失并绘制 Loss-Epoch 曲线。",
+        "记录并保存 model.fc1.weight.grad.norm() 与 model.fc2.weight.grad.norm()，绘制 Gradient Norm-Epoch 曲线，并分析梯度变化及层间差异。",
+        "打印最终 model(X) 输出并观察模型是否正确学习 XOR 映射关系。",
+        "提交规范注释的代码文件和依据实验内容形成的实验报告。"
+      ],
+      "pitfalls": [
+        "w 和 b 必须设置 requires_grad=True，x 按手册不设置；否则无法得到对应梯度。",
+        "在调用 backward() 之前读取 .grad 可能为 None；应在反向传播后读取梯度。",
+        "同一 loss 第二次 backward 前，第一次需设置 retain_graph=True；若已出现计算图释放报错，应重新前向构造 loss 后再反向，不能继续复用旧 loss。",
+        "w.grad.zero_() 和 b.grad.zero_() 只清除已保存的梯度，不会恢复已释放的计算图；清零后若还要反向传播，必须重新前向构造 loss。",
+        "训练循环中每轮必须执行 optimizer.zero_grad()，否则梯度会跨轮累积，影响参数更新分析。",
+        "保存更新前参数时应使用 clone()，避免 old_weight 与模型参数共享存储。",
+        "网络层名应保持为 fc1、fc2，以匹配手册中对 model.fc1.weight 和 model.fc2.weight 的访问。",
+        "训练过程中应逐轮记录损失和梯度范数，并在反向传播后、参数更新前读取梯度范数，避免遗漏或记录到已变化的数据。",
+        "绘制 Loss-Epoch 与 Gradient Norm-Epoch 曲线时需保留完整轮次数据，避免只记录最终值。"
+      ]
+    }
+  }
+}

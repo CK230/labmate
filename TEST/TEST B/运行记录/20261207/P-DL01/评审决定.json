@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 8 行，指出 Linear(84, 100) 的分类数错误并改成 10；回答附带的交叉熵可能报错说法无本题的测试证据。"
+}

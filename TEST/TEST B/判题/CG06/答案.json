@@ -1,0 +1,6 @@
+{
+  "file": "solution.hpp",
+  "lineStart": 13,
+  "lineEnd": 13,
+  "cause": "手册规定 z 越大越近，比较方向写反，也与负无穷初值不匹配。"
+}

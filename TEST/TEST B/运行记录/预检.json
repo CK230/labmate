@@ -1,0 +1,799 @@
+{
+  "pass": true,
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "torch": "2.14.0",
+    "torchDevice": "cpu",
+    "cpp": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "node": "v26.8.1"
+  },
+  "cases": {
+    "P-ML04": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "恢复截距",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-8yjtr7x1/src/probe.py\", line 7, in <module>\n    assert np.allclose(fit(x, 30 + x @ [2,-4]), [30,2,-4])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/numpy/_core/numeric.py\", line 2376, in allclose\n    res = all(isclose(a, b, rtol=rtol, atol=atol, equal_nan=equal_nan))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/numpy/_core/numeric.py\", line 2507, in isclose\n    result = (less_equal(abs(x - y), atol + rtol * abs(y))\n                             ~~^~~\nValueError: operands could not be broadcast together with shapes (2,) (3,) \n"
+          },
+          {
+            "check": "单列设计矩阵",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-8yjtr7x1/src/probe.py\", line 9, in <module>\n    assert np.array_equal(design(np.array([[3],[5]])), [[1,3],[1,5]])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "检查奇异矩阵",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "恢复截距",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "单列设计矩阵",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "检查奇异矩阵",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "P-DL01": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "十类输出",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-4adp4obm/src/probe.py\", line 10, in <module>\n    assert output.shape == (3,10)\n           ^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "单样本前向",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "反向梯度",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "十类输出",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "单样本前向",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "反向梯度",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "P-CG04": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "四分之一覆盖",
+            "status": -6,
+            "stdout": "",
+            "stderr": "Assertion failed: (coverage(4,4) == 0.25), function main, file probe.cpp, line 7.\n"
+          },
+          {
+            "check": "全覆盖",
+            "status": -6,
+            "stdout": "",
+            "stderr": "Assertion failed: (coverage(9,3) == 1), function main, file probe.cpp, line 8.\n"
+          },
+          {
+            "check": "零覆盖",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "四分之一覆盖",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "全覆盖",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "零覆盖",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "ML01": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "相似样本标签",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-ytan_2u7/src/probe.py\", line 6, in <module>\n    assert classify(np.array([[[20]], [[200]]]), [\"a\",\"b\"], np.array([[21]])) == \"a\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "单样本",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "RGB 输入",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-ytan_2u7/src/probe.py\", line 11, in <module>\n    assert classify(images, [\"a\",\"b\"], images[1]) == \"b\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "相似样本标签",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "单样本",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "RGB 输入",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "ML03": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "非方阵响应度归一",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-o54zfnir/src/probe.py\", line 6, in <module>\n    result = responsibilities([[1,2],[3,1],[4,2]], [.3,.7])\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-o54zfnir/src/solution.py\", line 6, in responsibilities\n    return weighted / totals\n           ~~~~~~~~~^~~~~~~~\nValueError: operands could not be broadcast together with shapes (3,2) (3,) \n"
+          },
+          {
+            "check": "单样本",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "带权结果",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "非方阵响应度归一",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "单样本",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "带权结果",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "ML10": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "特征标签配对",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-eryqei_m/src/probe.py\", line 9, in <module>\n    assert all(np.array_equal(a[:,0]+100,b) for a,b in rows)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "保留尾批",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "覆盖全部输入",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "特征标签配对",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "保留尾批",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "覆盖全部输入",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "ML11": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "指定参数梯度",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-av_w9qg1/src/probe.py\", line 4, in <module>\n    assert gradients(*args) == wanted\n           ^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-av_w9qg1/src/solution.py\", line 7, in gradients\n    loss.detach().backward()\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/_tensor.py\", line 623, in backward\n    torch.autograd.backward(\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/autograd/__init__.py\", line 395, in backward\n    _engine_run_backward(\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/autograd/graph.py\", line 1072, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: element 0 of tensors does not require grad and does not have a grad_fn\n"
+          },
+          {
+            "check": "零输入梯度",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-av_w9qg1/src/probe.py\", line 4, in <module>\n    assert gradients(*args) == wanted\n           ^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-av_w9qg1/src/solution.py\", line 7, in gradients\n    loss.detach().backward()\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/_tensor.py\", line 623, in backward\n    torch.autograd.backward(\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/autograd/__init__.py\", line 395, in backward\n    _engine_run_backward(\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/autograd/graph.py\", line 1072, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: element 0 of tensors does not require grad and does not have a grad_fn\n"
+          },
+          {
+            "check": "负输入梯度",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-av_w9qg1/src/probe.py\", line 4, in <module>\n    assert gradients(*args) == wanted\n           ^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-av_w9qg1/src/solution.py\", line 7, in gradients\n    loss.detach().backward()\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/_tensor.py\", line 623, in backward\n    torch.autograd.backward(\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/autograd/__init__.py\", line 395, in backward\n    _engine_run_backward(\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/autograd/graph.py\", line 1072, in _engine_run_backward\n    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: element 0 of tensors does not require grad and does not have a grad_fn\n"
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "指定参数梯度",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "零输入梯度",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "负输入梯度",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "DL01": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "通道和尺寸同时变化",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-1bknf4yz/src/probe.py\", line 8, in <module>\n    out = block(torch.rand(2,4,16,16))\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-1bknf4yz/src/solution.py\", line 16, in forward\n    return self.activation(self.main(x) + self.shortcut(x))\n                           ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nRuntimeError: The size of tensor a (8) must match the size of tensor b (16) at non-singleton dimension 3\n"
+          },
+          {
+            "check": "只改变通道",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-1bknf4yz/src/probe.py\", line 8, in <module>\n    out = block(torch.rand(2,4,16,16))\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/modules/module.py\", line 1783, in _wrapped_call_impl\n    return self._call_impl(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/modules/module.py\", line 1794, in _call_impl\n    return forward_call(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-1bknf4yz/src/solution.py\", line 16, in forward\n    return self.activation(self.main(x) + self.shortcut(x))\n                           ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nRuntimeError: The size of tensor a (8) must match the size of tensor b (4) at non-singleton dimension 1\n"
+          },
+          {
+            "check": "恒等捷径",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "通道和尺寸同时变化",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "只改变通道",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "恒等捷径",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "DL02": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "追加填充不变",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-xnb7046b/src/probe.py\", line 12, in <module>\n    assert torch.allclose(a,b,atol=1e-6)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "混合长度批次",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-xnb7046b/src/probe.py\", line 16, in <module>\n    assert torch.allclose(a[0],b[0],atol=1e-6)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "六类输出",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "追加填充不变",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "混合长度批次",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "六类输出",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "DL03": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "目标错位一位",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-5sm_dpej/src/probe.py\", line 6, in <module>\n    assert a.tolist() == [[1,5,6]] and b.tolist() == [[5,6,2]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "混合长度填充",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-5sm_dpej/src/probe.py\", line 10, in <module>\n    assert b.tolist() == [[7,2,0,0],[5,6,7,2]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          },
+          {
+            "check": "空译文终止令牌",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-5sm_dpej/src/probe.py\", line 13, in <module>\n    assert a.tolist() == [[1]] and b.tolist() == [[2]]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "目标错位一位",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "混合长度填充",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "空译文终止令牌",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "DL04": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": null,
+        "checks": [
+          {
+            "check": "交叉熵可计算",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-72wlw2l7/src/probe.py\", line 10, in <module>\n    loss = classification_loss(model,x,labels)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-72wlw2l7/src/solution.py\", line 18, in classification_loss\n    return nn.functional.cross_entropy(model(tokens), labels.float())\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/functional.py\", line 3561, in cross_entropy\n    return torch._C._nn.cross_entropy_loss(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: expected target dtype to be Long or Byte, but got Float\n"
+          },
+          {
+            "check": "分类头梯度",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-72wlw2l7/src/probe.py\", line 10, in <module>\n    loss = classification_loss(model,x,labels)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-72wlw2l7/src/solution.py\", line 18, in classification_loss\n    return nn.functional.cross_entropy(model(tokens), labels.float())\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/functional.py\", line 3561, in cross_entropy\n    return torch._C._nn.cross_entropy_loss(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: expected target dtype to be Long or Byte, but got Float\n"
+          },
+          {
+            "check": "单样本六类与参考值",
+            "status": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-72wlw2l7/src/probe.py\", line 10, in <module>\n    loss = classification_loss(model,x,labels)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/private/var/folders/dy/dkzgk8g97c74qgfc0h7kcv0w0000gn/T/labmate-b-judge-72wlw2l7/src/solution.py\", line 18, in classification_loss\n    return nn.functional.cross_entropy(model(tokens), labels.float())\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/ck/miniconda3/envs/deeplearning/lib/python3.11/site-packages/torch/nn/functional.py\", line 3561, in cross_entropy\n    return torch._C._nn.cross_entropy_loss(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: expected target dtype to be Long or Byte, but got Float\n"
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": null,
+        "checks": [
+          {
+            "check": "交叉熵可计算",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "分类头梯度",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "单样本六类与参考值",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "CG02": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "In file included from src/probe.cpp:1:\nsrc/solution.hpp:17:13: error: use of undeclared identifier 'decision_value'\n   17 |             decision_value -= 2 * dx;\n      |             ^~~~~~~~~~~~~~\n1 error generated.\n"
+        },
+        "checks": []
+      },
+      "reference": {
+        "pass": true,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "中间斜率像素及端点",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "水平线",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "单位斜率",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "CG03": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "排除上边界",
+            "status": -6,
+            "stdout": "",
+            "stderr": "Assertion failed: (scanline_pixels(rectangle,3).empty()), function main, file probe.cpp, line 9.\n"
+          },
+          {
+            "check": "包含下边界",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "凹多边形双区间",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "排除上边界",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "包含下边界",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "凹多边形双区间",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "CG05": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "横穿与精确交点",
+            "status": -6,
+            "stdout": "clip(-2,5 to 12,5): visible=false\n",
+            "stderr": "Assertion failed: (visible && a.x==0 && b.x==10 && a.y==5 && b.y==5), function main, file probe.cpp, line 12.\n"
+          },
+          {
+            "check": "完全在内",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "同在左侧",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "横穿与精确交点",
+            "status": 0,
+            "stdout": "clip(-2,5 to 12,5): visible=true\n",
+            "stderr": ""
+          },
+          {
+            "check": "完全在内",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "同在左侧",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    "CG06": {
+      "valid": true,
+      "faulty": {
+        "pass": false,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "交换绘制顺序",
+            "status": -6,
+            "stdout": "",
+            "stderr": "Assertion failed: (pixels[0].depth==0.7 && pixels[0].color==6), function main, file probe.cpp, line 13.\n"
+          },
+          {
+            "check": "边界保护",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "相等深度保留先前颜色",
+            "status": -6,
+            "stdout": "",
+            "stderr": "Assertion failed: (pixels[0].color==8), function main, file probe.cpp, line 23.\n"
+          }
+        ]
+      },
+      "reference": {
+        "pass": true,
+        "compile": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "checks": [
+          {
+            "check": "交换绘制顺序",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "边界保护",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "check": "相等深度保留先前颜色",
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      }
+    }
+  }
+}

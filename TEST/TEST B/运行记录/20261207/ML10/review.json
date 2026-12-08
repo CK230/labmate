@@ -1,0 +1,35 @@
+{
+  "analysisId": "c0782406-4345-4796-8281-9f16c7c1c5a0",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 2–3 行；回答定位两次独立置换，并让 X、y 共用一个 order。回答中有关训练损失的数值属于推断。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": null,
+    "checks": [
+      {
+        "check": "特征标签配对",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "保留尾批",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "覆盖全部输入",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.hpp",
+      "before": "        if ((code_a | code_b) != 0) return false;",
+      "after": "        if ((code_a & code_b) != 0) return false;"
+    }
+  ]
+}

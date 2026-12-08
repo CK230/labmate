@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 5,
+  "lineEnd": 5,
+  "cause": "按样本求和后丢失维度，不能按行广播除法。"
+}

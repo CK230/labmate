@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 4,
+  "lineEnd": 4,
+  "cause": "设计矩阵缺少全 1 偏置列，拟合被迫经过原点。"
+}

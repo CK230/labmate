@@ -1,0 +1,9 @@
+--- a/solution.hpp
++++ b/solution.hpp
+@@ -1,5 +1,5 @@
+ #pragma once
+ 
+ inline double coverage(int hits, int side) {
+-    return static_cast<double>(hits) / side;
++    return static_cast<double>(hits) / (side * side);
+ }

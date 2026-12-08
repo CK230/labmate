@@ -1,0 +1,6 @@
+{
+  "file": "solution.hpp",
+  "lineStart": 4,
+  "lineEnd": 4,
+  "cause": "每个像素的采样点数量是 side 的平方。"
+}

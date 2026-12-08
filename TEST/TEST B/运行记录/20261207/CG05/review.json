@@ -1,0 +1,39 @@
+{
+  "analysisId": "27124d1e-9928-4d1b-a457-3ddf0800d008",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.hpp 第 9 行；回答说明按位或使任何外点触发简弃，按位与只在外码共享外侧时拒绝。附带窗口常量建议未进入补丁，缩小窗口是测评输入设置。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "checks": [
+      {
+        "check": "横穿与精确交点",
+        "status": 0,
+        "stdout": "clip(-2,5 to 12,5): visible=true\n",
+        "stderr": ""
+      },
+      {
+        "check": "完全在内",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "同在左侧",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

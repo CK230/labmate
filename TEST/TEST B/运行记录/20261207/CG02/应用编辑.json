@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.hpp",
+      "before": "            decision_value -= 2 * dx;",
+      "after": "            decision -= 2 * dx;"
+    }
+  ]
+}

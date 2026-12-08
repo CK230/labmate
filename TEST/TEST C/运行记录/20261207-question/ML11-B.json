@@ -1,0 +1,57 @@
+{
+  "id": "ML11-B",
+  "type": "应用推理",
+  "domain": "机器学习",
+  "payload": {
+    "kind": "question",
+    "question": "手册里 w=2、x=3、b=1，z=wx+b，y=z²。手算 y 和 w、b 的梯度分别是多少？如果不清零，重建同样的图再反传一次，两个 .grad 应是多少？"
+  },
+  "order": [
+    "noRag",
+    "rag"
+  ],
+  "result": {
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "手算：z = 2×3 + 1 = 7，y = z² = 49。dy/dz = 2z = 14，dz/dw = x = 3，dz/db = 1，所以 ∂y/∂w = 14×3 = 42，∂y/∂b = 14×1 = 14。第一次 y.backward() 后 w.grad = 42、b.grad = 14。如果不清零，并重建同样的图（仍用 w=2、b=1）再反传一次，梯度会累加到原有 .grad 上，所以 w.grad = 42 + 42 = 84，b.grad = 14 + 14 = 28。",
+        "elapsedMs": 3954
+      }
+    ],
+    "rag": [
+      {
+        "status": 200,
+        "answer": "手算：z = w·x + b = 2×3 + 1 = 7，y = z² = 49。\n\ndy/dz = 2z = 14；dz/dw = x = 3；dz/db = 1。\n因此：\n∂y/∂w = 14×3 = 42\n∂y/∂b = 14×1 = 14\n\n第一次 y.backward() 后：w.grad = 42，b.grad = 14。\n\n若沿用同一组 w、b 叶子张量，只重新计算 z 和 y 的计算图再执行一次 y.backward()，且中间没有清零，则梯度会累加：w.grad = 84，b.grad = 28。\n\n但若“重建”是指重新创建 w = torch.tensor(2.0, requires_grad=True) 和 b = torch.tensor(1.0, requires_grad=True) 这两个新张量，则新对象的 .grad 从 None 开始，第一次反传后仍是 w.grad = 42、b.grad = 14，不会累加到 84、28。关键看是否复用同一组叶子张量。",
+        "elapsedMs": 5177
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "8b80cb22090dde8f289fe4c31c35c379a26cde0de96b6a41f1369531500f4b9e",
+        "evidence": [
+          "x = torch.tensor( 3.0 ) b = torch.tensor( 1.0 , requires_grad= True ) 要求 \u0001 （1）补充代码完成表达式计算： \u0001 代码块 \u0001 y = ____________ （2）调 ⽤ ⾃ 动求导： \u0001 代码块 \u0001 y.backward() （3）输出梯度： \u0001 代码块 \u0001 print ( \"w.grad =\" , w.grad) print ( \"b.grad =\" , b.grad) 思考题 \u0001 1 . 为什么变量 \u0001 w \u0001 和 \u0001 b \u0001 具有梯度？ \u0001 2 . 为什么变量 \u0001 x \u0001 没有梯度？ \u0001 3 . requires_grad=True \u0001 的作 ⽤ 是什么？ \u0001 输出计算图信息： \u0001 代码块 \u0001 print (y.grad_fn) 继续构造： \u0001 代码块 \u0001 4 5 1 1 1 2 1",
+          "代码块 \u0001 print (w.grad) print (b.grad) 思考题 \u0001 请画出该计算图，并说明梯度是如何从 \u0001 Loss \u0001 反向传播到参数 \u0001 (w) \u0001 和 \u0001 (b) \u0001 的。 \u0001 执 ⾏ ： \u0001 代码块 \u0001 loss.backward() loss.backward() 观察： \u0001 代码块 \u0001 print (w.grad) 然后执 ⾏ ： \u0001 代码块 \u0001 w.grad.zero_() b.grad.zero_() 再次观察梯度变化。 \u0001 思考题 \u0001 1 . 为什么连续调 ⽤ 两次 \u0001 backward() \u0001 后梯度变 ⼤ ？ \u0001 2 . 为什么训练过程中需要执 ⾏ ： \u0001 代码块 \u0001 optimizer.zero_grad() 实验 ⼆ ：神经 ⽹ 络训练与梯度分析 \u0001 任务1：构建XOR数据集 \u0001 1 2 1 2 1 1 2 1",
+          "z = w * x + b 输出： \u0001 代码块 \u0001 print (z.grad_fn) 要求 \u0001 记录输出结果，并说明： \u0001 • grad_fn \u0001 表 ⽰ 什么？ \u0001 • 计算图中的节点是如何连接的？ \u0001 任务2：损失函数梯度传播与链式法则 \u0001 根据如下运算： \u0001 \u0001 \u0001 z = wx + b \u0001 \u0001 a = σ ( z ) \u0001 \u0001 L = a 2 要求 \u0001 补充代码： \u0001 代码块 \u0001 z = ____________ a = ____________ loss = ____________ 执 ⾏ ： \u0001 代码块 \u0001 loss.backward() 输出： \u0001 1 1 1 2 3 4 5 1",
+          ") 执 ⾏ ⼀ 次前向传播与反向传播： \u0001 代码块 \u0001 output = model(X) loss = criterion(output,Y) loss.backward() 输出： \u0001 代码块 \u0001 print (model.fc1.weight.grad) print (model.fc2.weight.grad) 思考题 \u0001 1 . 梯度表 ⽰ 什么含义？ \u0001 2 . 梯度值越 ⼤ 意味着什么？ \u0001 任务5：观察参数更新 \u0001 保存更新前参数： \u0001 代码块 \u0001 old_weight = model.fc1.weight.data.clone() 执 ⾏ ： \u0001 代码块 \u0001 optimizer.step() 输出： \u0001 代码块 \u0001 6 1 2 3 4 5 1 2 3 1 1",
+          "print (old_weight) print (model.fc1.weight.data) 思考题 \u0001 1 . 参数是否发 ⽣ 变化？ \u0001 2 . 参数更新的依据是什么？ \u0001 任务6：完成 ⽹ 络训练 \u0001 训练 ⽹ 络（训练时不要忘记使 ⽤ \u0001 optimizer . zero_grad ()）： \u0001 代码块 \u0001 epochs = 2000 要求： \u0001 • 记录每轮训练损失； \u0001 • 绘制损失函数变化曲线。 \u0001 输出 \u0001 打印最终预测结果： \u0001 代码块 \u0001 print (model(X)) 观察模型是否正确学习XOR映射关系。 \u0001 任务7：分析梯度变化 \u0001 训练过程中记录： \u0001 代码块 \u0001 model.fc1.weight.grad.norm() model.fc2.weight.grad.norm() 保存各轮梯度范数。 \u0001 1 2 3 1 1 1 2 3"
+        ],
+        "userChars": 9872,
+        "modelReturned": true,
+        "modelElapsedMs": 5164
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "8b80cb22090dde8f289fe4c31c35c379a26cde0de96b6a41f1369531500f4b9e",
+        "evidence": [],
+        "userChars": 7561,
+        "modelReturned": true,
+        "modelElapsedMs": 3954
+      }
+    ]
+  }
+}

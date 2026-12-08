@@ -1,0 +1,779 @@
+{
+  "id": "ML10",
+  "file": "机器学习上机实验10：梯度下降-2.pdf",
+  "group": "formal",
+  "environment": "Python、NumPy、Matplotlib。",
+  "courses": [],
+  "model": "deepseek-flash",
+  "sha256": "41a6f2a7dddbb533c9532a163b4665263022713bdb3752130679a41690210b80",
+  "initialCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:27:40.516Z",
+      "ms": 20576,
+      "response": {
+        "id": "ef8cd8f0-593f-463c-8d82-3b09c323ac07",
+        "title": "ML10 NumPy 手写 Adam 智能神经元",
+        "manualId": "7cd446d6-3a30-4f85-9064-86cd5b5697e9",
+        "manualName": "机器学习上机实验10：梯度下降-2.pdf",
+        "environment": "Python、NumPy、Matplotlib。",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T10:28:01.090Z",
+        "updatedAt": "2026-12-07T10:28:01.090Z",
+        "courses": [],
+        "plan": {
+          "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并按要求完成训练、可视化和实验报告。",
+          "prerequisites": [
+            "具备 Python、NumPy、Matplotlib 使用环境。",
+            "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+            "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+            "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+            "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+            "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+          ],
+          "steps": [
+            {
+              "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+              "title": "回顾数学铺垫并明确训练目标",
+              "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+              "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+            },
+            {
+              "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+              "title": "构造二维红蓝点二分类数据集",
+              "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+              "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+            },
+            {
+              "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+              "title": "任务一：构建 mini-batch 数据生成器",
+              "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+              "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+            },
+            {
+              "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+              "title": "任务二：实现矩阵化前向传播与梯度计算",
+              "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+              "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+            },
+            {
+              "id": "375adc3a-97f5-46d6-ae59-0ec6b1ae8762",
+              "title": "任务三：手写 Adam 权重更新",
+              "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。需维护一阶矩和二阶矩并实现带偏差修正的 Adam 更新。",
+              "check": "确认 Adam 状态变量在训练循环外初始化；偏差修正使用随更新步数递增的 t；w 与 b 均使用 Adam 更新；更新后参数形状不变。"
+            },
+            {
+              "id": "443cad84-c4eb-4ba2-8886-4f9095db62ed",
+              "title": "任务四：实现训练循环并完成指定可视化",
+              "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+              "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果。"
+            },
+            {
+              "id": "f6c03d43-6383-4d93-9a09-4fcde33aac24",
+              "title": "整理代码文件与实验报告",
+              "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。",
+              "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+            "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+            "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+            "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+            "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+            "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+            "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+            "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+            "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+            "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。"
+          ],
+          "pitfalls": [
+            "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+            "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+            "Adam 的偏差修正指数 t 应从第一次更新开始正确递增，不能漏用或误用 t。",
+            "Adam 状态变量 m_w、v_w、m_b、v_b 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+            "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+            "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+            "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+            "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+            "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+            "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T10:28:01.090Z",
+            "plan": {
+              "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并按要求完成训练、可视化和实验报告。",
+              "prerequisites": [
+                "具备 Python、NumPy、Matplotlib 使用环境。",
+                "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+                "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+                "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+                "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+                "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+              ],
+              "steps": [
+                {
+                  "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+                  "title": "回顾数学铺垫并明确训练目标",
+                  "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+                  "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+                },
+                {
+                  "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+                  "title": "构造二维红蓝点二分类数据集",
+                  "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+                  "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+                },
+                {
+                  "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+                  "title": "任务一：构建 mini-batch 数据生成器",
+                  "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+                  "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+                },
+                {
+                  "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+                  "title": "任务二：实现矩阵化前向传播与梯度计算",
+                  "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+                  "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+                },
+                {
+                  "id": "375adc3a-97f5-46d6-ae59-0ec6b1ae8762",
+                  "title": "任务三：手写 Adam 权重更新",
+                  "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。需维护一阶矩和二阶矩并实现带偏差修正的 Adam 更新。",
+                  "check": "确认 Adam 状态变量在训练循环外初始化；偏差修正使用随更新步数递增的 t；w 与 b 均使用 Adam 更新；更新后参数形状不变。"
+                },
+                {
+                  "id": "443cad84-c4eb-4ba2-8886-4f9095db62ed",
+                  "title": "任务四：实现训练循环并完成指定可视化",
+                  "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+                  "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果。"
+                },
+                {
+                  "id": "f6c03d43-6383-4d93-9a09-4fcde33aac24",
+                  "title": "整理代码文件与实验报告",
+                  "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。",
+                  "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+                "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+                "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+                "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+                "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+                "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+                "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+                "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+                "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+                "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。"
+              ],
+              "pitfalls": [
+                "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+                "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+                "Adam 的偏差修正指数 t 应从第一次更新开始正确递增，不能漏用或误用 t。",
+                "Adam 状态变量 m_w、v_w、m_b、v_b 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+                "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+                "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+                "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+                "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+                "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+                "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      }
+    }
+  ],
+  "revisionCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:30:39.432Z",
+      "ms": 25779,
+      "response": {
+        "revisionId": "2fdb33f3-c900-4b29-ac8d-95a4bb24c28e",
+        "rationale": "手册给出了 Adam 的一阶矩、二阶矩和偏差修正公式，但没有展开说明 t 的递增时机；按标准 Adam 实现，t 应对应第几次参数更新。为回应你的问题，本次修订在任务三中明确 t 在每次 mini-batch 参数更新前统一加 1，w 和 b 共用同一个 t，并加入首步闭式检查、前两步参考核对、t 计数核对和数值健康检查；任务四保留调试记录用于验证更新过程。手册未明确的部分按实现约定处理，并在报告中说明。",
+        "plan": {
+          "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并能验证偏差修正与 Adam 参数更新的正确性，按要求完成训练、可视化和实验报告。",
+          "prerequisites": [
+            "具备 Python、NumPy、Matplotlib 使用环境。",
+            "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+            "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+            "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+            "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+            "理解 Adam 一阶矩、二阶矩和偏差修正公式，并明确 t 按参数更新次数递增属于标准 Adam 实现约定。",
+            "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+          ],
+          "steps": [
+            {
+              "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+              "title": "回顾数学铺垫并明确训练目标",
+              "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+              "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+            },
+            {
+              "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+              "title": "构造二维红蓝点二分类数据集",
+              "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+              "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+            },
+            {
+              "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+              "title": "任务一：构建 mini-batch 数据生成器",
+              "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+              "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+            },
+            {
+              "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+              "title": "任务二：实现矩阵化前向传播与梯度计算",
+              "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+              "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+            },
+            {
+              "id": "96f8dbdd-06c2-4bba-a62e-5266583a640e",
+              "title": "任务三：手写 Adam 权重更新并验证偏差修正",
+              "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。另设 t = 0（或 update_count = 0）在训练循环外。在每个 mini-batch 计算梯度后、执行参数更新前，先令 t += 1；w 和 b 共用同一个 t 做偏差修正。t 表示第几次参数更新：batch_size=1 时每个样本更新一次，batch_size=32 时每个 batch 更新一次；不能按 epoch 递增，也不能在 w 和 b 之间分别递增。每次独立训练开始时都要重置 m、v 和 t。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。加入以下检查：第一步 t=1 且梯度非零时，m_hat = g、v_hat = g^2，参数变化量约为 -learning_rate * sign(g)；用固定小梯度和已知初值逐步核对前两步的 m、v、m_hat、v_hat 和参数更新；记录 t 是否等于已处理的 mini-batch 数；检查参数和状态无 NaN/Inf。手册只给出公式，t 按更新次数递增是标准 Adam 实现约定，需在报告中写明。",
+              "check": "确认 t 初始化为 0 且在每次 mini-batch 参数更新前加 1；w 和 b 共用同一 t；训练一个 epoch 后 t 等于该 epoch 处理的 mini-batch 数；t=1 的第一步更新方向与梯度符号相反、幅度接近 learning_rate（梯度非零时）；固定样例前两步的 m、v、m_hat、v_hat 和参数更新与独立手算或参考计算一致；状态和参数无 NaN/Inf。"
+            },
+            {
+              "id": "d9720a10-191c-428e-8a5f-8bfd605f85af",
+              "title": "任务四：实现训练循环并完成指定可视化",
+              "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。训练循环中每次参数更新应调用同一段 Adam 更新逻辑，避免 w 和 b 分开实现导致 t 不一致；可在调试模式记录每个 mini-batch 的 t、损失和参数更新范数，用于核对 t 与更新过程。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+              "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果；调试记录中 t 与已处理 mini-batch 数一致，不同 batch_size 下 t 的总数不同且与批次数对应。"
+            },
+            {
+              "id": "7c9126f1-45ee-4ef5-a75e-34843c383826",
+              "title": "整理代码文件与实验报告",
+              "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、偏差修正中 t 的递增规则与验证方法、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。报告需说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册未明确展开该细节。",
+              "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应；报告包含 Adam 更新检查结果和 t 递增规则说明。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+            "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+            "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+            "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+            "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+            "Adam 的 t 在每次 mini-batch 参数更新前递增一次，w 与 b 共用同一 t；每个独立训练开始时重置 t、m、v。",
+            "已加入 Adam 更新检查：t=1 第一步更新方向与幅度检查、前两步与独立参考计算对比、t 与 mini-batch 数一致、无 NaN/Inf。",
+            "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+            "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+            "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+            "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+            "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。",
+            "报告说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册只给出公式而未展开该细节。"
+          ],
+          "pitfalls": [
+            "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+            "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+            "把 t 当成 epoch 编号，或在每个样本、每个参数上分别递增，会导致偏差修正错误；应在每次 mini-batch 参数更新前统一加 1，并让 w 与 b 共用同一 t。",
+            "Adam 状态变量 m_w、v_w、m_b、v_b 和 t 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+            "只检查 Loss 下降不足以验证 Adam 更新；应做首步闭式检查、前两步参考核对和 t 计数核对。",
+            "不同 batch_size 下 t 的总更新次数不同，比较结果时不要误以为 t 应相同。",
+            "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+            "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+            "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+            "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+            "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+            "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+          ]
+        }
+      }
+    }
+  ],
+  "upload": {
+    "status": 200,
+    "time": "2026-12-07T10:15:11.585Z",
+    "ms": 423,
+    "response": {
+      "id": "7cd446d6-3a30-4f85-9064-86cd5b5697e9",
+      "name": "机器学习上机实验10：梯度下降-2.pdf",
+      "sections": 3,
+      "chunks": 5
+    }
+  },
+  "experimentId": "ef8cd8f0-593f-463c-8d82-3b09c323ac07",
+  "initialRead": {
+    "status": 200,
+    "time": "2026-12-07T10:28:01.093Z",
+    "ms": 1
+  },
+  "v1": {
+    "number": 1,
+    "rationale": "依据实验手册生成初始方案",
+    "createdAt": "2026-12-07T10:28:01.090Z",
+    "plan": {
+      "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并按要求完成训练、可视化和实验报告。",
+      "prerequisites": [
+        "具备 Python、NumPy、Matplotlib 使用环境。",
+        "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+        "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+        "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+        "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+        "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+      ],
+      "steps": [
+        {
+          "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+          "title": "回顾数学铺垫并明确训练目标",
+          "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+          "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+        },
+        {
+          "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+          "title": "构造二维红蓝点二分类数据集",
+          "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+          "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+        },
+        {
+          "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+          "title": "任务一：构建 mini-batch 数据生成器",
+          "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+          "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+        },
+        {
+          "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+          "title": "任务二：实现矩阵化前向传播与梯度计算",
+          "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+          "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+        },
+        {
+          "id": "375adc3a-97f5-46d6-ae59-0ec6b1ae8762",
+          "title": "任务三：手写 Adam 权重更新",
+          "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。需维护一阶矩和二阶矩并实现带偏差修正的 Adam 更新。",
+          "check": "确认 Adam 状态变量在训练循环外初始化；偏差修正使用随更新步数递增的 t；w 与 b 均使用 Adam 更新；更新后参数形状不变。"
+        },
+        {
+          "id": "443cad84-c4eb-4ba2-8886-4f9095db62ed",
+          "title": "任务四：实现训练循环并完成指定可视化",
+          "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+          "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果。"
+        },
+        {
+          "id": "f6c03d43-6383-4d93-9a09-4fcde33aac24",
+          "title": "整理代码文件与实验报告",
+          "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。",
+          "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+        "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+        "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+        "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+        "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+        "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+        "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+        "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+        "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+        "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。"
+      ],
+      "pitfalls": [
+        "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+        "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+        "Adam 的偏差修正指数 t 应从第一次更新开始正确递增，不能漏用或误用 t。",
+        "Adam 状态变量 m_w、v_w、m_b、v_b 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+        "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+        "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+        "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+        "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+        "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+        "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+      ]
+    }
+  },
+  "feedback": {
+    "type": "无卡点细化",
+    "target": "ML10-05",
+    "text": "我写完 Adam 更新后不确定偏差修正里的 t 应该什么时候变化，也不知道怎么验证更新，能把检查方法加到方案里吗？"
+  },
+  "application": {
+    "status": 200,
+    "time": "2026-12-07T10:31:05.212Z",
+    "ms": 2,
+    "response": {
+      "id": "ef8cd8f0-593f-463c-8d82-3b09c323ac07",
+      "title": "ML10 NumPy 手写 Adam 智能神经元",
+      "manualId": "7cd446d6-3a30-4f85-9064-86cd5b5697e9",
+      "manualName": "机器学习上机实验10：梯度下降-2.pdf",
+      "environment": "Python、NumPy、Matplotlib。",
+      "status": "active",
+      "currentVersion": 2,
+      "createdAt": "2026-12-07T10:28:01.090Z",
+      "updatedAt": "2026-12-07T10:31:05.213Z",
+      "courses": [],
+      "plan": {
+        "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并能验证偏差修正与 Adam 参数更新的正确性，按要求完成训练、可视化和实验报告。",
+        "prerequisites": [
+          "具备 Python、NumPy、Matplotlib 使用环境。",
+          "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+          "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+          "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+          "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+          "理解 Adam 一阶矩、二阶矩和偏差修正公式，并明确 t 按参数更新次数递增属于标准 Adam 实现约定。",
+          "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+        ],
+        "steps": [
+          {
+            "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+            "title": "回顾数学铺垫并明确训练目标",
+            "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+            "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+          },
+          {
+            "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+            "title": "构造二维红蓝点二分类数据集",
+            "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+            "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+          },
+          {
+            "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+            "title": "任务一：构建 mini-batch 数据生成器",
+            "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+            "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+          },
+          {
+            "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+            "title": "任务二：实现矩阵化前向传播与梯度计算",
+            "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+            "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+          },
+          {
+            "id": "96f8dbdd-06c2-4bba-a62e-5266583a640e",
+            "title": "任务三：手写 Adam 权重更新并验证偏差修正",
+            "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。另设 t = 0（或 update_count = 0）在训练循环外。在每个 mini-batch 计算梯度后、执行参数更新前，先令 t += 1；w 和 b 共用同一个 t 做偏差修正。t 表示第几次参数更新：batch_size=1 时每个样本更新一次，batch_size=32 时每个 batch 更新一次；不能按 epoch 递增，也不能在 w 和 b 之间分别递增。每次独立训练开始时都要重置 m、v 和 t。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。加入以下检查：第一步 t=1 且梯度非零时，m_hat = g、v_hat = g^2，参数变化量约为 -learning_rate * sign(g)；用固定小梯度和已知初值逐步核对前两步的 m、v、m_hat、v_hat 和参数更新；记录 t 是否等于已处理的 mini-batch 数；检查参数和状态无 NaN/Inf。手册只给出公式，t 按更新次数递增是标准 Adam 实现约定，需在报告中写明。",
+            "check": "确认 t 初始化为 0 且在每次 mini-batch 参数更新前加 1；w 和 b 共用同一 t；训练一个 epoch 后 t 等于该 epoch 处理的 mini-batch 数；t=1 的第一步更新方向与梯度符号相反、幅度接近 learning_rate（梯度非零时）；固定样例前两步的 m、v、m_hat、v_hat 和参数更新与独立手算或参考计算一致；状态和参数无 NaN/Inf。"
+          },
+          {
+            "id": "d9720a10-191c-428e-8a5f-8bfd605f85af",
+            "title": "任务四：实现训练循环并完成指定可视化",
+            "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。训练循环中每次参数更新应调用同一段 Adam 更新逻辑，避免 w 和 b 分开实现导致 t 不一致；可在调试模式记录每个 mini-batch 的 t、损失和参数更新范数，用于核对 t 与更新过程。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+            "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果；调试记录中 t 与已处理 mini-batch 数一致，不同 batch_size 下 t 的总数不同且与批次数对应。"
+          },
+          {
+            "id": "7c9126f1-45ee-4ef5-a75e-34843c383826",
+            "title": "整理代码文件与实验报告",
+            "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、偏差修正中 t 的递增规则与验证方法、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。报告需说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册未明确展开该细节。",
+            "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应；报告包含 Adam 更新检查结果和 t 递增规则说明。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+          "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+          "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+          "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+          "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+          "Adam 的 t 在每次 mini-batch 参数更新前递增一次，w 与 b 共用同一 t；每个独立训练开始时重置 t、m、v。",
+          "已加入 Adam 更新检查：t=1 第一步更新方向与幅度检查、前两步与独立参考计算对比、t 与 mini-batch 数一致、无 NaN/Inf。",
+          "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+          "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+          "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+          "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+          "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。",
+          "报告说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册只给出公式而未展开该细节。"
+        ],
+        "pitfalls": [
+          "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+          "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+          "把 t 当成 epoch 编号，或在每个样本、每个参数上分别递增，会导致偏差修正错误；应在每次 mini-batch 参数更新前统一加 1，并让 w 与 b 共用同一 t。",
+          "Adam 状态变量 m_w、v_w、m_b、v_b 和 t 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+          "只检查 Loss 下降不足以验证 Adam 更新；应做首步闭式检查、前两步参考核对和 t 计数核对。",
+          "不同 batch_size 下 t 的总更新次数不同，比较结果时不要误以为 t 应相同。",
+          "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+          "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+          "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+          "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+          "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+          "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+        ]
+      },
+      "progress": {},
+      "messages": [],
+      "versions": [
+        {
+          "number": 2,
+          "rationale": "手册给出了 Adam 的一阶矩、二阶矩和偏差修正公式，但没有展开说明 t 的递增时机；按标准 Adam 实现，t 应对应第几次参数更新。为回应你的问题，本次修订在任务三中明确 t 在每次 mini-batch 参数更新前统一加 1，w 和 b 共用同一个 t，并加入首步闭式检查、前两步参考核对、t 计数核对和数值健康检查；任务四保留调试记录用于验证更新过程。手册未明确的部分按实现约定处理，并在报告中说明。",
+          "createdAt": "2026-12-07T10:31:05.213Z",
+          "plan": {
+            "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并能验证偏差修正与 Adam 参数更新的正确性，按要求完成训练、可视化和实验报告。",
+            "prerequisites": [
+              "具备 Python、NumPy、Matplotlib 使用环境。",
+              "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+              "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+              "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+              "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+              "理解 Adam 一阶矩、二阶矩和偏差修正公式，并明确 t 按参数更新次数递增属于标准 Adam 实现约定。",
+              "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+            ],
+            "steps": [
+              {
+                "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+                "title": "回顾数学铺垫并明确训练目标",
+                "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+                "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+              },
+              {
+                "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+                "title": "构造二维红蓝点二分类数据集",
+                "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+                "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+              },
+              {
+                "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+                "title": "任务一：构建 mini-batch 数据生成器",
+                "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+                "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+              },
+              {
+                "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+                "title": "任务二：实现矩阵化前向传播与梯度计算",
+                "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+                "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+              },
+              {
+                "id": "96f8dbdd-06c2-4bba-a62e-5266583a640e",
+                "title": "任务三：手写 Adam 权重更新并验证偏差修正",
+                "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。另设 t = 0（或 update_count = 0）在训练循环外。在每个 mini-batch 计算梯度后、执行参数更新前，先令 t += 1；w 和 b 共用同一个 t 做偏差修正。t 表示第几次参数更新：batch_size=1 时每个样本更新一次，batch_size=32 时每个 batch 更新一次；不能按 epoch 递增，也不能在 w 和 b 之间分别递增。每次独立训练开始时都要重置 m、v 和 t。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。加入以下检查：第一步 t=1 且梯度非零时，m_hat = g、v_hat = g^2，参数变化量约为 -learning_rate * sign(g)；用固定小梯度和已知初值逐步核对前两步的 m、v、m_hat、v_hat 和参数更新；记录 t 是否等于已处理的 mini-batch 数；检查参数和状态无 NaN/Inf。手册只给出公式，t 按更新次数递增是标准 Adam 实现约定，需在报告中写明。",
+                "check": "确认 t 初始化为 0 且在每次 mini-batch 参数更新前加 1；w 和 b 共用同一 t；训练一个 epoch 后 t 等于该 epoch 处理的 mini-batch 数；t=1 的第一步更新方向与梯度符号相反、幅度接近 learning_rate（梯度非零时）；固定样例前两步的 m、v、m_hat、v_hat 和参数更新与独立手算或参考计算一致；状态和参数无 NaN/Inf。"
+              },
+              {
+                "id": "d9720a10-191c-428e-8a5f-8bfd605f85af",
+                "title": "任务四：实现训练循环并完成指定可视化",
+                "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。训练循环中每次参数更新应调用同一段 Adam 更新逻辑，避免 w 和 b 分开实现导致 t 不一致；可在调试模式记录每个 mini-batch 的 t、损失和参数更新范数，用于核对 t 与更新过程。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+                "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果；调试记录中 t 与已处理 mini-batch 数一致，不同 batch_size 下 t 的总数不同且与批次数对应。"
+              },
+              {
+                "id": "7c9126f1-45ee-4ef5-a75e-34843c383826",
+                "title": "整理代码文件与实验报告",
+                "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、偏差修正中 t 的递增规则与验证方法、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。报告需说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册未明确展开该细节。",
+                "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应；报告包含 Adam 更新检查结果和 t 递增规则说明。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+              "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+              "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+              "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+              "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+              "Adam 的 t 在每次 mini-batch 参数更新前递增一次，w 与 b 共用同一 t；每个独立训练开始时重置 t、m、v。",
+              "已加入 Adam 更新检查：t=1 第一步更新方向与幅度检查、前两步与独立参考计算对比、t 与 mini-batch 数一致、无 NaN/Inf。",
+              "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+              "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+              "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+              "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+              "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。",
+              "报告说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册只给出公式而未展开该细节。"
+            ],
+            "pitfalls": [
+              "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+              "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+              "把 t 当成 epoch 编号，或在每个样本、每个参数上分别递增，会导致偏差修正错误；应在每次 mini-batch 参数更新前统一加 1，并让 w 与 b 共用同一 t。",
+              "Adam 状态变量 m_w、v_w、m_b、v_b 和 t 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+              "只检查 Loss 下降不足以验证 Adam 更新；应做首步闭式检查、前两步参考核对和 t 计数核对。",
+              "不同 batch_size 下 t 的总更新次数不同，比较结果时不要误以为 t 应相同。",
+              "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+              "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+              "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+              "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+              "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+              "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+            ]
+          }
+        },
+        {
+          "number": 1,
+          "rationale": "依据实验手册生成初始方案",
+          "createdAt": "2026-12-07T10:28:01.090Z",
+          "plan": {
+            "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并按要求完成训练、可视化和实验报告。",
+            "prerequisites": [
+              "具备 Python、NumPy、Matplotlib 使用环境。",
+              "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+              "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+              "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+              "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+              "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+            ],
+            "steps": [
+              {
+                "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+                "title": "回顾数学铺垫并明确训练目标",
+                "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+                "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+              },
+              {
+                "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+                "title": "构造二维红蓝点二分类数据集",
+                "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+                "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+              },
+              {
+                "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+                "title": "任务一：构建 mini-batch 数据生成器",
+                "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+                "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+              },
+              {
+                "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+                "title": "任务二：实现矩阵化前向传播与梯度计算",
+                "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+                "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+              },
+              {
+                "id": "375adc3a-97f5-46d6-ae59-0ec6b1ae8762",
+                "title": "任务三：手写 Adam 权重更新",
+                "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。需维护一阶矩和二阶矩并实现带偏差修正的 Adam 更新。",
+                "check": "确认 Adam 状态变量在训练循环外初始化；偏差修正使用随更新步数递增的 t；w 与 b 均使用 Adam 更新；更新后参数形状不变。"
+              },
+              {
+                "id": "443cad84-c4eb-4ba2-8886-4f9095db62ed",
+                "title": "任务四：实现训练循环并完成指定可视化",
+                "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+                "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果。"
+              },
+              {
+                "id": "f6c03d43-6383-4d93-9a09-4fcde33aac24",
+                "title": "整理代码文件与实验报告",
+                "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。",
+                "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+              "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+              "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+              "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+              "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+              "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+              "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+              "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+              "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+              "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。"
+            ],
+            "pitfalls": [
+              "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+              "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+              "Adam 的偏差修正指数 t 应从第一次更新开始正确递增，不能漏用或误用 t。",
+              "Adam 状态变量 m_w、v_w、m_b、v_b 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+              "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+              "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+              "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+              "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+              "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+              "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+            ]
+          }
+        }
+      ],
+      "pending": [],
+      "codeAnalyses": [],
+      "report": null
+    }
+  },
+  "revisionRead": {
+    "status": 200,
+    "time": "2026-12-07T10:31:05.214Z",
+    "ms": 1,
+    "current": 2
+  },
+  "v2": {
+    "number": 2,
+    "rationale": "手册给出了 Adam 的一阶矩、二阶矩和偏差修正公式，但没有展开说明 t 的递增时机；按标准 Adam 实现，t 应对应第几次参数更新。为回应你的问题，本次修订在任务三中明确 t 在每次 mini-batch 参数更新前统一加 1，w 和 b 共用同一个 t，并加入首步闭式检查、前两步参考核对、t 计数核对和数值健康检查；任务四保留调试记录用于验证更新过程。手册未明确的部分按实现约定处理，并在报告中说明。",
+    "createdAt": "2026-12-07T10:31:05.213Z",
+    "plan": {
+      "goal": "仅使用 Python、NumPy 和 Matplotlib，从零实现一个完成二维二分类任务的智能神经元；理解梯度下降与 Adam 优化器的数学本质和训练机制，并能验证偏差修正与 Adam 参数更新的正确性，按要求完成训练、可视化和实验报告。",
+      "prerequisites": [
+        "具备 Python、NumPy、Matplotlib 使用环境。",
+        "不依赖 PyTorch、TensorFlow 等深度学习框架。",
+        "理解 Sigmoid 激活、二分类交叉熵损失及其对权重和偏置的梯度公式。",
+        "准备内存中的二维红蓝点二分类数据集，class 0 为红色，class 1 为蓝色。",
+        "手册未明确给出 w、b 的初始值；代码实现中需明确记录所用初值，不能声称该初值由手册规定。",
+        "理解 Adam 一阶矩、二阶矩和偏差修正公式，并明确 t 按参数更新次数递增属于标准 Adam 实现约定。",
+        "准备代码文件和实验报告文件，文件名自定，代码需规范添加注释。"
+      ],
+      "steps": [
+        {
+          "id": "78f872ff-1022-4b78-8763-4e4330a6bca1",
+          "title": "回顾数学铺垫并明确训练目标",
+          "instruction": "确认智能神经元的线性输入 z = w1 x1 + w2 x2 + b = w^T x + b，激活输出 y_hat = sigmoid(z) = 1 / (1 + e^(-z))，二分类交叉熵损失 L = -[y log(y_hat) + (1 - y) log(1 - y_hat)]。确认梯度为 ∂L/∂w = (y_hat - y)x，∂L/∂b = y_hat - y，其物理意义是预测值与真实值之差乘以输入特征。",
+          "check": "能够写出前向传播、损失函数和梯度公式，并说明预测误差越大时参数调整幅度越大。"
+        },
+        {
+          "id": "69902515-55dc-40e3-a83d-15acb45a0897",
+          "title": "构造二维红蓝点二分类数据集",
+          "instruction": "按手册代码构造数据：np.random.seed(42); class0 = np.random.randn(100, 2) + np.array([2, 2]); class1 = np.random.randn(100, 2) + np.array([6, 6]); X = np.vstack([class0, class1]); y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class 0 为红色，class 1 为蓝色。",
+          "check": "确认 X 为 200 个二维样本，y 为对应标签，class0 标签为 0、class1 标签为 1，且颜色约定正确。"
+        },
+        {
+          "id": "067aeb1f-49f9-4069-9070-eafe25f46179",
+          "title": "任务一：构建 mini-batch 数据生成器",
+          "instruction": "编写函数 get_mini_batches(X, y, batch_size)。在每个 epoch 开始前打乱（Shuffle）数据，并按照指定 batch_size 切片返回数据流。需支持 batch_size=1 和 batch_size=32。",
+          "check": "确认每个 epoch 都会重新打乱数据；返回的每个 mini-batch 中 X 与 y 样本对应；能处理最后一个不足 batch_size 的批次。"
+        },
+        {
+          "id": "00002625-b5fb-48f7-9c8c-fb9aa6b86754",
+          "title": "任务二：实现矩阵化前向传播与梯度计算",
+          "instruction": "使用 NumPy 实现矩阵化前向传播和梯度求解。对批量输入计算 z = Xw + b、y_hat = sigmoid(z) 和对应损失，并按批量矩阵化形式计算权重与偏置梯度。特别注意批量处理时一维/二维形状对齐，使梯度形状与 w、b 一致。",
+          "check": "确认批量前向输出 y_hat 的样本维与 y 对齐；梯度计算后 w 的梯度形状与 w 一致，b 的梯度形状与 b 一致；不出现因一维/二维混用导致的广播错误。"
+        },
+        {
+          "id": "96f8dbdd-06c2-4bba-a62e-5266583a640e",
+          "title": "任务三：手写 Adam 权重更新并验证偏差修正",
+          "instruction": "在训练循环外设置 Adam 超参数：learning_rate = 0.01，beta1 = 0.9，beta2 = 0.999，epsilon = 1e-8。在训练循环外初始化 Adam 状态变量：m_w, v_w = np.zeros_like(w), np.zeros_like(w)；m_b, v_b = 0.0, 0.0。另设 t = 0（或 update_count = 0）在训练循环外。在每个 mini-batch 计算梯度后、执行参数更新前，先令 t += 1；w 和 b 共用同一个 t 做偏差修正。t 表示第几次参数更新：batch_size=1 时每个样本更新一次，batch_size=32 时每个 batch 更新一次；不能按 epoch 递增，也不能在 w 和 b 之间分别递增。每次独立训练开始时都要重置 m、v 和 t。按公式实现：m_t = beta1 m_{t-1} + (1 - beta1) g_t；v_t = beta2 v_{t-1} + (1 - beta2) g_t^2；m_hat_t = m_t / (1 - beta1^t)；v_hat_t = v_t / (1 - beta2^t)；theta_t = theta_{t-1} - learning_rate * m_hat_t / (sqrt(v_hat_t) + epsilon)。加入以下检查：第一步 t=1 且梯度非零时，m_hat = g、v_hat = g^2，参数变化量约为 -learning_rate * sign(g)；用固定小梯度和已知初值逐步核对前两步的 m、v、m_hat、v_hat 和参数更新；记录 t 是否等于已处理的 mini-batch 数；检查参数和状态无 NaN/Inf。手册只给出公式，t 按更新次数递增是标准 Adam 实现约定，需在报告中写明。",
+          "check": "确认 t 初始化为 0 且在每次 mini-batch 参数更新前加 1；w 和 b 共用同一 t；训练一个 epoch 后 t 等于该 epoch 处理的 mini-batch 数；t=1 的第一步更新方向与梯度符号相反、幅度接近 learning_rate（梯度非零时）；固定样例前两步的 m、v、m_hat、v_hat 和参数更新与独立手算或参考计算一致；状态和参数无 NaN/Inf。"
+        },
+        {
+          "id": "d9720a10-191c-428e-8a5f-8bfd605f85af",
+          "title": "任务四：实现训练循环并完成指定可视化",
+          "instruction": "分别设定 epochs=20、100；batch_size=1、32，按实验要求进行训练与观察。每个 epoch 使用 mini-batch 数据生成器打乱并遍历批次，执行前向传播、梯度计算和 Adam 参数更新，记录每个 epoch 的平均 Loss。训练循环中每次参数更新应调用同一段 Adam 更新逻辑，避免 w 和 b 分开实现导致 t 不一致；可在调试模式记录每个 mini-batch 的 t、损失和参数更新范数，用于核对 t 与更新过程。画出每个 epoch 的平均 Loss 变化曲线并观察分析。画出误差平面上的梯度下降过程并观察分析。利用最终得到的 w1、w2、b 画出分割线 w1 x1 + w2 x2 + b = 0，观察该线是否成功把红蓝两类点分开。",
+          "check": "确认已覆盖 epochs=20、100 与 batch_size=1、32 的设定；每个 epoch 的平均 Loss 曲线已生成；误差平面梯度下降过程图已生成；最终分割线图已生成，并能依据图形分析分类效果；调试记录中 t 与已处理 mini-batch 数一致，不同 batch_size 下 t 的总数不同且与批次数对应。"
+        },
+        {
+          "id": "7c9126f1-45ee-4ef5-a75e-34843c383826",
+          "title": "整理代码文件与实验报告",
+          "instruction": "整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应包含实验目的、数据构造、mini-batch 生成器、前向传播与梯度计算、Adam 更新、偏差修正中 t 的递增规则与验证方法、训练循环、平均 Loss 曲线、误差平面梯度下降过程、最终分割线及观察分析。报告需说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册未明确展开该细节。",
+          "check": "确认代码文件可独立阅读且注释规范；报告覆盖全部实验任务、关键参数、图表和观察分析；输出图表与代码中的训练配置对应；报告包含 Adam 更新检查结果和 t 递增规则说明。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "代码仅使用 Python、NumPy 和 Matplotlib，不依赖 PyTorch、TensorFlow 等深度学习框架。",
+        "数据集按手册代码构造，class 0 为红色、class 1 为蓝色，X 与 y 样本对应。",
+        "get_mini_batches 在每个 epoch 开始前打乱数据，并按 batch_size 正确切片，支持 batch_size=1 和 32。",
+        "前向传播、损失和梯度均使用 NumPy 矩阵化实现，批量处理时一维/二维形状对齐。",
+        "Adam 优化器从零实现，包含一阶矩、二阶矩、偏差修正和参数更新公式，超参数为 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8。",
+        "Adam 的 t 在每次 mini-batch 参数更新前递增一次，w 与 b 共用同一 t；每个独立训练开始时重置 t、m、v。",
+        "已加入 Adam 更新检查：t=1 第一步更新方向与幅度检查、前两步与独立参考计算对比、t 与 mini-batch 数一致、无 NaN/Inf。",
+        "训练覆盖 epochs=20、100 与 batch_size=1、32 的设定，并记录每个 epoch 的平均 Loss。",
+        "已生成每个 epoch 平均 Loss 变化曲线、误差平面梯度下降过程图和最终分割线图，并给出观察分析。",
+        "最终分割线使用 w1 x1 + w2 x2 + b = 0 绘制，并分析是否成功分开红蓝两类点。",
+        "代码文件规范添加注释，实验报告覆盖全部实验任务、参数、图表和结论。",
+        "手册未给出 w、b 初始值；代码中应明确记录实际初值，报告不得将未提供的初值表述为手册规定。",
+        "报告说明 t 按参数更新次数递增属于标准 Adam 实现约定，手册只给出公式而未展开该细节。"
+      ],
+      "pitfalls": [
+        "batch_size=1 时容易出现标量、一维数组和二维数组混用，需检查前向与梯度计算中的形状对齐。",
+        "mini-batch 生成器必须在每个 epoch 开始前重新打乱数据，不能只在训练开始时打乱一次。",
+        "把 t 当成 epoch 编号，或在每个样本、每个参数上分别递增，会导致偏差修正错误；应在每次 mini-batch 参数更新前统一加 1，并让 w 与 b 共用同一 t。",
+        "Adam 状态变量 m_w、v_w、m_b、v_b 和 t 必须定义在训练循环外，不能在每个 batch 内重复清零。",
+        "只检查 Loss 下降不足以验证 Adam 更新；应做首步闭式检查、前两步参考核对和 t 计数核对。",
+        "不同 batch_size 下 t 的总更新次数不同，比较结果时不要误以为 t 应相同。",
+        "w、b 的初值手册未明确给出；代码中应明确设置并记录，比较不同配置时需保持初值策略清楚。",
+        "批量梯度计算时需确认梯度与 w、b 形状一致，避免广播掩盖错误。",
+        "绘制分割线必须使用最终训练得到的 w1、w2、b，并采用 w1 x1 + w2 x2 + b = 0。",
+        "不同 epochs 和 batch_size 配置下训练结果可能不同，报告分析应结合对应配置的 Loss 曲线和分割线，不能混用图表。",
+        "class 0 与 class 1 的颜色约定不能颠倒，否则会影响图形观察与分析。",
+        "最后一个 mini-batch 可能不足 batch_size，需确保生成器正确处理该批次。"
+      ]
+    }
+  }
+}

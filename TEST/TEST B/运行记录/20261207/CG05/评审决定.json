@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.hpp 第 9 行；回答说明按位或使任何外点触发简弃，按位与只在外码共享外侧时拒绝。附带窗口常量建议未进入补丁，缩小窗口是测评输入设置。"
+}

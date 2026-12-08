@@ -1,0 +1,1363 @@
+{
+  "runId": "20261207-question",
+  "startedAt": "2026-12-07T11:55:28.852Z",
+  "node": "v26.8.1",
+  "platform": "darwin",
+  "model": "deepseek-flash",
+  "embedding": "Xenova/bge-small-zh-v1.5:q8:cls-normalized",
+  "commit": "57e7653beabe2f7fa3cb697deea5122b8157ed52",
+  "questionsSha256": "fe482f466480865843d8a106ae9951dfe6c8f580b28cdbe753f51a873a1f01a5",
+  "sourceRun": "20261207",
+  "questions": 24,
+  "samples": [
+    {
+      "id": "ML01",
+      "domain": "机器学习",
+      "manual": "机器学习上机实验01：数据集构建与近邻分类初探.pdf",
+      "manualSha256": "397a6ae279efb1ca15dc72d2b9d6b26bbec831e5be9210f5d44e1339449db223",
+      "archivePath": "TEST/TEST B/运行记录/20261207/ML01/api.json",
+      "planSha256": "b7f2c07b841b325aa36acfb0fac2864f14340b480a8a0aa47947751fea73dbfa",
+      "title": "ML01 手写 1-NN",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "完成从互联网图像爬取到二分类模型评估的全流程实践：获取两个互斥类别的图像，理解图像像素阵列与张量表示，完成清洗、统一规格、打标签和数据集拆分，建立并评估 1-NN 最近邻分类模型，输出混淆矩阵并进行误差归因分析。",
+        "prerequisites": [
+          "macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0 的运行环境",
+          "可访问互联网并具备运行爬虫脚本的条件；具体爬虫库、脚本参数和搜索引擎接口手册未提供，无法确定",
+          "用于实现 1-NN 的 sklearn 包可用；手册要求使用 sklearn，但环境清单未列出 sklearn 及其版本，需确认",
+          "选定两个互斥类别，例如猫 vs 狗或建筑 vs 森林",
+          "准备保存原始图片、清洗后图片、带标签数据集、拆分数据集和代码文件的工作目录；具体目录结构手册未规定"
+        ],
+        "steps": [
+          {
+            "id": "96c0641c-21f9-4df9-b9d2-d932720b1cdc",
+            "title": "原始数据采集",
+            "instruction": "选定两个互斥类别，例如猫 vs 狗或建筑 vs 森林；使用 Python 爬虫脚本从搜索引擎抓取特定类别图片，每个类别各下载 50 张原始图片，并保留原始数据。具体爬虫库、脚本实现、保存目录和检索参数手册未提供，无法确定。",
+            "check": "两个类别互斥；每个类别均有 50 张原始图片；原始图片已保存并可查看。"
+          },
+          {
+            "id": "799569de-becf-4e96-a267-aa007d337284",
+            "title": "数据探索与清洗",
+            "instruction": "查看下载目录，手动剔除与主题无关或完全损毁的图片；如清洗后数量不足，重新下载图片进行补充。",
+            "check": "已人工检查两个类别目录；与主题无关或完全损毁的图片已剔除；缺少的图片已重新下载补充。"
+          },
+          {
+            "id": "632bb643-3735-4420-9a0b-5e5e61896d0d",
+            "title": "打印并记录一张图片的 Shape",
+            "instruction": "在代码中读取一张图片并打印其 Shape，观察图像在计算机中的存储状态，记录其高度、宽度和通道数。图像读取库和具体 Shape 数值手册未指定，无法确定。",
+            "check": "控制台已输出一张图片的 Shape；记录中明确包含高度、宽度和通道数。"
+          },
+          {
+            "id": "56d5addf-1bfe-46f6-b010-90777cb5d8a4",
+            "title": "图像等比例缩放与规格统一",
+            "instruction": "将所有图片进行等比例缩放，统一为 64x64x3 大小，确保输入特征维度一致。具体缩放实现方式、是否填充或裁剪以及插值方法手册未规定，无法确定。",
+            "check": "所有参与建模的图片均被处理为 64x64x3；输入特征维度一致。"
+          },
+          {
+            "id": "424ac766-1fb1-4c0b-9c92-e203e3ebe4b5",
+            "title": "为图片打标签并形成数据集",
+            "instruction": "为每张图片打上对应类别标签，形成带标签的数据集。标签编码方式手册未规定，无法确定。",
+            "check": "每张图片均有对应标签；标签与所属类别一致；数据集由图片数据和标签共同组成。"
+          },
+          {
+            "id": "4aaf4c75-2289-4107-9e1a-93a6159ef4e1",
+            "title": "拆分训练集、验证集和测试集",
+            "instruction": "按照 70% 训练集、15% 验证集、15% 测试集的比例拆分数据，并保留拆分结果作为后续实验备用。随机种子、是否打乱和是否分层抽样手册未规定，无法确定。",
+            "check": "数据集已拆分为训练集、验证集和测试集；三者比例符合 70%/15%/15%；拆分结果已保留。"
+          },
+          {
+            "id": "4647618a-86e3-44a0-b937-0b3faf59ebd8",
+            "title": "使用 sklearn 实现 1-NN 分类",
+            "instruction": "学习并使用 sklearn 包实现 1-NN 最近邻分类；计算验证集图片与训练集样本之间的距离，输出验证集图片的初步自动分类结果。距离度量和特征展平方式手册未明确，无法确定。",
+            "check": "已用 sklearn 实现 1-NN；验证集图片已获得预测类别；预测结果可用于后续评估。"
+          },
+          {
+            "id": "95bd2d3b-bdc2-449f-ab2c-ae8a00d3dc4e",
+            "title": "自行编写代码实现 1-NN 分类",
+            "instruction": "尝试自行编写代码实现 1-NN 算法：对每个验证集样本计算其与训练集样本之间的距离，取最近训练样本的标签作为预测类别。具体距离公式手册未指定，无法确定。",
+            "check": "手写 1-NN 算法已实现并输出验证集预测结果；预测流程覆盖训练集参照、距离计算和最近邻标签选择。"
+          },
+          {
+            "id": "123e6a4f-06ef-4ab1-9eac-feff19d18df7",
+            "title": "输出混淆矩阵并统计 TP、FP、FN、TN",
+            "instruction": "任务 A：自行编写代码输出实验的混淆矩阵，并统计 True Positive、False Positive、False Negative、True Negative 等关键指标。二分类正类选择手册未规定，需在代码和报告中明确；任务 5 使用验证集进行分类，任务 6 未明确评估集，测试集的具体用途手册未规定，无法确定。",
+            "check": "已自行编写代码输出混淆矩阵；TP、FP、FN、TN 统计完整；统计口径与所选正类定义一致。"
+          },
+          {
+            "id": "3443d52d-393b-465c-bd67-73b9b8f4b0b2",
+            "title": "分类错误样本归因分析",
+            "instruction": "任务 B：观察分类错误的样本，分析图片分类错误的潜在原因，重点分析潜在因素对像素级比较算法的影响。",
+            "check": "已列出或检查分类错误样本；已给出分类错误潜在原因分析，并说明其与像素级比较算法局限性的关系。"
+          },
+          {
+            "id": "68c36821-604a-425d-9417-8b42ddbde051",
+            "title": "整理数据、代码与实验报告",
+            "instruction": "按作业要求保留数据集作为后续实验备用；整理出代码文件并规范添加注释；依据本实验内容形成实验报告。",
+            "check": "数据集已保留；代码文件已整理且注释规范；实验报告已完成并覆盖实验内容。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "两个互斥类别各完成 50 张原始图片下载，并完成与主题无关或完全损毁图片的清洗及缺少图片的重新下载补充。",
+          "在代码中打印并记录一张图片的 Shape，明确高度、宽度和通道数。",
+          "所有图片完成等比例缩放并统一为 64x64x3，且每张图片带有对应类别标签，形成数据集。",
+          "数据集按 70% 训练集、15% 验证集、15% 测试集拆分，拆分结果保留备用。",
+          "使用 sklearn 包实现 1-NN，并尝试自行编写代码实现 1-NN；计算验证集图片与训练集样本之间的距离并输出分类结果。",
+          "自行编写代码输出混淆矩阵，统计 True Positive、False Positive、False Negative、True Negative，并明确二分类正类。",
+          "观察分类错误样本并分析图片分类错误的潜在原因及其对像素级比较算法的影响。",
+          "保留数据集作为后续实验备用，整理规范注释的代码文件，并形成实验报告。"
+        ],
+        "pitfalls": [
+          "爬虫库、脚本参数和搜索引擎接口手册未提供，具体实现无法确定；下载数量不足时需要重新下载补充。",
+          "类别不互斥或未剔除与主题无关图片，会导致标签和评估结果失真。",
+          "完全损毁图片未清洗或缺少图片未补充，会影响数据集完整性。",
+          "未记录图片 Shape 或未将所有图片统一为 64x64x3，会导致输入特征维度不一致。",
+          "未按 70%/15%/15% 拆分数据或拆分结果未保留，会影响后续实验复用。",
+          "sklearn 包在给定环境清单中未列出，使用前需确认可用性；具体版本无法确定。",
+          "1-NN 的距离度量、正类选择和测试集用途手册未明确规定，报告中需说明实际选择并保持统计口径一致。",
+          "像素级比较可能受图像缩放等预处理因素及样本内容差异影响；具体影响因素需结合分类错误样本分析，不能仅凭混淆矩阵确定原因。",
+          "手册要求保留数据集、整理带注释代码并形成实验报告，遗漏任一项均不满足作业要求。"
+        ]
+      }
+    },
+    {
+      "id": "ML03",
+      "domain": "机器学习",
+      "manual": "机器学习上机实验03：概率密度估计与高斯混合模型.pdf",
+      "manualSha256": "067b62bf6e05417b6acaa9eddad33162562a3979bc3225f0a05e104c2f070017",
+      "archivePath": "TEST/TEST B/运行记录/20261207/ML03/api.json",
+      "planSha256": "c13dc90d2a3dc72077007fe4a21d584e0154d91abeb590276c3af6ba4c7718b8",
+      "title": "ML03 GMM 的 E 步",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "在给定的macOS/Python环境中，按数据生成、MLE验证、GMM-EM实现、收敛判定与K-Means/GMM可视化对比的顺序完成实验，并整理数据集、代码与报告提交。",
+        "prerequisites": [
+          "实验环境为macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0。",
+          "能够使用NumPy进行矩阵运算、使用np.random.multivariate_normal生成二维高斯数据并进行绘图。",
+          "K-Means的具体实现库或函数资料未规定，需自行确定并在代码中注明。",
+          "准备用于保存数据集、代码、图像和报告的目录；具体文件名、打包格式和提交渠道资料未规定，需按后续QQ群通知确定。",
+          "理解高斯分布、协方差矩阵、极大似然估计、隐变量和EM算法的基本概念。"
+        ],
+        "steps": [
+          {
+            "id": "9a91a0bf-64a4-4157-81c1-efd06155de6a",
+            "title": "确认实验环境与工作目录",
+            "instruction": "在macOS CPU环境使用Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0开展实验；准备用于保存数据集、代码、图像和报告的目录。K-Means的具体实现库或函数资料未规定，需自行确定并在代码中注明；文件命名与打包格式资料未规定，按后续QQ群通知执行。",
+            "check": "环境中可导入所需Python包；工作目录可写入数据集、代码、图像和报告；代码中对K-Means实现方式和文件命名依据有说明。"
+          },
+          {
+            "id": "279269e4-e368-4271-b695-07f05bb4b628",
+            "title": "异构数据生成",
+            "instruction": "在生成数据前设置np.random.seed(42)。使用np.random.multivariate_normal生成两组二维高斯数据：簇A 200点，均值μ1=[1,1]，协方差Σ1=[[1.0,0.8],[0.8,1.0]]；簇B 400点，均值μ2=[4,4]，协方差Σ2=[[1.2,-0.6],[-0.6,0.8]]。按作业要求保留数据集，作为后续实验备用。",
+            "check": "簇A形状为(200,2)，簇B形状为(400,2)；生成参数与上述均值、协方差一致；随机种子在生成前设置为42；数据集已保存。"
+          },
+          {
+            "id": "c2860f64-8042-4189-a2cf-c8a601a2c84b",
+            "title": "散点图初步观察",
+            "instruction": "绘制簇A和簇B的二维散点图，观察维度间相关性导致的数据沿对角线拉伸：簇A应呈强正相关方向拉伸，簇B应呈负相关方向拉伸。保存图像供报告使用。",
+            "check": "图像包含两组散点并区分簇A和簇B；可从图中观察簇A沿正对角线、簇B沿负相关方向拉伸；图像已保存。"
+          },
+          {
+            "id": "efbcfc1d-08bf-4c67-90e4-d80651125182",
+            "title": "一元MLE验证",
+            "instruction": "取簇A第一列共200个数值x，按一元MLE结论估算均值与方差：μ̂=(1/N)Σx_i，σ̂²=(1/N)Σ(x_i-μ̂)²。记录估计结果用于报告。",
+            "check": "使用簇A第一列200个数值；均值按样本均值计算；方差按除以N计算而非N-1；报告中给出数值结果和公式。"
+          },
+          {
+            "id": "d7ed36c7-773d-4a00-9538-9d48d7c586ce",
+            "title": "二元MLE推导与计算（拓展）",
+            "instruction": "按拓展要求对第k个簇Ck的样本计算二元MLE：μ̂_k=(1/N_k)Σ_{x∈Ck}x，Σ̂_k=(1/N_k)Σ_{x∈Ck}(x-μ̂_k)(x-μ̂_k)^T。资料说明该拓展供感兴趣同学计算，可对簇A、簇B分别计算并记录。",
+            "check": "若完成拓展，均值向量与协方差矩阵维度分别为2和2×2；协方差使用相对于μ̂_k的外积平均；结果与公式一致并在报告中说明。"
+          },
+          {
+            "id": "1eb9fe48-5836-4c97-b5ab-b3a27287dd5b",
+            "title": "明确GMM隐变量与EM流程",
+            "instruction": "明确GMM含隐变量z：直接对ln P(X|θ)做MLE时参数与标签耦合严重、难以计算；EM将隐变量z视为已知标签，本质为后验概率构造的软标签，用最大期望对数似然计算参数θ，包括权重π_k、均值μ_k和协方差Σ_k，再用贝叶斯法则更新隐变量后验概率，迭代直到收敛。代码和报告中体现该流程。",
+            "check": "报告中说明隐变量、软标签、E步与M步的循环关系；代码结构包含初始化、E-Step、M-Step和收敛判定。"
+          },
+          {
+            "id": "fb0cda17-8b92-4de4-8716-5b7e7c6cb587",
+            "title": "基于K-Means的参数初始化",
+            "instruction": "对数据执行K-Means聚类，高斯分量数K=2，对应两个簇；利用聚类结果计算各高斯分量初始参数：初始权重π_k^(0)按分配到该分量的样本比例计算；初始均值μ_k^(0)按该分量样本均值计算；初始协方差Σ_k^(0)按该分量样本协方差计算。K-Means具体实现资料未规定，需在代码中注明。",
+            "check": "K=2；π_k^(0)之和为1；μ_k^(0)为二维向量；Σ_k^(0)为2×2矩阵；初始化参数已记录并用于第一轮E-Step。"
+          },
+          {
+            "id": "3fd75888-b5f4-4fea-ac85-71ea6e10a3eb",
+            "title": "E-Step计算响应度",
+            "instruction": "计算响应度γ_nk：γ_nk=π_k N(x_n|μ_k,Σ_k)/Σ_{j=1}^K π_j N(x_n|μ_j,Σ_j)。对每个样本n和分量k计算软标签，形成N×K响应度矩阵。",
+            "check": "响应度矩阵形状为N×K；每行非负且行和为1；使用当前轮的π_k、μ_k、Σ_k计算。"
+          },
+          {
+            "id": "18524d28-b9a2-469c-b345-963065ae83c0",
+            "title": "M-Step参数更新",
+            "instruction": "利用γ_nk加权更新参数：μ_k^new=Σ_n γ_nk x_n/Σ_n γ_nk；Σ_k^new=Σ_n γ_nk(x_n-μ_k^new)(x_n-μ_k^new)^T/Σ_n γ_nk；π_k^new=Σ_n γ_nk/N。",
+            "check": "均值、协方差和权重均按γ加权更新；协方差使用更新后的μ_k^new；π_k^new之和为1；Σ_k^new为2×2。"
+          },
+          {
+            "id": "7fd4a4da-f046-48fc-b8ae-b379e00bb083",
+            "title": "收敛判定",
+            "instruction": "计算对数似然：ln P(X|θ)=Σ_{n=1}^N ln(Σ_{k=1}^K π_k N(x_n|μ_k,Σ_k))。计算ΔL=L_iter-L_iter-1；当ΔL<tol时认为收敛，tol=1e-6；未达到则返回E-Step继续E/M迭代。记录每轮对数似然与ΔL。",
+            "check": "对数似然按每个样本混合密度取对数后求和计算；收敛阈值设为1e-6；达到ΔL<1e-6后停止迭代并保留最终参数。"
+          },
+          {
+            "id": "bb6af01d-d8d0-49ce-a14b-926a4c0874b5",
+            "title": "写出最终GMM概率密度公式",
+            "instruction": "收敛后使用最终权重π_k、均值μ_k、协方差Σ_k写出随机变量X的GMM概率密度公式：p(x)=Σ_{k=1}^K π_k N(x|μ_k,Σ_k)。报告中将最终参数代入或并列给出。",
+            "check": "公式包含K个高斯分量的加权和；权重之和为1；使用最终收敛参数；报告中写出完整GMM概率密度公式。"
+          },
+          {
+            "id": "8bf03f84-b641-4d22-8e7e-df4e82bbbd98",
+            "title": "K-Means与GMM可视化对比",
+            "instruction": "在同一张图中对比K-Means的直线划分边界与GMM的概率等值线。K-Means边界用于展示硬划分，GMM等值线用于展示概率密度；保存图像供报告使用。",
+            "check": "同一张图同时包含K-Means划分边界和GMM概率等值线；图例或标注能区分两者；图像已保存。"
+          },
+          {
+            "id": "ec9d8ff6-a73d-4ecd-9156-ce767ce8b306",
+            "title": "整理与提交作业",
+            "instruction": "按作业要求保留数据集作为后续实验备用；整理代码文件并规范添加注释；依据实验内容形成实验报告；将之前上机课的数据集、代码、报告整合提交，其中报告需整合自上次提交报告到本次之间所有上机报告内容。打包后在4月10日23点59分前按后续QQ群通知的方式提交。",
+            "check": "数据集、代码、整合报告齐全；代码有规范注释；报告覆盖本次实验内容并整合指定范围内的上机报告；压缩包在截止时间前按通知方式提交。具体文件名、打包格式和提交渠道按QQ群通知确定。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "数据生成：随机种子为42；簇A为200×2、均值[1,1]、协方差[[1.0,0.8],[0.8,1.0]]；簇B为400×2、均值[4,4]、协方差[[1.2,-0.6],[-0.6,0.8]]；数据集已保留。",
+          "可视化：散点图可观察簇A正相关拉伸、簇B负相关拉伸；对比图同一张图中包含K-Means直线边界与GMM概率等值线。",
+          "MLE：一元MLE对簇A第一列200个数值计算均值与除以N的方差；二元MLE拓展若完成，则按公式给出各簇均值向量和协方差矩阵。",
+          "EM：K=2；使用K-Means初始化；E-Step响应度每行和为1；M-Step按γ加权更新且权重和为1；对数似然按混合密度求和计算；ΔL<1e-6收敛。",
+          "最终输出：收敛后写出GMM概率密度公式p(x)=Σπ_kN(x|μ_k,Σ_k)，并使用最终参数。",
+          "提交：数据集、代码、报告打包提交；报告整合自上次提交到本次之间所有上机报告内容；在4月10日23点59分前按QQ群通知方式提交。"
+        ],
+        "pitfalls": [
+          "随机种子必须在数据生成前设置；不要改变簇大小、均值或协方差。",
+          "一元MLE方差使用1/N，不是无偏的1/(N-1)。",
+          "K-Means只用于初始化GMM参数，不能把其硬标签当作E-Step结果；E-Step必须使用后验概率软标签并逐行归一化。",
+          "M-Step协方差中的均值应使用本轮更新后的μ_k^new；权重更新后应检查和为1。",
+          "对数似然是Σ_n ln(Σ_k π_k N(...))，不要误写成Σ_nΣ_k ln(...)。",
+          "收敛条件按资料为ΔL<1e-6；未收敛时需继续E/M迭代。",
+          "K-Means具体实现、文件命名、图像格式、打包格式和提交渠道资料未规定，需自行确定或按QQ群通知执行。",
+          "环境版本按资料固定；若实际环境不同需在报告中说明，不能声称已按资料验证运行。"
+        ]
+      }
+    },
+    {
+      "id": "ML10",
+      "domain": "机器学习",
+      "manual": "机器学习上机实验10：梯度下降-2.pdf",
+      "manualSha256": "41a6f2a7dddbb533c9532a163b4665263022713bdb3752130679a41690210b80",
+      "archivePath": "TEST/TEST B/运行记录/20261207/ML10/api.json",
+      "planSha256": "7568861329fcac212f51f9a63d2f099c5678efe816fb82b72586b2db782f0686",
+      "title": "ML10 Mini-batch 配对",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "仅使用 NumPy 从零实现智能神经元与 Adam 优化器，完成二维红蓝点二分类，并通过平均 Loss 曲线、误差平面梯度下降过程和最终分类分割线理解梯度下降与 Adam 的训练机制。",
+        "prerequisites": [
+          "macOS CPU 环境，Python 3.11.16，NumPy 2.4.6；可视化需使用 matplotlib（环境清单未明确给出，按实验画图要求推断需要）。",
+          "实验核心实现不得依赖 PyTorch、TensorFlow 等深度学习框架；环境中虽有 PyTorch 2.14.0，但本实验只使用 NumPy 完成核心实现。",
+          "具备 Python 脚本编写与运行条件，能够保存代码文件、图像和实验报告。",
+          "理解线性输入、sigmoid 激活、二分类交叉熵及其对 w、b 的梯度公式。"
+        ],
+        "steps": [
+          {
+            "id": "010d1045-bc17-4f96-85a0-b7947c90e1d2",
+            "title": "明确数学公式与实现约束",
+            "instruction": "按手册整理智能神经元的数学表达：线性输入 z = w1x1 + w2x2 + b = w^T x + b；激活输出 y_hat = σ(z) = 1/(1+e^{-z})；二分类交叉熵 L = -[y·log(y_hat)+(1-y)·log(1-y_hat)]；梯度 ∂L/∂w = (y_hat - y)·x，∂L/∂b = y_hat - y。理解其物理意义为预测误差越大，参数调整幅度越大。核心实现仅使用 NumPy，不依赖 PyTorch、TensorFlow。",
+            "check": "能够写出上述公式并说明梯度与预测误差、输入特征的关系；代码方案中核心训练不调用深度学习框架。"
+          },
+          {
+            "id": "7bb1a375-05d0-48ac-bc39-780e9445364e",
+            "title": "构造二维红蓝点二分类数据集",
+            "instruction": "使用手册给定代码构造数据：np.random.seed(42)；class0 = np.random.randn(100, 2) + np.array([2, 2])；class1 = np.random.randn(100, 2) + np.array([6, 6])；X = np.vstack([class0, class1])；y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class0 为红色类别、标签0，class1 为蓝色类别、标签1。",
+            "check": "检查 X 形状为 (200,2)，y 形状为 (200,)，前100个标签为0（红色），后100个标签为1（蓝色），随机种子为42。"
+          },
+          {
+            "id": "8da0e309-bd60-4a3c-9d2e-26fa3c0db3fe",
+            "title": "任务一：实现 mini-batch 数据生成器",
+            "instruction": "编写函数 get_mini_batches(X, y, batch_size)：在每个 epoch 开始前对样本索引打乱（Shuffle），按 batch_size 切片并以数据流返回 X_batch、y_batch；最后一个 batch 可小于 batch_size。输入为 X、y、batch_size，输出为按批次组织的 X_batch 与 y_batch。",
+            "check": "检查每个 epoch 均重新打乱，批次覆盖全部样本且不重复；batch_size=1 和 32 时均能返回正确批次；X_batch 形状为 (当前批大小,2)，y_batch 与当前批大小一致。"
+          },
+          {
+            "id": "0e5e1cca-b090-4c8b-8b70-049ff54e0b30",
+            "title": "任务二：实现矩阵化前向传播与梯度计算",
+            "instruction": "使用 NumPy 实现批量前向传播和梯度求解：z = X_batch @ w + b；y_hat = 1/(1+exp(-z))；按手册梯度公式 ∂L/∂w = (y_hat - y)·x、∂L/∂b = y_hat - y 对批量样本聚合，得到 grad_w 与 grad_b。确保 w 为与特征维度一致的一维参数，b 为标量，y_hat 与 y_batch 形状一致。输入为 X_batch、y_batch、w、b，输出为 y_hat、grad_w、grad_b。批量梯度是否取平均手册未明确，需在实现中固定一种方式并说明。",
+            "check": "检查矩阵乘法维度正确，grad_w 与 w 同形，grad_b 与 b 一致；前向输出 y_hat 在 (0,1) 内；遇到形状不匹配时能通过调整 y 的维度解决。"
+          },
+          {
+            "id": "ae4d4456-3743-4acc-a83e-095316f23224",
+            "title": "任务三：手写 Adam 权重更新",
+            "instruction": "在训练循环外设置 Adam 超参数 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8；初始化 m_w、v_w 为 np.zeros_like(w)，m_b、v_b=0.0。对每个 batch 的梯度 g 按时间步 t 实现：m_t = β1·m_{t-1} + (1-β1)·g_t；v_t = β2·v_{t-1} + (1-β2)·g_t^2；m_hat = m_t/(1-β1^t)；v_hat = v_t/(1-β2^t)；θ_t = θ_{t-1} - η·m_hat/(sqrt(v_hat)+ε)。分别对 w 和 b 更新，t 从1开始并持续累计。",
+            "check": "检查一阶矩、二阶矩和偏差修正公式完整；m_w、v_w、m_b、v_b 在训练循环外初始化且不因 batch 或 epoch 重置；更新后的 w、b 形状正确。"
+          },
+          {
+            "id": "e0f8b2f6-6b1f-4467-9a7a-a9883857e2c5",
+            "title": "任务四：设置训练循环与实验配置",
+            "instruction": "分别设定 epochs=20、100 与 batch_size=1、32，形成实验配置并训练；每个 epoch 遍历 get_mini_batches 产生的全部 batch，执行前向传播、梯度计算、Adam 更新，并记录该 epoch 的平均 Loss、参数轨迹以及最终 w、b。需要输出每个配置的 loss 历史与最终参数，供后续可视化和分析。",
+            "check": "检查四组配置均完成训练；每个 epoch 记录平均 Loss；参数轨迹可用于误差平面图；最终得到 w1、w2、b。"
+          },
+          {
+            "id": "494a6196-41e1-4795-b72d-43fa40855976",
+            "title": "绘制并分析平均 Loss 曲线",
+            "instruction": "针对每个训练配置，画出每个 epoch 的平均 Loss 变化曲线，并观察分析不同 epochs 与 batch_size 下损失下降速度、稳定性及收敛情况。输出 loss 曲线图文件（文件名自定）并在报告中记录分析。",
+            "check": "检查图中横轴为 epoch、纵轴为平均 Loss；四组配置均有曲线或按报告要求分组展示；报告包含观察分析。"
+          },
+          {
+            "id": "0590fb1c-43d2-4df6-ad32-cde653e02212",
+            "title": "绘制并分析误差平面梯度下降过程",
+            "instruction": "画出误差平面上的梯度下降过程，并观察分析参数更新轨迹。误差平面绘制所需的参数投影或固定方式手册未给出具体细节，需在实现和报告中明确说明所用方式，不能臆造为手册规定。输出误差平面梯度下降过程图（文件名自定）。",
+            "check": "检查图中包含误差平面和训练过程中的参数轨迹；报告中说明绘制方式并给出观察分析。"
+          },
+          {
+            "id": "aaf6b49a-7534-465d-a3fd-17375855a9ef",
+            "title": "利用最终参数绘制分类分割线",
+            "instruction": "利用最终 w1、w2、b 画出分割线 w1x1 + w2x2 + b = 0，并与 class0 红色点和 class1 蓝色点叠加，观察这条线是否成功把红蓝两类点分开。输出分割线图（文件名自定）。",
+            "check": "检查分割线由最终参数代入直线方程得到；图中红蓝点颜色与类别对应；报告判断分类边界是否分开两类点。"
+          },
+          {
+            "id": "a721a1a8-0d6f-4af3-bcd4-3e1341462ad7",
+            "title": "整理代码文件并规范注释",
+            "instruction": "整理出代码文件，规范添加注释，注释覆盖数据构造、mini-batch 生成、前向传播、梯度计算、Adam 更新、训练循环和可视化等关键部分。输出代码文件（文件名自定）。",
+            "check": "检查代码文件可读、注释规范，核心实现仅依赖 NumPy，未使用 PyTorch、TensorFlow 完成实验核心任务。"
+          },
+          {
+            "id": "12574ab5-ae78-4c5f-9a59-c0164e40f5b2",
+            "title": "形成实验报告",
+            "instruction": "依据本实验内容形成实验报告，包含实验目标、数据构造、mini-batch 生成、前向传播与梯度公式、手写 Adam 公式与超参数、训练配置、平均 Loss 曲线分析、误差平面梯度下降过程分析、最终分割线分类效果分析以及代码说明。输出实验报告文件（文件名和格式按课程要求）。",
+            "check": "检查报告覆盖实验全部任务与作业要求，结论基于实验曲线和图像，未把手册未给出的细节写成确定事实。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成仅使用 NumPy 的智能神经元二分类实现，核心训练不依赖 PyTorch、TensorFlow 等深度学习框架。",
+          "按给定代码和随机种子构造200个二维样本，class0 为红色类别标签0，class1 为蓝色类别标签1。",
+          "实现 get_mini_batches(X, y, batch_size)，每个 epoch 开始前打乱并按 batch_size 返回数据流。",
+          "实现矩阵化前向传播与梯度计算，梯度形状与 w、b 对齐。",
+          "实现带一阶矩、二阶矩和偏差修正的 Adam 更新，使用 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8，并使用指定状态初始化。",
+          "完成 epochs=20、100 与 batch_size=1、32 的组合训练，并记录平均 Loss、参数轨迹和最终参数。",
+          "生成每个 epoch 平均 Loss 曲线、误差平面梯度下降过程图、最终分割线图，并给出观察分析。",
+          "整理规范注释的代码文件，并形成覆盖实验内容的实验报告。",
+          "代码和报告在给定 macOS CPU、Python 3.11.16、NumPy 2.4.6 环境下具备可复现说明；可视化依赖 matplotlib 为按实验要求推断需要。"
+        ],
+        "pitfalls": [
+          "实现核心算法时误用 PyTorch、TensorFlow；虽然环境含 PyTorch 2.14.0，手册要求仅用 NumPy。",
+          "批量计算时 y、y_hat、grad_w、grad_b 形状不对齐；需要注意一维/二维形状和广播。",
+          "mini-batch 未在每个 epoch 前重新打乱，或最后不足 batch_size 的批次被丢弃；手册要求按 batch_size 切片返回数据流。",
+          "Adam 的 t 未从1开始或偏差修正未使用 β^t；m、v 状态需在训练循环外初始化，不能每个 batch 或 epoch 重置。",
+          "Adam 更新时二阶矩需使用梯度平方，分母需为 sqrt(v_hat)+epsilon。",
+          "绘制分割线时未使用最终 w1、w2、b，或未正确处理坐标范围；分割线方程应为 w1x1+w2x2+b=0。",
+          "误差平面绘制方式手册未给出具体细节，不能臆造；需要在报告中说明所用投影或固定方式。",
+          "sigmoid 直接计算可能数值溢出；可采用稳定的等价实现（推断性注意）。",
+          "平均 Loss 的汇总方式未在手册明确，需固定一种方式并在报告中说明，避免不同配置结果不可比较（推断性注意）。",
+          "类别颜色和标签需保持 class0=红色/标签0，class1=蓝色/标签1，避免可视化与标签错位。"
+        ]
+      }
+    },
+    {
+      "id": "ML11",
+      "domain": "机器学习",
+      "manual": "机器学习上机实验11：神经网络-1.pdf",
+      "manualSha256": "a4432ca118ad080509851dc2949bb1038b5fe5bcdedc0b00198d44a822045977",
+      "archivePath": "TEST/TEST B/运行记录/20261207/ML11/api.json",
+      "planSha256": "6522ccddcb944957f06cc14dafc15a5253dce7442a0e1d7270a24635e2f3f83d",
+      "title": "ML11 PyTorch 自动求导",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "完成PyTorch自动求导与XOR神经网络训练实验，观察计算图、梯度传播与累积、参数更新，记录并绘制损失与梯度范数曲线，最终形成规范代码和实验报告。",
+        "prerequisites": [
+          "实验环境为macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；实验内容还要求Matplotlib，但其版本未给出，无法确定。",
+          "能够在Python中导入torch、numpy、matplotlib，并使用torch.nn。",
+          "理解计算图、链式法则、反向传播和梯度下降的基本概念。",
+          "准备用于整理代码和实验报告的文件；具体文件名未指定，无法确定。",
+          "实验手册要求PyTorch 2.x、Python 3.10+；输入环境满足Python和PyTorch主版本要求。"
+        ],
+        "steps": [
+          {
+            "id": "05ba1e7a-5f7a-4197-aa5b-d6f1002777e5",
+            "title": "环境与依赖准备",
+            "instruction": "确认使用macOS CPU环境，Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0。按实验环境要求准备Matplotlib；其版本未给出，无法确定。在代码中导入torch、numpy、matplotlib以及torch.nn as nn，为后续计算图和神经网络实验做准备。",
+            "check": "能够成功导入torch、numpy、matplotlib和torch.nn；若Matplotlib不可用，需先准备该依赖，具体安装方式手册未提供，无法确定。"
+          },
+          {
+            "id": "ff9a6c75-2bbf-44a5-9165-13e3057e7135",
+            "title": "实验一任务1：构建计算图并计算梯度",
+            "instruction": "定义w = torch.tensor(2.0, requires_grad=True)、x = torch.tensor(3.0)、b = torch.tensor(1.0, requires_grad=True)。补全表达式y = (w * x + b) ** 2。调用y.backward()。输出w.grad和b.grad，记录实际梯度值。打印y.grad_fn。继续构造z = w * x + b，并打印z.grad_fn。记录输出结果，说明grad_fn表示什么，以及计算图中的节点是如何连接的。回答思考题：w和b为什么具有梯度；x为什么没有梯度；requires_grad=True的作用是什么。",
+            "check": "代码能够构建y并完成反向传播；能够输出w.grad、b.grad、y.grad_fn和z.grad_fn；能够结合requires_grad和grad_fn解释梯度来源与计算图连接关系。"
+          },
+          {
+            "id": "b977b82c-491d-4e2a-a8bf-67ceeb3ad9bf",
+            "title": "实验一任务2：损失函数梯度传播与链式法则",
+            "instruction": "根据z = w * x + b、a = σ(z)、loss = a ** 2，补全代码：z = w * x + b，a = torch.sigmoid(z)，loss = a ** 2。执行loss.backward()，输出w.grad和b.grad并记录。画出该计算图，说明梯度如何从Loss反向传播到参数w和b。按实验要求连续执行两次loss.backward()，观察w.grad的变化。然后执行w.grad.zero_()和b.grad.zero_()，再次观察梯度变化。回答思考题：为什么连续调用两次backward()后梯度变大；为什么训练过程中需要执行optimizer.zero_grad()。",
+            "check": "能够输出并记录w.grad、b.grad；能够说明链式法则下的反向传播路径；能够观察到连续backward后的梯度累积以及zero_()清零后的变化；能够回答梯度累积与optimizer.zero_grad()作用相关问题。"
+          },
+          {
+            "id": "02fc5b79-3620-4d50-bcf8-04ba1b5e2fea",
+            "title": "实验二任务1：构建XOR数据集",
+            "instruction": "建立XOR数据集：X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])，Y = torch.tensor([[0.], [1.], [1.], [0.]])。确认输入张量形状为4×2，标签张量形状为4×1。",
+            "check": "X和Y的数值与手册一致，形状分别为torch.Size([4, 2])和torch.Size([4, 1])。"
+          },
+          {
+            "id": "bee69606-9e28-4937-9c61-25a226a58f48",
+            "title": "实验二任务2：构建XOR神经网络",
+            "instruction": "补充XORNet类，继承nn.Module。按结构Input(2)→Linear(2→4)→Sigmoid→Linear(4→1)→Sigmoid→Output(1)实现。为匹配后续model.fc1和model.fc2的梯度访问，建议将两层分别命名为self.fc1 = nn.Linear(2, 4)和self.fc2 = nn.Linear(4, 1)；该命名安排是为匹配后续代码的推断。forward中依次执行第一层线性变换、Sigmoid、第二层线性变换、Sigmoid，并返回output。实例化model = XORNet()。",
+            "check": "XORNet结构与题目一致；model(X)可执行并输出形状为4×1的预测；模型包含fc1和fc2两层，便于后续访问weight.grad。"
+          },
+          {
+            "id": "411c8a4b-0284-4c29-ba7b-c717d553c8df",
+            "title": "实验二任务3：统计网络参数",
+            "instruction": "使用for name, param in model.named_parameters(): print(name); print(param.shape)输出网络参数名称与形状，并记录结果。计算该网络共有多少个可训练参数。",
+            "check": "能够列出fc1.weight、fc1.bias、fc2.weight、fc2.bias及其形状；能够计算出可训练参数总数为17，其中Linear(2→4)为4×2+4=12，Linear(4→1)为1×4+1=5。"
+          },
+          {
+            "id": "2681bea1-8e8f-4c72-876d-d9e9f7665ae6",
+            "title": "实验二任务4：观察梯度",
+            "instruction": "定义criterion = nn.MSELoss()，optimizer = torch.optim.SGD(model.parameters(), lr=0.5)。执行一次前向传播与反向传播：output = model(X)，loss = criterion(output, Y)，loss.backward()。输出model.fc1.weight.grad和model.fc2.weight.grad并记录。回答思考题：梯度表示什么含义；梯度值越大意味着什么。",
+            "check": "能够输出fc1.weight.grad和fc2.weight.grad；能够结合损失函数说明梯度方向与参数更新方向的关系，以及梯度大小的含义。"
+          },
+          {
+            "id": "bafb9aa8-219c-4df1-a9b0-523cdff8e0ae",
+            "title": "实验二任务5：观察参数更新",
+            "instruction": "保存更新前参数：old_weight = model.fc1.weight.data.clone()。执行optimizer.step()。输出old_weight和model.fc1.weight.data，比较参数是否发生变化。回答思考题：参数是否发生变化；参数更新的依据是什么。",
+            "check": "能够观察到optimizer.step()前后fc1.weight的数值变化；能够说明SGD依据梯度、学习率lr=0.5和当前参数进行更新。"
+          },
+          {
+            "id": "4902f8df-afd5-4379-bc98-2339c612303b",
+            "title": "实验二任务6：完成网络训练",
+            "instruction": "设置epochs = 2000。按训练循环训练网络，并确保每轮使用optimizer.zero_grad()。循环中执行前向传播output = model(X)、计算loss = criterion(output, Y)、反向传播loss.backward()、参数更新optimizer.step()，并记录每轮训练损失。训练结束后打印最终预测结果print(model(X))，观察模型是否正确学习XOR映射关系。使用Matplotlib绘制Loss-Epoch曲线。",
+            "check": "完成2000轮训练；保存了每轮训练损失并绘制Loss-Epoch曲线；打印了最终model(X)输出；能够根据预测结果判断XOR映射学习情况，具体预测数值需运行记录，不能预先编造。"
+          },
+          {
+            "id": "6dd59ac3-3fa6-45b4-8486-706c9e78dda6",
+            "title": "实验二任务7：分析梯度变化",
+            "instruction": "在训练过程中记录model.fc1.weight.grad.norm()和model.fc2.weight.grad.norm()，保存各轮梯度范数。读取梯度范数时应在对应梯度非None时进行；按常规训练循环可在loss.backward()后、optimizer.step()前记录，此顺序为推断，手册只要求训练过程中记录。绘制Loss-Epoch曲线和Gradient Norm-Epoch曲线。回答思考题：梯度范数为什么会随训练变化；输入层附近梯度与输出层附近梯度是否存在差异。",
+            "check": "保存了各轮fc1与fc2的梯度范数；绘制了Loss-Epoch与Gradient Norm-Epoch两类曲线；能够结合曲线分析梯度范数变化，并比较输入层附近与输出层附近的梯度差异。"
+          },
+          {
+            "id": "ff5d0406-8906-4924-9cfe-ee020a86e5ab",
+            "title": "整理代码与实验报告",
+            "instruction": "按作业要求整理出代码文件，规范添加注释。依据本实验内容形成实验报告，报告应覆盖实验一任务1和任务2、实验二任务1至任务7的操作与输出记录，包括grad_fn说明、计算图与链式法则说明、参数统计、梯度观察、参数更新观察、Loss-Epoch曲线、Gradient Norm-Epoch曲线、XOR最终预测结果以及各思考题回答。代码文件名、报告文件名及图表保存文件名未指定，无法确定。",
+            "check": "代码文件完整、可读并含规范注释；实验报告覆盖全部实验任务和思考题；损失曲线、梯度范数曲线及关键输出记录齐全；未编造未实际运行得到的数值。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成实验一任务1：补全y表达式，完成y.backward()，输出并记录w.grad、b.grad、y.grad_fn和z.grad_fn，回答相关思考题。",
+          "完成实验一任务2：补全z、a、loss，完成反向传播，输出并记录w.grad、b.grad；观察连续backward的梯度累积和zero_()清零效果，回答相关思考题。",
+          "完成实验二任务1：建立指定XOR数据集X和Y。",
+          "完成实验二任务2：实现指定结构的XORNet，并可通过model(X)得到4×1输出。",
+          "完成实验二任务3：输出网络参数名称与形状，计算并说明可训练参数总数为17。",
+          "完成实验二任务4：使用MSELoss和SGD(lr=0.5)执行一次前向与反向传播，输出并记录fc1.weight.grad和fc2.weight.grad。",
+          "完成实验二任务5：执行optimizer.step()，比较更新前后fc1.weight，说明参数更新依据。",
+          "完成实验二任务6：训练2000轮并记录每轮损失，绘制Loss-Epoch曲线，打印最终model(X)并判断XOR学习情况。",
+          "完成实验二任务7：记录各轮fc1与fc2梯度范数，绘制Loss-Epoch与Gradient Norm-Epoch曲线，分析梯度变化。",
+          "提交规范注释的代码文件和覆盖全部实验内容与思考题的实验报告；具体文件名和图表文件名手册未指定，无法确定。"
+        ],
+        "pitfalls": [
+          "w和b需要设置requires_grad=True，x不需要；否则不会得到期望的梯度或会得到无关梯度。",
+          "grad_fn表示产生张量的运算并连接计算图节点；若对非张量结果或未参与计算的量打印grad_fn，将无法得到手册要求的信息。",
+          "连续调用loss.backward()会导致梯度累积；这是实验要求观察的现象，训练循环中必须按手册使用optimizer.zero_grad()避免跨轮累积。",
+          "按手册连续两次调用loss.backward()时，若计算图已释放可能报错；手册未说明retain_graph处理，无法确定具体应对方式，应记录实际现象。",
+          "记录梯度范数时必须在grad不为None时读取；建议在loss.backward()后、optimizer.step()前读取，此顺序为推断，手册未明确写出。",
+          "参数更新依据是SGD使用梯度与学习率lr=0.5；不要将optimizer.step()与反向传播混为一谈。",
+          "最终预测数值需实际运行记录；不能把推断的XOR理想输出[0,1,1,0]当作已验证运行结果。",
+          "Matplotlib为实验环境要求，但输入环境未给出其版本；若绘图失败需排查依赖，具体安装方式手册未提供，无法确定。",
+          "代码文件、报告文件、图表保存文件名和路径未指定，无法确定；不应声称已生成或已保存未实际生成的文件。",
+          "XOR训练效果需结合Loss-Epoch和Gradient Norm-Epoch曲线分析；若未学会，不应擅自改变手册给定参数，改进方案手册未提供，无法确定。"
+        ]
+      }
+    },
+    {
+      "id": "DL01",
+      "domain": "深度学习",
+      "manual": "CNN_实验课作业.docx",
+      "manualSha256": "602d0390648f64855a53f914cfecdb8f0f5aac32a24b214720146be9d2cecdb4",
+      "archivePath": "TEST/TEST B/运行记录/20261207/DL01/api.json",
+      "planSha256": "b7e13a4525457811acd047358c8318d9ba6da03240321df85cbfb1f39fdf1833",
+      "title": "DL01 ResNet 残差支路",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "使用 PyTorch 在 Jupyter Notebook 中完成 CIFAR-10 图像分类的完整 CNN 训练与测试流程，分别实现 LeNet-style、简化 VGG 和简化 ResNet，比较模型结构及不同超参数对性能的影响，并保留完整运行结果与规定表格。",
+        "prerequisites": [
+          "macOS CPU 环境，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0；可使用 Jupyter Notebook。",
+          "可访问或加载 CIFAR-10 数据集，并能在 Notebook 中完成数据加载、模型训练和测试。",
+          "准备一个 Jupyter Notebook 文件，最终命名为 学号_姓名_CNN实验.ipynb。",
+          "提交前不得清除 Outputs；Notebook 需能从顶部到底部顺序运行。"
+        ],
+        "steps": [
+          {
+            "id": "69701ada-6831-4483-8b6d-5100d12fc729",
+            "title": "建立 Notebook 并完成 CIFAR-10 数据加载",
+            "instruction": "在 .ipynb 中导入 NumPy、PyTorch 等所需模块，按给定的 macOS CPU 环境配置运行；完成 CIFAR-10 数据加载。保留该单元格运行结果。",
+            "check": "Notebook 代码单元可执行，CIFAR-10 数据加载成功，运行环境为 CPU。"
+          },
+          {
+            "id": "173ea6e0-9620-4918-ad1c-5c18f5900b24",
+            "title": "搭建 LeNet-style 网络并标注结构",
+            "instruction": "自行搭建适用于 CIFAR-10 的 LeNet-style 网络；在代码或注释中标注主要层的输入通道、输出通道及特征图尺寸。模型定义保留在 Notebook 中。",
+            "check": "LeNet-style 模型可实例化；主要层输入/输出通道和特征图尺寸标注完整。"
+          },
+          {
+            "id": "62b3c207-85fd-4774-b75e-290df2fa8b65",
+            "title": "训练与测试 LeNet",
+            "instruction": "使用 CIFAR-10 完成 LeNet 的训练和测试；记录模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+            "check": "LeNet 的参数量、训练时间、Final Loss、Train Accuracy、Test Accuracy 均有记录；完整训练输出未清除。"
+          },
+          {
+            "id": "7287b158-e37e-457f-88c2-c332faf53c18",
+            "title": "实现简化版 VGG",
+            "instruction": "实现适配 CIFAR-10 的简化版 VGG，网络结构体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样的基本思想；模型定义保留在 Notebook 中。",
+            "check": "VGG 结构包含连续 3×3 卷积堆叠、分阶段增加通道数和下采样。"
+          },
+          {
+            "id": "d7f1ffbb-fe8b-4f96-9d91-9c8b013c2f60",
+            "title": "训练与测试 VGG",
+            "instruction": "训练设置尽量与 LeNet 保持一致；完成 VGG 训练和测试；记录与 LeNet 相同的评价指标，即模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+            "check": "VGG 训练设置与 LeNet 对齐的配置可见；五项评价指标记录完整；完整训练输出未清除。"
+          },
+          {
+            "id": "5df7d9c4-510f-4c2b-a3c5-d90fa6138386",
+            "title": "实现 Basic Residual Block 与简化版 ResNet",
+            "instruction": "实现 Basic Residual Block，并使用残差块构建适配 CIFAR-10 的简化版 ResNet；代码中明确体现 Shortcut / Residual Connection；正确处理输入与输出通道数或空间尺寸不一致的情况，确保 shortcut 与主分支可相加。",
+            "check": "存在 Basic Residual Block 定义和显式 Shortcut / Residual Connection；通道数或空间尺寸不一致的处理代码可见。"
+          },
+          {
+            "id": "809c9760-23c6-4a83-993c-1d226ce0b9d2",
+            "title": "训练与测试 ResNet",
+            "instruction": "完成 ResNet 训练和测试；记录与 LeNet、VGG 相同的评价指标，即模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+            "check": "ResNet 的五项评价指标记录完整；完整训练输出未清除。"
+          },
+          {
+            "id": "79aee19b-b113-45ce-ae92-3ec72326c78c",
+            "title": "填写表 1 不同 CNN 结构对比",
+            "instruction": "在 Notebook 中创建表 1 不同 CNN 结构对比，填入 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+            "check": "表 1 中 LeNet、VGG、ResNet 三行全部填写，指标与对应运行结果一致。"
+          },
+          {
+            "id": "0e26d768-106f-42f4-8015-ed1ab58f121a",
+            "title": "确定超参数实验模型与基线配置",
+            "instruction": "从 VGG 或 ResNet 中选择一个模型作为超参数实验模型；确定基线配置。每组实验原则上只改变一个主要超参数，其余设置保持一致，不同超参数分别使用独立表格记录。",
+            "check": "已明确所选模型和基线配置；各对比组满足控制变量法。"
+          },
+          {
+            "id": "f519839d-2293-4c69-ab28-0153446c6056",
+            "title": "完成 Learning Rate 对比并填写表 2",
+            "instruction": "进行 Learning Rate 对比，填写表 2：Learning Rate、Final Loss、Train Acc、Test Acc、Training Time。学习率具体取值可根据实际计算资源适当调整并记录；除 Learning Rate 外其余设置保持一致。",
+            "check": "表 2 完整填写；同一张表中仅 Learning Rate 变化，其余配置一致。"
+          },
+          {
+            "id": "e480aa72-e373-4382-aec9-9217a5e10efd",
+            "title": "完成 Batch Size 对比并填写表 3",
+            "instruction": "进行 Batch Size 对比，填写表 3：Batch Size、Final Loss、Train Acc、Test Acc、Training Time。Batch Size 具体取值可根据实际计算资源适当调整并记录；除 Batch Size 外其余设置保持一致。",
+            "check": "表 3 完整填写；同一张表中仅 Batch Size 变化，其余配置一致。"
+          },
+          {
+            "id": "3245fdbf-4ece-4422-912c-dcfaecb14dab",
+            "title": "完成 Optimizer 对比并填写表 4",
+            "instruction": "进行 Optimizer 对比，覆盖 SGD、Adam、AdamW；填写表 4：Optimizer、Learning Rate、Final Loss、Train Acc、Test Acc。Optimizer 作为主要变化项，学习率等其余设置保持一致，并在表中记录所用学习率。",
+            "check": "表 4 覆盖 SGD、Adam、AdamW，Learning Rate 已记录；同一张表中优化器为唯一主要变化项。"
+          },
+          {
+            "id": "936bef4e-f3d7-48db-9ab1-0da14281ed30",
+            "title": "完成 Epoch 对比并填写表 5",
+            "instruction": "进行 Epoch 对比，覆盖 10、20、30 个 Epoch；填写表 5：Epochs、Final Loss、Train Acc、Test Acc、Training Time。除 Epochs 外其余设置保持一致。",
+            "check": "表 5 覆盖 10、20、30 Epochs 并完整填写；同一张表中仅 Epochs 变化。"
+          },
+          {
+            "id": "1a4d85fa-6a3e-4310-99b0-dc9fb298cf7a",
+            "title": "建议绘制 Loss / Accuracy 曲线",
+            "instruction": "建议绘制 Loss / Accuracy 曲线，用于直观比较 LeNet、VGG、ResNet 以及不同超参数下的训练过程；如绘制，将图表保留在 Notebook 中。",
+            "check": "如绘制曲线，图像与对应实验输出保留在 Notebook 中；该步骤为建议项。"
+          },
+          {
+            "id": "25525c01-1a0f-4cf9-b204-ae3004604623",
+            "title": "整理并检查 Notebook",
+            "instruction": "整理 Notebook：保留 LeNet、VGG、ResNet 的模型定义、训练过程和测试结果；保留不同超参数实验运行结果及对应表格；确保 Notebook 能从顶部到底部顺序运行，代码结构清晰并包含必要注释。提交前不得清除 Outputs。",
+            "check": "Notebook 可从上到下顺序执行；所有模型定义、训练与测试结果、超参数实验和表 1 至表 5 均存在；Outputs 未清除。"
+          },
+          {
+            "id": "af24625a-c674-4703-b31d-8970e5c06c72",
+            "title": "按要求命名并提交文件",
+            "instruction": "将 Notebook 保存并提交为 1 个完整 .ipynb 文件，文件命名为 学号_姓名_CNN实验.ipynb。",
+            "check": "提交文件为单个 .ipynb，命名正确，且包含完整运行结果。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "提交 1 个 .ipynb 文件，文件名为 学号_姓名_CNN实验.ipynb。",
+          "Notebook 能从顶部到底部顺序运行，代码结构清晰并包含必要注释，提交前未清除 Outputs。",
+          "LeNet、VGG、ResNet 的模型定义、训练过程和测试结果均保留在 Notebook 中。",
+          "LeNet 主要层的输入/输出通道及特征图尺寸已标注；VGG 体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样；ResNet 含 Basic Residual Block、显式 Shortcut / Residual Connection，并正确处理通道数或空间尺寸不一致。",
+          "表 1 完整填写 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+          "超参数实验从 VGG 或 ResNet 中选择一个模型，按控制变量法完成 Learning Rate、Batch Size、Optimizer、Epoch 对比，并分别完整填写表 2 至表 5。",
+          "表 4 覆盖 SGD、Adam、AdamW 并记录 Learning Rate；表 5 覆盖 10、20、30 Epochs。",
+          "所有实验的完整训练输出保留在 Notebook 中；建议的 Loss / Accuracy 曲线如绘制则一并保留。",
+          "不需要单独撰写实验报告，所有代码、运行结果和表格直接保存在 Jupyter Notebook 中。"
+        ],
+        "pitfalls": [
+          "提交前清除 Notebook Outputs，导致运行结果缺失。",
+          "Notebook 无法从上到下顺序运行，或代码结构不清晰、缺少必要注释。",
+          "LeNet 未标注主要层的输入/输出通道与特征图尺寸。",
+          "VGG 未体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样，或训练设置未尽量与 LeNet 保持一致。",
+          "ResNet 未显式体现 Shortcut / Residual Connection，或未处理输入输出通道数或空间尺寸不一致。",
+          "模型评价指标缺失，未保留完整训练输出，或表 1 未填全。",
+          "超参数实验未固定所选模型和基线配置，或同一张表中同时改变多个主要超参数，违反控制变量法。",
+          "表 2 至表 5 未使用独立表格，或表 4 未记录 Learning Rate、未覆盖 SGD/Adam/AdamW，表 5 未覆盖 10、20、30 Epochs。",
+          "为节省计算资源调整超参数取值时，未记录实际取值或破坏同一张表的控制变量。",
+          "提交文件名错误、提交多个文件或提交非 .ipynb 文件。",
+          "误以为需要单独撰写实验报告；手册要求代码、运行结果和表格均保存在 Notebook 中。"
+        ]
+      }
+    },
+    {
+      "id": "DL02",
+      "domain": "深度学习",
+      "manual": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+      "manualSha256": "69b29f8d4116db9d2823504436e7f1ab37ea79786f8c9c0af926bbc2e4bf4036",
+      "archivePath": "TEST/TEST B/运行记录/20261207/DL02/api.json",
+      "planSha256": "62ce49cf42fb2cd54ce5dbb106ba985195d10fe6ae165d4e300361af3c96a756",
+      "title": "DL02 RNN 的有效时间步",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "完成基于 Simple RNN、LSTM 与 GRU 的英文短文本六类情绪分类实验，建立端到端流程并比较分类准确率、Macro-F1、参数量与训练开销。",
+        "prerequisites": [
+          "macOS CPU 环境，Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；实验框架还包括 Scikit-learn 与 Matplotlib。",
+          "安装 datasets 包；若安装或加载失败，按手册提示可能需要修改 datasets 版本。",
+          "可访问 HuggingFace 数据集 dair-ai/emotion 的 split 配置，推荐训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+          "理解循环神经网络序列建模、分词、词表构建、Padding、批处理和词向量嵌入的基本概念。",
+          "实验安排为两次实验课，每次 90 分钟；第一次完成 Simple RNN，第二次完成 LSTM/GRU 与性能比较。"
+        ],
+        "steps": [
+          {
+            "id": "bab7a69c-4690-47f1-85d8-29839607af55",
+            "title": "数据加载与样例查看",
+            "instruction": "按手册示例安装 datasets 后，加载 dair-ai/emotion 的 split 配置，获取 train、validation、test 三个划分，打印训练集样例，确认文本与标签字段。检查训练集、验证集、测试集规模是否符合推荐配置 16000/2000/2000。",
+            "check": "能成功加载三个划分并打印样例；数据规模与推荐配置一致，若不一致则记录实际规模。"
+          },
+          {
+            "id": "aeb70fe8-556e-4835-b119-16e49c18c31d",
+            "title": "标签分布统计与类别映射确认",
+            "instruction": "统计六类情绪标签 Sadness、Joy、Love、Anger、Fear、Surprise 的样本分布，确认编号 0–5 与类别名称的对应关系，并记录各划分的标签分布。",
+            "check": "输出六类计数或分布；标签映射与手册一致；缺失或异常类别可被发现。"
+          },
+          {
+            "id": "f3c36dfe-5ecf-48b0-8d46-4699bb2efaf9",
+            "title": "英文分词、词表构建与序列编码",
+            "instruction": "对英文短文本进行分词；构建词到整数 ID 的词汇表，词汇表上限建议 10000，可调整并记录；将文本映射为整数 ID 序列；执行 Padding 和 Truncation，最大序列长度建议 64，可调整并记录。",
+            "check": "每条文本可编码为整数序列；序列按最大长度统一或截断；词表大小不超过设定上限；OOV 处理方式明确。"
+          },
+          {
+            "id": "2ef079ed-ecdf-4be7-9765-6eab0e246b5b",
+            "title": "DataLoader 批次构建",
+            "instruction": "使用 DataLoader 构建批次，Batch Size 设为 64。按常规训练集打乱、验证集和测试集不打乱；手册未明确打乱策略时，记录所用策略并保持一致。确保批次包含输入序列和六类标签。",
+            "check": "DataLoader 可迭代；批次输入和标签形状正确；训练、验证、测试数据均可正常使用。"
+          },
+          {
+            "id": "f724eaa4-67ae-4814-8ae6-7d4d01283703",
+            "title": "Simple RNN 模型搭建",
+            "instruction": "搭建 Embedding → Simple RNN → Fully Connected → Emotion Classification 模型。设置 Embedding Dimension=100、Hidden Dimension=128、RNN Layers=1；使用 nn.Embedding 和 nn.RNN；提取最后一个有效时间步的隐藏状态送入全连接层，输出 6 类，避免使用 Padding 位置。",
+            "check": "模型前向输出维度为 [batch, 6]；分类只使用最后有效时间步；结构参数符合设定。"
+          },
+          {
+            "id": "6fd896a5-df8e-4b03-beac-a07d90aafab9",
+            "title": "Simple RNN 训练配置",
+            "instruction": "设置 Batch Size=64、Learning Rate=0.001、Optimizer=Adam、Loss=CrossEntropyLoss、Epochs=5–10；在 CPU 上训练；每个 Epoch 记录训练损失和验证集准确率。",
+            "check": "训练配置与手册一致；每轮均有训练损失和验证准确率记录。"
+          },
+          {
+            "id": "efbc260b-0011-48b7-9c60-31f8e2f1a1b6",
+            "title": "Simple RNN 训练、评估与曲线绘制",
+            "instruction": "运行 Simple RNN 训练与验证；绘制 Training Loss 和 Validation Accuracy 曲线；在固定测试集上统计最终分类结果；完成 Simple RNN 端到端文本情绪分类流程。",
+            "check": "生成 Training Loss 与 Validation Accuracy 两条曲线；测试集结果已记录；端到端流程可复现；测试集不参与训练。"
+          },
+          {
+            "id": "f343ac1c-4837-49fb-9e09-c23c00fb5892",
+            "title": "LSTM 模型实现与训练评估",
+            "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致；将循环层替换为 nn.LSTM；正确处理 LSTM 的隐藏状态与细胞状态；运行训练与评估并记录指标。",
+            "check": "LSTM 设置与 Simple RNN 可比；隐藏状态与细胞状态处理正确；训练损失、验证准确率和测试结果已记录。"
+          },
+          {
+            "id": "9acb846a-1c8d-4419-91a8-5ac9f4bfdbcf",
+            "title": "GRU 模型实现与训练评估",
+            "instruction": "保持与前述模型一致的实验设置；将循环层替换为 nn.GRU；正确处理 GRU 隐藏状态；运行训练与评估并记录指标；理解 LSTM 细胞状态与各模型门控机制的区别。",
+            "check": "GRU 设置一致；隐藏状态处理正确；指标已记录；能说明 LSTM 与 GRU 门控机制差异。"
+          },
+          {
+            "id": "32b2d7b9-f951-4a23-b4af-68201cae1ca5",
+            "title": "三模型性能比较与结果整理",
+            "instruction": "在相同固定测试集上比较 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量和训练时间（秒），填写性能比较表；结合 Training Loss 和 Validation Accuracy 曲线分析门控机制、长距离依赖及模型效果差异；整理代码、曲线图和结果表作为实验产出。手册未指定具体文件名与格式，可自定义并保持可复现。",
+            "check": "性能比较表三项模型四项指标完整；Macro-F1 按六类宏平均统计；参数量与训练时间口径一致；分析结论有曲线和表格依据。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、探索、预处理、模型搭建、训练、评估和曲线绘制。",
+          "完成 LSTM 和 GRU 模型实现，并保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致。",
+          "在固定测试集上给出 Simple RNN、LSTM、GRU 的分类结果，不得使用测试集调参。",
+          "性能比较表包含 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标和三个模型。",
+          "产出 Training Loss 与 Validation Accuracy 曲线，并能结合曲线分析门控机制、长距离依赖及模型效果差异。",
+          "数据预处理记录最大序列长度、词汇表上限、Batch Size 等参数；预处理流程与模型输入匹配。",
+          "提交可复现的实验代码、曲线图、性能比较表和分析结论；具体文件名与格式可自定义，手册未指定。"
+        ],
+        "pitfalls": [
+          "datasets 安装或加载失败时，需要按手册提示调整 datasets 版本，避免数据集无法获取。",
+          "CPU 环境训练可能较慢，应在 5–10 个 Epoch 范围内合理设置轮数并记录训练开销。",
+          "Simple RNN 分类必须提取最后一个有效时间步，不能把 Padding 位置当作有效序列内容。",
+          "LSTM 需同时处理隐藏状态和细胞状态，GRU 需正确处理隐藏状态；替换循环层时不要破坏批处理和序列长度。",
+          "三个模型比较时必须保持数据处理、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，否则比较不公平。",
+          "测试集必须固定并仅用于最终评估，不能用测试集反复调参或选择模型。",
+          "词表上限、OOV 和截断策略会影响结果；如调整最大序列长度或词汇表上限，应记录并在模型中保持一致。",
+          "六类标签编号容易混淆，需确认 0–5 与 Sadness、Joy、Love、Anger、Fear、Surprise 的对应关系。",
+          "训练时间测量口径需统一；手册未规定具体起止点，应自行明确并在三个模型中采用相同口径。",
+          "Macro-F1 反映六类宏平均效果，不能只用 Accuracy 代替；参数量统计也应采用一致口径。"
+        ]
+      }
+    },
+    {
+      "id": "DL03",
+      "domain": "深度学习",
+      "manual": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+      "manualSha256": "b2f327b076cefcab1ace82697b265c57b7fb58cea9463534b1d1e48f1ccbc731",
+      "archivePath": "TEST/TEST B/运行记录/20261207/DL03/api.json",
+      "planSha256": "dd950d66387babe4b2250a852f96ef98aa21d8aee710c167259769314317576d",
+      "title": "DL03 Transformer 翻译目标对齐",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "在两次90分钟实验课内完成两个综合性、对比性实验：第一，使用PyTorch构建Transformer自注意力编码器完成DAIR.AI Emotion英文短文本六类情绪分类，覆盖分词、词表构建、Padding/Truncation、DataLoader、模型训练评估及不同层数和注意力头数配置比较；第二，构建Transformer Encoder–Decoder完成ManyThings/Tatoeba中英短句翻译，覆盖中文字符级/英文词级分词、特殊标记、目标序列移位、掩码、Teacher Forcing训练、Greedy Decoding、BLEU评估、错误分析和结构对比，并按提交要求形成可运行代码与实验报告。",
+        "prerequisites": [
+          "实验环境为macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；安装并使用Python、PyTorch、Scikit-learn、Matplotlib；翻译实验可选安装SacreBLEU。",
+          "情感分类需可访问Hugging Face数据集dair-ai/emotion；先安装datasets，若版本不兼容需按提示调整datasets版本。",
+          "翻译实验需下载ManyThings/Tatoeba中英平行语料cmn-eng.zip，并读取其中的cmn.txt；确认文件为Tab分隔，至少包含英文句子和中文句子两列。",
+          "情感分类使用推荐split配置：训练集16,000条、验证集2,000条、测试集2,000条；翻译实验按80%/10%/10%划分训练、验证、测试集，划分前去除完全重复句对。",
+          "CPU训练可能较慢；翻译实验可固定随机种子后抽取10,000–20,000对短句，算力不足可减少至5,000对，并需在报告中说明。",
+          "准备固定随机种子设置，并准备保存代码、模型文件、损失曲线、指标表、翻译案例和实验报告的目录。"
+        ],
+        "steps": [
+          {
+            "id": "c057dfe3-d2d6-4b42-9b28-b7323959f456",
+            "title": "情感分类：加载数据并探索六类标签分布",
+            "instruction": "使用datasets.load_dataset(\"dair-ai/emotion\", \"split\")加载数据集，分别获取train、validation、test。查看并打印训练集样例，核对六个类别编号与名称：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。统计六类情绪标签的样本分布，并记录训练集、验证集、测试集规模。",
+            "check": "已展示数据样例，已记录六类标签名称与编号，已统计并记录六类样本分布和三个split的样本数。"
+          },
+          {
+            "id": "f13c1362-9f91-4acd-ac84-0a9d200da742",
+            "title": "情感分类：英文分词、词表构建、Padding/Truncation与DataLoader",
+            "instruction": "完成英文文本分词、词汇表构建及词语到整数ID的映射。按建议最大序列长度64完成Padding和Truncation，按Batch Size 64使用DataLoader构建批次。词汇表上限建议10,000，可按需要调整并记录。输出词表、编码后的训练/验证/测试数据和对应DataLoader。",
+            "check": "每条文本已转换为整数ID序列并完成定长处理；批次样本与标签形状对应；词表大小、最大序列长度、批大小已记录。"
+          },
+          {
+            "id": "0bb77847-bf0e-4b78-8cfd-3115590f550c",
+            "title": "情感分类：搭建Transformer编码器分类模型",
+            "instruction": "按Embedding→位置编码→多头自注意力→前馈网络→分类头→Emotion Classification的结构搭建模型。使用nn.Embedding生成词嵌入并叠加位置编码，可使用nn.TransformerEncoder建立序列模型。对编码序列采用首token池化或平均池化得到句向量进行分类，避免仅依赖单一位置。实现前向传播、CrossEntropyLoss计算与反向传播。基线参数：Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1、Batch Size 64、Learning Rate 0.001、Optimizer Adam、Loss CrossEntropyLoss、Epochs 5–10。",
+            "check": "模型输出维度为6类；前向传播、损失计算和反向传播流程完整；池化方式明确；关键超参数已记录。"
+          },
+          {
+            "id": "c11ea652-c57a-44cf-bcfa-c862df34eae3",
+            "title": "情感分类：训练、曲线绘制与测试集评估",
+            "instruction": "按设定的5–10个Epoch训练模型，记录每个Epoch的训练损失和验证集准确率。使用Matplotlib绘制Training Loss和Validation Accuracy曲线。在固定测试集上统计最终分类结果，记录Accuracy，并使用Scikit-learn计算Macro-F1。",
+            "check": "已记录每个Epoch的训练损失与验证准确率；已生成Training Loss和Validation Accuracy曲线；已在固定测试集上得到Accuracy和Macro-F1结果。"
+          },
+          {
+            "id": "ed668185-f9fe-4df4-8c41-d23f83dfb56a",
+            "title": "情感分类：实现不同配置Transformer",
+            "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线Transformer基础上调整编码器层数、注意力头数num_heads与隐藏维度等配置并分别实现。至少覆盖1层、2层、6层配置以及一个明确记录头数的多头配置；若6层配置因算力不足出现OOM，记录实际算力/配置和OOM原因。运行各配置的训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+            "check": "各对比配置均已实现并记录明确参数；各配置均完成训练与评估，或因算力不足按实际情况记录原因；对比实验设置保持公平。"
+          },
+          {
+            "id": "fa482194-4322-434b-8f1e-47939b8d16c1",
+            "title": "情感分类：填写模型性能比较表",
+            "instruction": "整理并填写性能比较表，行包括Transformer（1层）、Transformer（2层）、Transformer（6层，若OOM需标注算力和原因）、Multi-head（记录实际头数）；列包括Accuracy、Macro-F1、参数量、训练时间（秒）。基于同一测试集和一致评估方式汇总结果。",
+            "check": "比较表包含所有要求配置和四项指标；6层配置若未完成已说明原因；Multi-head配置已注明实际头数；训练时间与参数量记录完整。"
+          },
+          {
+            "id": "8c988545-b122-4d2d-ad8a-567deec0ebe0",
+            "title": "翻译：读取平行语料并展示样例、统计句长",
+            "instruction": "使用zipfile读取cmn-eng.zip中的cmn.txt，以utf-8-sig解码并按行读取。每行通常以Tab分隔，仅使用前两列，并确认翻译方向为中文→英文；按parts[1]为中文、parts[0]为英文构造句对。展示至少5组中英句对样例，统计中文句子和英文句子的长度分布。",
+            "check": "已正确读取cmn.txt并使用前两列；已确认数据方向为中文→英文；已展示至少5组样例并记录中英文句长分布。"
+          },
+          {
+            "id": "cd764f9a-584b-4c14-948d-74622644c598",
+            "title": "翻译：去重抽样、划分、词表构建、目标移位与DataLoader",
+            "instruction": "划分前先去除完全重复句对，避免数据泄漏。固定随机种子，随机抽取10,000–20,000对短句；如算力不足可减少至5,000对并记录。按80%/10%/10%划分训练、验证、测试集。中文采用字符级分词，英文采用简单词级分词，统一小写并处理标点。设置<pad>、<unk>、<bos>、<eos>特殊标记；建议最大源/目标长度分别为32/32；词表仅由训练集构建。在英文目标句首尾添加<bos>和<eos>，构造Decoder输入时去掉末尾token，构造预测标签时去掉开头token。使用DataLoader构建批次，Batch Size设为32–64。",
+            "check": "已去除完全重复句对后再划分；中英文词表和特殊标记已建立且词表仅由训练集构建；序列已完成Token→ID、Padding、Truncation；Decoder输入与标签移位形状对应；DataLoader批次可用。"
+          },
+          {
+            "id": "38f83665-f560-4ff8-a988-47608085fdf7",
+            "title": "翻译：搭建Transformer Encoder–Decoder模型",
+            "instruction": "按中文输入→Embedding+位置编码→Encoder→Decoder（Masked Self-Attention+Cross-Attention）→Linear→英文词概率的结构搭建模型。可直接使用nn.Transformer(batch_first=True)，不要求手写多头注意力。参数建议：Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Optimizer Adam、Loss CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10并可调整。实现源序列Padding Mask、目标序列Padding Mask以及目标端Causal Mask，防止模型提前看到未来词。输出层映射到英文词表大小；使用Teacher Forcing训练，并核对logits与标签的形状对应关系。",
+            "check": "模型结构包含Encoder、Decoder、Masked Self-Attention、Cross-Attention和输出层；三类掩码均已实现并传入模型；输出logits维度与英文词表大小一致；Teacher Forcing下logits与标签形状对应。"
+          },
+          {
+            "id": "700bbc4d-f51f-43ae-9c6c-90694e6e1b4b",
+            "title": "翻译：训练、保存最佳模型与Greedy Decoding初步翻译",
+            "instruction": "实现训练和验证循环，记录每个Epoch的Training Loss和Validation Loss。绘制损失曲线，保存验证集损失最低的模型。实现Greedy Decoding：从<bos>开始逐词预测，遇到<eos>或达到最大长度时停止。展示至少5组“中文原句/英文参考/模型翻译”对照。",
+            "check": "已记录每个Epoch的训练损失和验证损失并生成损失曲线；已保存验证集损失最低的模型；已实现Greedy Decoding并能生成翻译；已展示至少5组三类对照案例。"
+          },
+          {
+            "id": "253c05ad-2cb2-4eb1-91d3-2588dc1f0f4c",
+            "title": "翻译：测试集BLEU评估与错误分析",
+            "instruction": "在固定测试集上执行Greedy Decoding，使用SacreBLEU或其他标准BLEU实现计算语料级BLEU。展示至少10组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象。统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+            "check": "已在固定测试集上计算语料级BLEU；已展示至少10组测试翻译；错误分析覆盖词序、漏译、重复生成、未登录词等现象；已记录参数量、训练时间并讨论句子长度与翻译质量。"
+          },
+          {
+            "id": "9fe1a872-76a0-4706-b7d3-5c4356a0b639",
+            "title": "翻译：Transformer结构对比实验",
+            "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致。以2层Encoder+2层Decoder、4个注意力头作为基线，分别比较较浅模型（1+1层/4头）、较深模型（3+3层/4头）及不同注意力头数（2+2层/2头）。运行训练与评估，填写对比表，列为测试集BLEU、验证集最低Loss、参数量、训练时间（秒）。若算力有限，允许减少数据量或Epoch，但需在报告中明确说明，并尽量保持对比公平。",
+            "check": "对比实验覆盖1+1层/4头、2+2层/4头基线、3+3层/4头、2+2层/2头；各配置均记录测试集BLEU、验证集最低Loss、参数量和训练时间；若缩减数据或Epoch已说明且对比公平性有交代。"
+          },
+          {
+            "id": "d7dab765-3b99-4fe6-afbf-5127d2d0ac74",
+            "title": "翻译：实验总结与任务机制对比",
+            "instruction": "结合BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响。对比第一次情绪分类实验：说明分类任务为何只需Encoder，而机器翻译为何需要Decoder和Causal Mask。讨论Teacher Forcing训练与自回归推理的区别，以及简单Greedy Decoding的局限。",
+            "check": "总结中已结合定量指标、曲线和案例分析层数与头数影响；已解释Encoder用于分类、Decoder与Causal Mask用于翻译的原因；已讨论Teacher Forcing、自回归推理和Greedy Decoding局限。"
+          },
+          {
+            "id": "383a2495-253c-4c97-9ad1-f4cb5709ef08",
+            "title": "提交：可运行代码、Notebook运行结果与实验报告",
+            "instruction": "提交可运行的PyTorch和Jupyter Notebook运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估。提交实验报告，内容包含模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析。注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+            "check": "代码可运行且包含数据处理、模型定义、训练、翻译推理与评估；Notebook或结果中包含运行结果；报告包含模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析；已注明环境、数据规模、随机种子、实际训练时间和未完成配置原因。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "情感分类实验完成端到端流程：数据加载、六类分布统计、英文分词、词表构建、Padding/Truncation、DataLoader、Transformer编码器模型、训练和固定测试集评估均可复现。",
+          "情感分类实验生成Training Loss和Validation Accuracy曲线，并记录测试集Accuracy与Macro-F1。",
+          "情感分类实验完成1层、2层、6层（若OOM则说明算力和原因）及多头配置的对比，性能表包含Accuracy、Macro-F1、参数量和训练时间，且对比设置保持一致。",
+          "翻译实验完成平行语料读取、去重后按80%/10%/10%划分、中文字符级与英文词级分词、特殊标记设置、词表构建、Padding/Truncation、Decoder输入与标签移位及DataLoader构建。",
+          "翻译模型包含Encoder–Decoder、Masked Self-Attention、Cross-Attention、Padding Mask和Causal Mask；使用Teacher Forcing训练并保存验证集损失最低的模型。",
+          "翻译实验生成训练与验证损失曲线，完成Greedy Decoding，展示至少5组初步翻译案例，并在固定测试集上展示至少10组翻译案例和错误分析。",
+          "翻译实验计算语料级BLEU，完成1+1层/4头、2+2层/4头基线、3+3层/4头、2+2层/2头的结构对比，表格包含测试集BLEU、验证集最低Loss、参数量和训练时间；若缩减数据或Epoch已说明原因。",
+          "实验总结结合BLEU、曲线与案例说明层数和注意力头数影响，并解释分类任务只需Encoder、翻译任务需要Decoder与Causal Mask的原因，以及Teacher Forcing与自回归推理、Greedy Decoding的差异和局限。",
+          "提交物包含可运行的PyTorch与Jupyter Notebook运行结果代码、实验报告、模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析，并注明训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。"
+        ],
+        "pitfalls": [
+          "datasets安装或版本不兼容可能导致情感数据集加载失败，应按提示调整datasets版本。",
+          "情感分类六类标签编号与名称必须保持一致，统计分布和评估时不能混用标签映射。",
+          "最大序列长度、词表大小、批大小等预处理参数需记录并在对比实验中保持一致，否则指标不可比。",
+          "情感分类池化方式需明确，不能在不说明的情况下仅依赖任意单一位置表示。",
+          "翻译语料两列顺序容易混淆，必须确认读取后构造的是中文→英文句对，而不是英文→中文。",
+          "翻译实验必须在划分前去除完全重复句对，否则可能造成训练集与测试集数据泄漏。",
+          "翻译词表只能由训练集构建，并需统一处理<unk>未登录词；验证集和测试集不得参与词表构建。",
+          "英文目标序列必须正确添加<bos>和<eos>，Decoder输入去掉末尾token、标签去掉开头token，避免移位错误。",
+          "源端Padding Mask、目标端Padding Mask和Causal Mask均需正确传入模型；缺少Causal Mask会导致模型看到未来词。",
+          "CrossEntropyLoss需设置ignore_index=pad_id，并核对logits与标签形状，避免Padding参与损失计算或维度错位。",
+          "Greedy Decoding需在遇到<eos>或达到最大长度时停止，否则可能重复生成或无法结束。",
+          "结构对比实验必须保持数据划分、词表、训练轮数、优化器及其他超参数一致；若因算力缩减数据或Epoch，需明确说明以保证结论公平。",
+          "CPU训练时间可能较长，6层编码器或3+3层翻译模型可能出现OOM；不能伪造结果，应记录实际算力、配置和OOM原因。",
+          "BLEU需在固定测试集上按语料级计算，不能混用不同测试集或不同解码设置的结果进行比较。",
+          "报告中不能只给Accuracy或BLEU单一指标，应同时记录Macro-F1、参数量、训练时间、验证损失及必要的翻译案例分析。",
+          "提交时需注明随机种子、数据规模、训练环境和实际训练时间；无法完成的配置需说明原因，不能省略。"
+        ]
+      }
+    },
+    {
+      "id": "DL04",
+      "domain": "深度学习",
+      "manual": "深度学习实验_Transformer_文本情感分类.docx",
+      "manualSha256": "7d88425576901d093cccef61f4664322860701fd84a9c545f96229955b00816e",
+      "archivePath": "TEST/TEST B/运行记录/20261207/DL04/api.json",
+      "planSha256": "33aada0795923ea2481e480d9f5506f92d72ebc2a46282a07914996350410d7a",
+      "title": "DL04 Transformer 分类损失",
+      "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+      "plan": {
+        "goal": "完成基于 Transformer 编码器的英文短文本六类情绪分类端到端实验，覆盖数据探索与预处理、模型搭建、训练评估，并在保持可比设置的前提下分析不同 Transformer 配置对 Accuracy、Macro-F1、参数量和训练开销的影响。",
+        "prerequisites": [
+          "实验环境：macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0。",
+          "实验框架：Python、PyTorch、Scikit-learn、Matplotlib。",
+          "安装 datasets 依赖；手册提示若安装不成功可能需要修改 dataset 版本。",
+          "可访问 DAIR.AI Emotion 数据集：https://huggingface.co/datasets/dair-ai/emotion。",
+          "使用 split 配置，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+          "安排两次实验课，每次 90 分钟。",
+          "6 层 Transformer 若算力不足导致 OOM，需在结果中标注使用算力与 OOM 情况。"
+        ],
+        "steps": [
+          {
+            "id": "7a2f8a9a-9b60-4787-a5e0-485ec4c6536a",
+            "title": "安装依赖并加载数据集",
+            "instruction": "安装 datasets；若安装不成功，按手册提示尝试修改 dataset 版本。使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取得 train、validation、test，并打印 train_data[0] 查看样例。",
+            "check": "能够成功加载 split 配置并访问训练集、验证集、测试集；打印出训练样例。"
+          },
+          {
+            "id": "f214a4c9-4796-4271-a3a3-a430343165f2",
+            "title": "数据探索与六类标签分布统计",
+            "instruction": "查看数据样例，统计六类情绪标签的样本分布。标签映射为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+            "check": "分布统计覆盖六个类别，且标签编号与类别名称对应正确。"
+          },
+          {
+            "id": "42f9b1c8-6696-4258-978c-ab205ab4069d",
+            "title": "英文分词与词表、ID 映射",
+            "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限设置为 10,000。",
+            "check": "文本样本能够按词表转换为整数 ID 序列；词表规模不超过 10,000。"
+          },
+          {
+            "id": "8839881a-079a-44ce-aef8-7850768c04d0",
+            "title": "序列 Padding、Truncation 与 DataLoader 批处理",
+            "instruction": "完成 Padding 和 Truncation，建议最大序列长度设为 64；使用 DataLoader 构建批次，Batch Size 设为 64。",
+            "check": "同一批次序列长度一致且不超过最大长度；DataLoader 批次大小为 64。"
+          },
+          {
+            "id": "0902a026-9158-41a3-be14-d4098248dfd0",
+            "title": "搭建基线 Transformer 编码器分类模型",
+            "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型。使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型。对编码序列采用取首 token 或平均池化得到句向量进行分类，避免仅依赖单一位置。基线配置采用 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1；未明确指定的超参数自行设置并记录。",
+            "check": "模型前向传播输出六类分类结果；结构包含词嵌入、位置编码、Transformer 编码器、池化和分类头。"
+          },
+          {
+            "id": "76e800cc-41e1-489c-8f21-afcac00011a2",
+            "title": "配置损失、优化器与训练流程",
+            "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss；Epochs 设为 5–10。实现前向传播、交叉熵损失计算与反向传播。",
+            "check": "训练循环能够完成前向传播、损失计算、反向传播和参数更新，并能记录训练损失。"
+          },
+          {
+            "id": "ddb29a4e-4609-4710-97b0-6971b8368a9d",
+            "title": "记录训练损失与验证准确率并绘制曲线",
+            "instruction": "记录各 Epoch 的训练损失与验证集准确率；使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+            "check": "每个 Epoch 均有训练损失和验证准确率记录；生成 Training Loss 与 Validation Accuracy 曲线。"
+          },
+          {
+            "id": "c58180d9-973b-40c0-94d4-703d37e42156",
+            "title": "在固定测试集上评估最终分类结果",
+            "instruction": "在固定测试集上统计最终分类结果，记录测试集预测与评估指标；可使用 Scikit-learn 计算 Accuracy 与 Macro-F1。",
+            "check": "测试集评估在固定测试集上完成，并得到最终分类结果指标。"
+          },
+          {
+            "id": "7073e8ca-d9c4-420a-b851-c86ca49e4f2f",
+            "title": "实现不同配置的 Transformer 变体",
+            "instruction": "保持数据划分、词向量维度、优化器、训练轮数等可比实验设置一致；在基线 Transformer 基础上，按手册将编码器层数、注意力头数（num_heads）与隐藏维度作为对比配置分别实现。至少覆盖 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足可标注 OOM）以及 Multi-head（明确头数）配置。运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。实施时明确记录每个变体的实际配置。",
+            "check": "各变体完成实现、训练与评估；配置记录清晰，能区分层数、注意力头数和隐藏维度等变量。"
+          },
+          {
+            "id": "672225dd-3955-4a39-933a-c50cee0f47c8",
+            "title": "构建模型性能比较表并分析",
+            "instruction": "按评价指标构建比较表，行为 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM）、Multi-head（明确头数）；列为 Accuracy、Macro-F1、参数量、训练时间（秒）。使用固定测试集评估，统计参数量与训练时间，并结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+            "check": "比较表包含所有要求配置和指标；6 层配置若 OOM 有明确标注；完成基于曲线和配置差异的分析。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "成功加载 DAIR.AI Emotion 的 split 配置，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条，并查看数据样例、统计六类情绪标签分布。",
+          "完成英文分词、词表构建、词语到整数 ID 映射、Padding、Truncation，并使用 DataLoader 构建批次；建议最大序列长度 64，词汇表上限 10,000。",
+          "完成基于 Transformer 编码器的端到端文本情绪分类流程：Embedding、位置编码、多头自注意力、前馈网络、分类头，以及首 token 或平均池化得到句向量。",
+          "完成模型前向传播、交叉熵损失与反向传播，使用 Adam、Learning Rate 0.001、Batch Size 64、Epochs 5–10。",
+          "记录各 Epoch 训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线。",
+          "在固定测试集上统计最终分类结果。",
+          "在保持可比设置的前提下实现并运行 Transformer（1 层）、Transformer（2 层）、Transformer（6 层或 OOM 标注）、Multi-head（明确头数）等配置。",
+          "完成模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间（秒），并结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+        ],
+        "pitfalls": [
+          "必须使用 dair-ai/emotion 的 split 配置，不要混淆训练集、验证集和测试集。",
+          "六类标签映射必须保持为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+          "datasets 安装失败时，手册提示可能需要修改 dataset 版本；需在实验记录中说明实际处理。",
+          "Padding 和 Truncation 后要保证批次张量形状一致；最大序列长度建议 64，词汇表上限 10,000。",
+          "句向量池化应按手册采用首 token 或平均池化，避免仅依赖单一位置。",
+          "变体比较时必须记录实际配置，避免无意改变数据划分、优化器、训练轮数等可比设置。",
+          "手册同时要求保持隐藏层维度一致并提到调整隐藏维度，实施时需明确每个变体的隐藏维度取值并在比较中说明（推断：应避免把未声明变量混入比较）。",
+          "CPU 环境下 6 层 Transformer 可能训练缓慢或 OOM；若 OOM，需按手册标注使用算力与 OOM 情况。",
+          "未明确给出的超参数需要自行设置并记录，以保证实验可复现和对比可解释。"
+        ]
+      }
+    },
+    {
+      "id": "CG02",
+      "domain": "计算机图形学",
+      "manual": "计算机图形学实验二_中点法_Bresenham画直线.docx",
+      "manualSha256": "a22edd625a9c7523690e1d826788f1b4290fada747689b61ce8d1c494d4a8cb6",
+      "archivePath": "TEST/TEST B/运行记录/20261207/CG02/api.json",
+      "planSha256": "d2a5ea39f12d2499446f1050b498d70d5e13eccc55f139359c5c182729097e57",
+      "title": "CG02 Bresenham 画线",
+      "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "plan": {
+        "goal": "在给定 macOS、C++17、Apple clang 21.0.0 的无窗口算法验收环境中，按手册完成中点画线算法和 Bresenham 画线算法的逐像素直线绘制；核心验收聚焦算法函数与像素序列，图形窗口/截图任务按手册在 freeglut 图形环境可用时执行；完成至少 3 组斜率的测试，并在同一窗口中区分两种算法结果，提交可编译源代码和截图（图形环境可用时）。",
+        "prerequisites": [
+          "给定验收环境：macOS，C++17，Apple clang version 21.0.0（clang-2100.4.1.1），无窗口算法验收。",
+          "手册图形演示路径需要实验一已配置好的 Visual Studio + freeglut 环境；若实验一项目可正常运行，建议复制该项目并改名为 OpenGLLine，然后替换 main.cpp 内容，无须重新安装或重新配置 OpenGL。",
+          "若按手册新建图形项目：创建 C++ 空项目，平台建议选择 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，项目子系统保持为控制台（/SUBSYSTEM:CONSOLE）。",
+          "具备 C++ 基础、OpenGL 基本环境概念，理解窗口由离散像素组成，直线像素位置需要自行计算。",
+          "本实验只围绕直线展开，不要求画圆，也不引入复杂交互。",
+          "不得直接调用 GL_LINES 或其他现成画线接口替代算法；最终直线必须由 GL_POINTS 逐像素生成。",
+          "手册未提供 macOS 无窗口验收的具体工程模板；无窗口验收时以算法函数、端点参数和像素序列核对为主，不得声称已运行代码或已验证运行结果。"
+        ],
+        "steps": [
+          {
+            "id": "3baf42d5-7694-451d-ad3b-96228f01978f",
+            "title": "准备项目与图形环境",
+            "instruction": "按手册沿用实验一的 Visual Studio + freeglut 环境。若实验一项目正常，复制并改名为 OpenGLLine，替换 main.cpp；若新建项目，创建 C++ 空项目，平台建议 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，并保持项目子系统为控制台（/SUBSYSTEM:CONSOLE）。在给定 macOS 无窗口验收环境中，准备可编译 C++17 的工程或测试入口，重点承载 midpointLine() 和 bresenhamLine() 两个算法函数。",
+            "check": "图形环境路径下项目已具备 freeglut 且子系统为控制台；无窗口验收路径下工程可按 C++17 组织算法函数和测试入口。未实际运行时不得声称编译或运行成功。"
+          },
+          {
+            "id": "8b6308b6-32e5-4ec4-bc1d-123519fdb475",
+            "title": "建立窗口与坐标范围",
+            "instruction": "图形环境可用时，使用 800×600 的窗口，建立二维正交坐标系 x∈[0,800]、y∈[0,600]，坐标原点位于窗口左下角；设置 gluOrtho2D(0.0, 800.0, 0.0, 600.0)，并可用 glPointSize(3.0f) 增大点的大小以便观察离散像素。无窗口验收时，将上述坐标范围和点大小作为算法测试的坐标假设记录。",
+            "check": "坐标范围参数为 x∈[0,800]、y∈[0,600]，原点在左下角；测试点位于窗口范围内；图形环境可用时点大小已适当增大。"
+          },
+          {
+            "id": "f783abc4-a0dd-44f4-b0e7-f822ee2a0585",
+            "title": "实现逐像素绘制函数 putPixel()",
+            "instruction": "按手册实现 void putPixel(int x, int y)：在 glBegin(GL_POINTS) 与 glEnd() 之间调用 glVertex2i(x, y)。该函数只负责显示一个整数坐标像素；中点法和 Bresenham 算法都通过调用 putPixel() 完成显示。",
+            "check": "putPixel() 使用 GL_POINTS 和 glVertex2i 绘制单个像素；算法负责选点、OpenGL 负责显示点的关系清晰；未使用 GL_LINES。"
+          },
+          {
+            "id": "ecde9e13-ae6d-4559-b7d9-473fe0e6cb01",
+            "title": "完成任务 1：实现中点画线算法 midpointLine()",
+            "instruction": "只处理基本范围 x0<x1 且 0≤k≤1。计算 dx=x1-x0、dy=y1-y0；初始判别参数 d=2*dy-dx；从 (x0,y0) 开始逐点绘制。循环中每次令 x=x+1：若 d<0，选择 E，即 y 不变，并更新 d←d+2*dy；若 d≥0，选择 NE，即 y←y+1，并更新 d←d+2*(dy-dx)。每一步调用 putPixel() 绘制当前像素，直到 x 到达 x1，并确保包含起点和终点。",
+            "check": "判别参数初值为 d0=2Δy-Δx；d<0 时选 E 且 d 增加 2Δy；d≥0 时选 NE 且 d 增加 2(Δy-Δx)；x 从 x0 逐步增加到 x1；绘制终点；未调用 GL_LINES 或现成画线接口。"
+          },
+          {
+            "id": "ac129722-a6f8-4d14-bed9-2eb4349c1395",
+            "title": "完成任务 2：实现 Bresenham 画线算法 bresenhamLine()",
+            "instruction": "只处理基本范围 x0<x1 且 0≤k≤1。计算 dx=x1-x0、dy=y1-y0；初始判别参数 p=2*dy-dx；从 (x0,y0) 开始逐点绘制。循环中每次令 x=x+1：若 p<0，选择 E，即 y 不变，并更新 p←p+2*dy；若 p≥0，选择 NE，即 y←y+1，并更新 p←p+2*(dy-dx)。每一步调用 putPixel() 绘制当前像素，直到 x 到达 x1，并确保包含起点和终点。全过程使用整数加减和比较运算。",
+            "check": "判别参数初值为 p0=2Δy-Δx；p<0 时选 E 且 p 增加 2Δy；p≥0 时选 NE 且 p 增加 2(Δy-Δx)；循环终止条件正确；未调用 GL_LINES 或现成画线接口。"
+          },
+          {
+            "id": "1537d38b-2ba4-4228-bcbe-00ccdc266664",
+            "title": "集成显示函数 display() 与 init()",
+            "instruction": "按手册组织程序框架：display() 中清除颜色缓冲，设置 glPointSize(3.0f)；用白色 glColor3f(1.0f,1.0f,1.0f) 调用 midpointLine(80,100,350,220)；用红色 glColor3f(1.0f,0.2f,0.2f) 调用 bresenhamLine(80,330,350,450)；最后调用 glFlush()。init() 中设置黑背景 glClearColor(0.0f,0.0f,0.0f,1.0f)，投影矩阵使用 gluOrtho2D(0.0,800.0,0.0,600.0)，模型视图矩阵保持单位矩阵。main() 使用 freeglut 创建窗口并进入主循环。",
+            "check": "display() 在同一窗口中分别调用中点法和 Bresenham 算法，并使用不同颜色或不同位置区分；init() 坐标范围正确；程序框架与手册一致；未使用 GL_LINES。"
+          },
+          {
+            "id": "9eaf2248-6cdc-4d99-b857-4497461c7a31",
+            "title": "完成任务 3：至少测试 3 条不同斜率的直线",
+            "instruction": "修改端点坐标，至少测试 3 条不同斜率的直线，并观察两种算法生成的像素结果。建议测试数据包括：(80,100) 到 (350,220)，0<k<1，用于基本测试；(80,100) 到 (350,100)，k=0，用于水平线测试；(80,100) 到 (350,300)，0<k<1，用于较大斜率测试。分别用中点法和 Bresenham 算法绘制这些直线；无窗口验收时记录每条直线由算法产生的像素坐标序列。",
+            "check": "至少完成 3 组端点测试，覆盖 k=0 和 0<k<1；两条算法均使用测试数据绘制；水平线 y 坐标保持不变；较大斜率测试仍在 0≤k≤1 基本要求范围内；测试记录可核对像素序列或屏幕结果。"
+          },
+          {
+            "id": "a82afb76-2fc9-40ed-bd24-c076bf77de61",
+            "title": "完成任务 4：在同一窗口中区分显示两种算法结果",
+            "instruction": "按手册在同一窗口中分别显示中点法与 Bresenham 算法的结果，使用不同颜色或不同位置进行区分。可保留 display() 中白色中点法直线和红色 Bresenham 直线；也可修改端点后保持两种算法结果同屏可辨认。最终直线必须由 GL_POINTS 逐像素生成。",
+            "check": "同一窗口中可辨认中点法结果和 Bresenham 结果；使用不同颜色或不同位置区分；两条直线均由自行实现的算法逐像素绘制；未使用 GL_LINES 或其他现成画线接口。"
+          },
+          {
+            "id": "61233d4c-3218-4e28-86d8-3bdfd371211c",
+            "title": "检查范围限制、扩展内容与代码注释",
+            "instruction": "检查基本要求：中点法和 Bresenham 算法均只要求正确处理 x0<x1 且 0≤k≤1 的直线。负斜率、|k|>1、端点逆序等情况作为选做内容，不作为基本完成要求；若实现扩展，需交换主变化方向等处理。本实验不要求实现画圆算法。为代码添加必要注释，说明判别参数、像素选择和更新过程。",
+            "check": "基本任务只依赖 x0<x1 且 0≤k≤1；未将负斜率、|k|>1、端点逆序作为基本验收条件；未实现画圆；代码具有必要注释；未直接调用 OpenGL 现成直线绘制接口替代算法。"
+          },
+          {
+            "id": "d6631cca-3d58-4d27-86e3-4c6db1bf4c9e",
+            "title": "提交源代码与运行结果材料",
+            "instruction": "按手册提交完整源代码工程或 main.cpp，保证在实验规定环境下能够编译运行；提交运行结果截图，截图中应能够辨认中点法和 Bresenham 算法绘制的直线。无窗口验收环境中，提交算法源码及测试数据对应的像素序列记录；若无法生成图形截图，应明确说明受环境限制、无法按手册完成截图，不得伪造运行结果。",
+            "check": "提交内容包含完整源代码工程或 main.cpp；代码具有必要注释且未使用 GL_LINES 替代算法；图形环境可用时提交可辨认两种算法直线的截图；无窗口验收时提交像素序列记录并明确说明截图限制；不声称未实际执行的运行或验证结果。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "midpointLine() 使用中点判别方法实现，判别参数初值为 d0=2Δy-Δx，按 d<0 选 E、d≥0 选 NE 的规则更新，并绘制从起点到终点的像素。",
+          "bresenhamLine() 使用整数增量方法实现，判别参数初值为 p0=2Δy-Δx，按 p<0 选 E、p≥0 选 NE 的规则更新，并绘制从起点到终点的像素。",
+          "两种算法均通过 putPixel() 使用 GL_POINTS 逐像素显示，不得直接调用 GL_LINES 或其他现成画线接口代替算法。",
+          "完成基本范围 x0<x1 且 0≤k≤1 的直线绘制；负斜率、|k|>1、端点逆序为选做内容，不作为基本验收要求。",
+          "至少测试 3 条不同斜率的直线，覆盖建议数据：(80,100)-(350,220)、(80,100)-(350,100)、(80,100)-(350,300)，并观察或记录两种算法结果。",
+          "在同一窗口中分别显示中点法与 Bresenham 算法结果，使用不同颜色或不同位置区分，截图中应能辨认两种算法绘制的直线（图形环境可用时）。",
+          "提交完整源代码工程或 main.cpp，代码具有必要注释，并保证在实验规定环境下能够编译运行；无窗口验收时提交算法源码与像素序列测试记录，不声称未实际执行的运行结果。",
+          "图形环境可用时提交运行结果截图；若当前 macOS 无窗口验收环境无法生成截图，应明确标记为受环境限制、无法确定，不得伪造截图或验证结论。",
+          "本实验只完成直线绘制，不要求实现画圆算法，也不引入复杂交互。"
+        ],
+        "pitfalls": [
+          "不得使用 glBegin(GL_LINES) 或其他现成画线接口替代中点法和 Bresenham 算法；最终直线必须由 GL_POINTS 逐像素生成。",
+          "基本要求只处理 x0<x1 且 0≤k≤1；负斜率、|k|>1、端点逆序属于扩展内容，若不处理不应作为基本失败项，若处理需交换主变化方向。",
+          "循环终止条件错误会导致直线只有一个点或很短；应确保 x 从 x0 逐步增加到 x1，并包含起点和终点。",
+          "判别参数更新公式易混淆：中点法和 Bresenham 均需在 d 或 p 小于 0 时选 E，否则选 NE；更新量分别为 2Δy 和 2(Δy-Δx)。",
+          "程序能运行但看不到直线时，检查 gluOrtho2D() 的坐标范围以及测试点是否位于窗口范围内。",
+          "斜率较大时结果不正确，通常是因为超出了 0≤k≤1 的基本范围；|k|>1 需要扩展处理。",
+          "出现 WinMain 链接错误时，通常不是 OpenGL 或 freeglut 安装失败，而是项目被设置成 Windows 子系统；应将项目属性中的子系统改为控制台（/SUBSYSTEM:CONSOLE）。",
+          "freeglut 相关头文件或库找不到时，确认实验一的 NuGet 包已成功安装，并在当前项目中恢复或重新安装相同的 NuGet 包。",
+          "无窗口验收环境中，手册未提供 macOS 专用 freeglut 配置和截图流程；不得声称已运行代码或已验证运行结果，截图要求应说明受环境限制。",
+          "不要在本实验中实现画圆或引入复杂交互；实验范围仅围绕直线光栅化算法。"
+        ]
+      }
+    },
+    {
+      "id": "CG03",
+      "domain": "计算机图形学",
+      "manual": "计算机图形学实验三_多边形扫描转换与填充.pdf",
+      "manualSha256": "bb9b6e51023731e86a1e1de42a1873c1a707c81df75f67e0abd3385ff380b1cd",
+      "archivePath": "TEST/TEST B/运行记录/20261207/CG03/api.json",
+      "planSha256": "aebf8ce89ab2392b196a7d41a75d14fa9f6c29783fef548c91384d6211f6499d",
+      "title": "CG03 多边形扫描线填充",
+      "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "plan": {
+        "goal": "实现基础 X-扫描线多边形填充算法：对给定凹六边形自动计算扫描范围，逐条扫描线完成求交、排序、配对和逐像素填色，正确处理扫描线经过顶点时的半开区间规则，并保留 OpenGL 轮廓显示与提交要求。",
+        "prerequisites": [
+          "若按手册原环境执行：需要 Visual Studio 2022 及更新版本和 freeglut（NuGet）环境，项目子系统保持为控制台（/SUBSYSTEM:CONSOLE）。",
+          "若实验二项目已经能正常运行，可复制该项目并改名为 OpenGLPolygonFill，然后替换 main.cpp；若新建项目，应创建 C++ 空项目，平台建议 x64，并通过 NuGet 安装课程统一使用的 freeglut 包。",
+          "当前输入环境为 macOS、C++17、Apple clang 21.0.0、无窗口算法验收。手册未提供 macOS 下 freeglut 配置和无窗口测试框架的依据，窗口显示与截图能否按原手册执行无法确定，需要按课程实际环境确认。",
+          "输入多边形数据为固定顶点序列，不依赖外部数据文件；主要输入文件为 main.cpp 或完整源代码工程，输出为可编译程序及运行截图（按手册原环境要求）。"
+        ],
+        "steps": [
+          {
+            "id": "8edc8e4a-e9e1-4f82-bad4-5ab7e6c82ce9",
+            "title": "准备项目与编译环境",
+            "instruction": "按手册要求复制实验二项目并改名为 OpenGLPolygonFill，替换 main.cpp；或创建 C++ 空项目，平台选择 x64，通过 NuGet 安装课程统一使用的 freeglut 包，并保持控制台子系统。当前 macOS 环境下应确保使用 C++17 编译器进行算法部分编译；freeglut 窗口环境是否可用需另行确认。",
+            "check": "项目名称或工程结构符合要求；main.cpp 可被加入工程；若使用原手册环境，控制台子系统和 freeglut 包配置正确。当前 macOS 下只确认 C++17 编译条件，不声称 freeglut 窗口已验证。"
+          },
+          {
+            "id": "6442979d-180e-41c2-90ac-e5a76e4fc7c1",
+            "title": "定义点结构、多边形数据与显示辅助函数",
+            "instruction": "定义 Point 结构，包含 int x 和 int y。定义多边形顶点序列 P1(120,120)、P2(240,80)、P3(480,160)、P4(480,360)、P5(240,240)、P6(120,320)，并按 P1→P2→P3→P4→P5→P6→P1 的顺序连接。实现 drawSpan(y, xLeft, xRight)，使用 GL_POINTS 逐点绘制水平填充区间；实现 drawPolygonOutline，使用 GL_LINE_LOOP 绘制轮廓。轮廓只用于观察，不能代替内部扫描线填充。",
+            "check": "多边形顶点坐标和连接顺序正确；drawSpan 使用 GL_POINTS；drawPolygonOutline 使用 GL_LINE_LOOP；明确内部填充必须由扫描线算法完成。"
+          },
+          {
+            "id": "1dcc73b8-8ea8-4d08-a05c-d2ee2332a5e6",
+            "title": "计算整个多边形的扫描范围 ymin 和 ymax",
+            "instruction": "在 fillPolygonScanline() 中完成 TODO 1：遍历多边形所有顶点，计算整个多边形的最小 y 坐标 ymin 和最大 y 坐标 ymax。对给定六边形，应得到 ymin=80、ymax=360。",
+            "check": "扫描范围由程序从顶点自动计算，而不是手工写死；给定多边形的 ymin 为 80，ymax 为 360。"
+          },
+          {
+            "id": "221b1667-bedb-47d9-ad1b-d87011281593",
+            "title": "建立逐扫描线循环",
+            "instruction": "完成 TODO 2：从 y=ymin 开始，逐条处理扫描线，直到 y=ymax-1。每条扫描线清空交点集合 intersections，再进入求交过程。",
+            "check": "循环覆盖 y=80 到 y=359，包含 ymin，不处理 y=ymax；每条扫描线开始前清空交点集合。"
+          },
+          {
+            "id": "99697622-4554-404b-bce1-51f732c66765",
+            "title": "求交：遍历所有边并应用半开区间规则",
+            "instruction": "完成 TODO 3：对每条边 (Pi, Pj) 求交，包括首尾闭合边 P6→P1。若 y1==y2，则为水平边，跳过。对非水平边，令 yminEdge=min(y1,y2)、ymaxEdge=max(y1,y2)，只有满足 yminEdge≤y<ymaxEdge 的扫描线才与该边计算交点。交点公式为 x=x1+(y-y1)*(x2-x1)/(y2-y1)，将交点 x 加入 intersections。",
+            "check": "水平边被跳过；非水平边按边的 yminEdge≤y<ymaxEdge 判断；闭合边参与求交；交点公式使用原边端点；扫描线经过顶点时不会把上下两条边都按普通交点重复计数。"
+          },
+          {
+            "id": "2fbdefa4-cbae-4236-aad2-21bf1373a5e6",
+            "title": "排序交点",
+            "instruction": "完成 TODO 4：对当前扫描线的 intersections 按 x 从小到大排序。手册允许直接使用 std::sort()，实验重点是求交、配对和填色，不要求自行实现排序算法。",
+            "check": "每条扫描线的交点按 x 递增排列；排序在配对之前完成。"
+          },
+          {
+            "id": "456594ae-bc13-4ced-85a9-78831ea55501",
+            "title": "配对交点并计算整数填充区间",
+            "instruction": "完成 TODO 5：排序后按第 1、2 个交点，第 3、4 个交点依次配对。每一对取左侧 xLeft 和右侧 xRight，令 xStart=ceil(xLeft)，xEnd=ceil(xRight)-1，调用 drawSpan(y, xStart, xEnd) 填充该区间。若某对区间无效，应避免越界绘制。不得调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算法。",
+            "check": "交点按相邻顺序两两配对；填充区间使用 ceil 左端点、ceil 右端点减 1；凹多边形扫描线产生四个交点时形成两个填充区间；没有使用现成多边形填充接口。"
+          },
+          {
+            "id": "379acb6f-6137-49ea-8d9a-e3376f84df90",
+            "title": "接入 display、init 和 main 显示框架",
+            "instruction": "按手册框架实现 display()：先清屏，设置填充颜色为 glColor3f(0.2f,0.65f,0.95f)，调用 fillPolygonScanline(polygon)，再设置边界颜色为 glColor3f(1.0f,1.0f,1.0f)，调用 drawPolygonOutline(polygon)，最后 glFlush()。init() 中设置黑色清屏色，投影使用 gluOrtho2D(0.0,800.0,0.0,600.0)，模型视图矩阵复位。main() 中初始化 freeglut，设置 GLUT_SINGLE|GLUT_RGB、窗口位置 100,100、窗口大小 800×600、窗口标题 Polygon Scanline Fill，注册 display 回调并进入主循环。",
+            "check": "显示顺序为先填充内部、后绘制轮廓；投影范围为 0≤x≤800、0≤y≤600；窗口参数符合手册。当前 macOS 无窗口验收下无法确认窗口实际显示结果，不得声称已验证窗口输出。"
+          },
+          {
+            "id": "96c24bbf-7b4f-4899-8fae-92ed3dd48236",
+            "title": "用凹六边形测试并检查边界错误",
+            "instruction": "使用给定凹六边形测试填充结果。重点检查扫描线经过顶点时的半开区间处理，尤其是低端点包含、高端点不包含；检查凹多边形内部是否连续填充，是否出现整行漏填、越界填充或顶点附近明显错误。可结合 GL_LINE_LOOP 轮廓观察填充是否与边界一致。",
+            "check": "凹多边形内部连续填充；没有整行漏填；没有越界填充；顶点附近无明显错误；若某扫描线交点数为奇数或无法正确配对，应检查水平边跳过和 [ymin,ymax) 规则是否实现正确。"
+          },
+          {
+            "id": "8ff4c5ad-989a-4ba6-b856-7cb33195d78c",
+            "title": "保留注释并整理提交物",
+            "instruction": "在 fillPolygonScanline() 中保留必要注释，说明求交、排序、配对和填色四个主要步骤。提交完整源代码工程或 main.cpp，保证在课程规定的 Visual Studio + freeglut 环境下能够编译运行；提交运行结果截图，截图中应同时看到多边形边界和内部填充结果。当前 macOS 无窗口环境下，截图和 freeglut 运行能否完成无法确定，应按课程实际要求处理。",
+            "check": "fillPolygonScanline() 中有求交、排序、配对、填色的说明性注释；提交物包含完整工程或 main.cpp；原手册环境下程序可编译运行；截图同时显示边界和内部填充；未使用现成多边形填充接口替代算法。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "fillPolygonScanline() 能从多边形顶点自动计算 ymin 和 ymax。",
+          "每条扫描线都由程序自行计算与多边形边界的交点，并完成排序和配对。",
+          "采用 [ymin, ymax) 的边有效规则，正确处理扫描线经过顶点的情况。",
+          "凹多边形内部连续填充，不出现整行漏填、越界填充或顶点附近明显错误。",
+          "不得调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算法。",
+          "fillPolygonScanline() 中保留必要注释，能够说明求交、排序、配对和填色四个主要步骤。",
+          "按手册原环境提交完整源代码工程或 main.cpp，并保证在 Visual Studio + freeglut 环境下能够编译运行。",
+          "按手册原环境提交运行结果截图，截图中同时能够看到多边形边界和内部填充结果；当前 macOS 无窗口验收方式无法按手册确定，需按课程实际要求确认。"
+        ],
+        "pitfalls": [
+          "容易遗漏闭合边 P6→P1，导致多边形右侧或某些扫描线交点缺失。",
+          "对非水平边未按每条边自己的 ymin 和 ymax 判断，而误用整个多边形的 ymin 和 ymax。",
+          "未跳过水平边 y1==y2，可能产生错误交点。",
+          "顶点处未使用半开区间规则，可能把同一顶点重复计数，使交点个数变成奇数并导致配对错误。",
+          "求交后未按 x 从小到大排序，直接按边顺序配对会导致填充区间错误。",
+          "配对时未按第 1、2 个交点、第 3、4 个交点依次配对，而是错误地取首尾或其他组合。",
+          "整数填充区间使用不当，例如未使用 ceil(xLeft) 和 ceil(xRight)-1，可能造成边界像素越界或区间偏移。",
+          "使用 GL_LINE_LOOP 画轮廓后误以为已完成内部填充；轮廓不能代替扫描线逐像素填充。",
+          "调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口替代算法，违反实验要求。",
+          "当前 macOS 无窗口环境与手册的 Visual Studio + freeglut 环境不同，freeglut 窗口、截图和图形验收能否执行无法确定；不得声称已运行或已验证窗口结果。"
+        ]
+      }
+    },
+    {
+      "id": "CG05",
+      "domain": "计算机图形学",
+      "manual": "实验五_直线裁剪算法.pdf",
+      "manualSha256": "cb75f9b3a97100c43512b6271a0667284449870cd749c7ad47ec9cb6cb6002c2",
+      "archivePath": "TEST/TEST B/运行记录/20261207/CG05/api.json",
+      "planSha256": "c72311e03660f7ebb3d51766b59107e8ddebdc8d69742bdad2aa0ab7fe2d78ea",
+      "title": "CG05 Cohen–Sutherland 直线裁剪",
+      "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "plan": {
+        "goal": "在给定的 800×600 二维正交坐标系和矩形裁剪窗口 xleft=200、xright=600、ybottom=150、ytop=450 下，完成 Cohen-Sutherland 直线裁剪的 computeCode() 与 cohenSutherlandClip()，实现简取、简弃、按窗口边界求交和端点更新循环；同一场景保留原始线段，并用不同颜色显示裁剪后的可见部分；按给定 5 条测试线段验证完全可见、完全不可见、横向穿过、纵向穿过和对角穿过等情况。当前验收环境为 macOS、C++17、Apple clang 21.0.0，且为无窗口算法验收；手册原环境为 Visual Studio 2022 + freeglut，macOS 下的等价图形窗口配置无手册依据，具体图形运行方式无法确定，算法核心可按无窗口方式验收。",
+        "prerequisites": [
+          "具备 C++17 编译环境；当前环境为 macOS、Apple clang 21.0.0。",
+          "手册原项目准备流程为：复制已有 OpenGL 工程并改名 OpenGLClipping，或新建 C++ 空项目并选择 x64，通过 NuGet 安装 freeglut，项目子系统保持控制台；若出现 LNK2019 无法解析 WinMain，则在项目属性的链接器系统子系统中选择控制台。该流程针对 Visual Studio，macOS 下无手册依据，无法确定等价配置。",
+          "理解裁剪窗口、可见区域和不可见区域的基本概念，理解 4 位区域编码、按位或和按位与的作用。",
+          "不得使用 glScissor 或其他现成裁剪接口替代 Cohen-Sutherland 算法；GL_LINES 仅用于显示已经计算好的线段。",
+          "准备测试线段：完全在窗口内、完全在窗口外、横向穿过、纵向穿过、对角穿过窗口等情况。",
+          "若进行 OpenGL 图形显示，需使用手册给定的窗口、正交投影、颜色和绘制顺序；当前无窗口验收环境下图形显示与截图要求是否豁免，手册未提供替代依据，需由验收方确定。"
+        ],
+        "steps": [
+          {
+            "id": "3b0e078d-be1e-454e-9a2d-20d2278eaa9b",
+            "title": "确认实验参数与坐标系",
+            "instruction": "设置实验窗口大小为 800×600，使用二维正交坐标系 x ∈ [0,800]、y ∈ [0,600]，坐标原点位于窗口左下角。矩形裁剪窗口统一设为 xleft=200、xright=600、ybottom=150、ytop=450。程序中绘制窗口边界时使用 GL_LINE_LOOP 依次连接裁剪窗口四角。",
+            "check": "裁剪窗口常量与测试坐标一致；正交投影参数为 gluOrtho2D(0.0, 800.0, 0.0, 600.0)；窗口边界为 x=200、x=600、y=150、y=450。"
+          },
+          {
+            "id": "a7603214-3b08-4d0e-9051-42ccb55705be",
+            "title": "定义数据结构与区域编码枚举",
+            "instruction": "定义二维点结构 Point2D，包含 double 类型 x、y；定义线段结构 Segment，包含两个端点 p0、p1。定义区域编码枚举 RegionCode：INSIDE=0、LEFT=1、RIGHT=2、BOTTOM=4、TOP=8。按手册规定，D0 表示左，条件为 x < xleft，值为 0001；D1 表示右，条件为 x > xright，值为 0010；D2 表示下，条件为 y < ybottom，值为 0100；D3 表示上，条件为 y > ytop，值为 1000。",
+            "check": "枚举值与编码位含义一致；窗口内部编码为 0000；左上方点同时满足 x<xleft 和 y>ytop 时编码为 1001。"
+          },
+          {
+            "id": "4f113572-9e52-4a19-b287-c765da457752",
+            "title": "实现 computeCode()",
+            "instruction": "在 computeCode(double x, double y) 中，从 INSIDE 开始，根据点相对裁剪窗口的位置逐位按位或上对应编码。判断必须使用严格不等式：x < xleft 置 LEFT，x > xright 置 RIGHT，y < ybottom 置 BOTTOM，y > ytop 置 TOP。落在窗口边界上的点不置对应位，视为窗口内部。函数返回最终 4 位区域编码。",
+            "check": "窗口内部点返回 0000；窗口左侧点包含 LEFT 位；窗口右上方点包含 RIGHT 和 TOP 位；端点恰好位于 x=xleft、x=xright、y=ybottom 或 y=ytop 时不被误判为外部。"
+          },
+          {
+            "id": "18a005f9-98ba-412f-8cf7-cec12bd46271",
+            "title": "实现简取与简弃判断",
+            "instruction": "在 cohenSutherlandClip(Point2D& p0, Point2D& p1) 中，先计算两个端点的区域编码 code0 和 code1。若 (code0 | code1) == 0，说明两个端点均为 0000，线段完全位于窗口内，直接保留，返回 true，称为简取。若 (code0 & code1) != 0，说明两个端点至少共同位于窗口同一外侧，线段不可能穿过窗口，直接舍弃，返回 false，称为简弃。只有上述两种情况都不成立时，才进入交点计算和端点更新循环。",
+            "check": "完全在窗口内的线段返回 true 且端点不变；完全在窗口外的线段返回 false；不能简取也不能简弃的线段进入求交流程。"
+          },
+          {
+            "id": "e1fd55d7-273e-4517-9dfb-ac2b88284051",
+            "title": "选择外部端点并按窗口边界求交",
+            "instruction": "当不能简取也不能简弃时，选择一个位于窗口外的端点作为当前外部端点，根据其区域编码确定先与哪一条窗口边界求交。设当前外部端点为 (x0,y0)，另一端点为 (x1,y1)。与上边界 y=ytop 求交时：x = x0 + (x1-x0) * (ytop-y0) / (y1-y0)，y = ytop。与下边界 y=ybottom 求交时：x = x0 + (x1-x0) * (ybottom-y0) / (y1-y0)，y = ybottom。与右边界 x=xright 求交时：y = y0 + (y1-y0) * (xright-x0) / (x1-x0)，x = xright。与左边界 x=xleft 求交时：y = y0 + (y1-y0) * (xleft-x0) / (x1-x0)，x = xleft。程序中必须避免除以 0；水平线与上下边界求交、垂直线与左右边界求交时应结合区域编码判断，不要盲目套公式。",
+            "check": "求交公式使用当前外部端点和另一端点，x、y 差值方向保持一致；水平线不与左右边界盲目求交，垂直线不与上下边界盲目求交；使用分母 x1-x0 或 y1-y0 前确认其不为 0。"
+          },
+          {
+            "id": "da3d9015-da0e-46d8-9cc9-5698f97cc794",
+            "title": "用交点替换外部端点并循环判断",
+            "instruction": "每次求交后，用计算出的交点替换当前外部端点，重新计算该端点的区域编码，然后再次执行简取、简弃和求交判断，直到可以简取或简弃。必须保证交点计算后真正更新外部端点，并且更新后重新编码；不得只计算交点而不更新端点，也不得更新后不重新编码。",
+            "check": "循环能够终止，不出现死循环；每次求交后外部端点被替换且重新编码；最终完全可见线段返回 true，完全不可见线段返回 false。"
+          },
+          {
+            "id": "bf1223be-3d71-43bf-b740-f8077717cc3f",
+            "title": "集成 OpenGL 绘制与显示顺序",
+            "instruction": "在手册原 OpenGL/freeglut 环境中，display() 中先调用 drawWindow() 绘制裁剪窗口边界，再用灰色、细线绘制所有原始线段作为对照，然后用红色或其他醒目颜色、较粗线绘制裁剪后的可见部分。绘制裁剪结果时，对每条测试线段复制出两个端点，调用 cohenSutherlandClip(a,b)，仅当返回 true 时用 drawSegment(a,b) 绘制。drawWindow() 使用 glColor3f(0.2f,0.6f,1.0f)、glLineWidth(2.0f) 和 GL_LINE_LOOP；原始线段使用 glColor3f(0.55f,0.55f,0.55f)、glLineWidth(1.0f)；裁剪结果使用 glColor3f(1.0f,0.2f,0.2f)、glLineWidth(3.0f)。init() 中设置黑色背景，并设置 gluOrtho2D(0.0,800.0,0.0,600.0)。不得使用 glScissor 或其他现成裁剪接口。",
+            "check": "同一窗口中同时包含裁剪窗口、原始线段和裁剪后的可见线段；原始线段与裁剪结果颜色不同；裁剪结果端点由本程序 Cohen-Sutherland 算法计算；GL_LINES 只用于显示已计算好的线段。"
+          },
+          {
+            "id": "eed7dbd5-d9fe-4257-b8a0-1ead9a77ac81",
+            "title": "准备并运行给定测试线段",
+            "instruction": "使用手册给出的 5 条测试线段：起点 (260,220)、终点 (520,360)，完全在窗口内，预期整条保留；起点 (40,520)、终点 (160,500)，完全在窗口外，预期整条舍弃；起点 (80,300)、终点 (720,380)，左右穿过窗口，预期保留窗口内中间部分；起点 (350,60)、终点 (460,540)，上下穿过窗口，预期保留窗口内中间部分；起点 (80,80)、终点 (700,520)，对角穿过窗口，预期计算两个边界交点后保留可见部分。",
+            "check": "至少测试 5 条线段并覆盖完全在窗口内、完全在窗口外、横向穿过、纵向穿过和对角穿过窗口等情况；各线段的保留或舍弃结果与手册预期一致。"
+          },
+          {
+            "id": "61e9310d-3a79-4b9a-bd63-01ef3f19c9c3",
+            "title": "检查水平线、垂直线和边界端点特殊情况",
+            "instruction": "专门检查水平线、垂直线以及端点恰好位于窗口边界上的情况。水平线与上下边界求交、垂直线与左右边界求交时，应结合区域编码判断需要与哪条边界相交，并在使用分母 x1-x0 或 y1-y0 前确认其不为 0。端点恰好位于窗口边界时，编码判断使用严格不等式，边界上的点视为窗口内部，不得误判为外部。",
+            "check": "水平线和垂直线不会发生除零；端点位于窗口边界时不会被错误舍弃；算法不会因边界情况进入死循环。"
+          },
+          {
+            "id": "89b46d6d-5850-4287-86d8-3ecd74e74a7a",
+            "title": "整理提交材料与实验报告",
+            "instruction": "提交完整源代码工程或 main.cpp，保证在课程规定环境下能够编译运行。若进行图形运行，提交一张运行结果截图，截图中应同时包含裁剪窗口、原始线段和裁剪后的可见线段。代码应具有必要注释，尤其说明 4 位区域编码的含义、简取和简弃条件以及交点更新过程。实验报告中用简短文字说明 Cohen-Sutherland 算法为什么能够利用位运算快速排除部分线段。选做的 Liang-Barsky 算法不影响基本实验成绩，基本要求只包括 Cohen-Sutherland 直线裁剪。",
+            "check": "源代码包含 computeCode() 和 cohenSutherlandClip() 的完整实现及必要注释；提交材料符合课程要求；报告说明位运算快速排除线段的原理；选做内容未被当作基本完成要求。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "computeCode() 能根据端点位置正确生成 4 位区域编码：INSIDE=0、LEFT=1、RIGHT=2、BOTTOM=4、TOP=8，边界点视为窗口内部。",
+          "cohenSutherlandClip() 正确实现简取、简弃和交点更新循环：完全在窗口内的线段返回 true 并保留；完全在窗口外的线段返回 false 并舍弃；可能相交的线段通过窗口边界求交后保留可见部分。",
+          "至少测试 5 条线段，覆盖完全在窗口内、完全在窗口外、横向穿过、纵向穿过和对角穿过窗口等情况，结果符合手册给出的定性预期。",
+          "同一窗口中保留原始线段作为对照，并用不同颜色突出显示裁剪后保留下来的可见部分；若进行图形显示，截图中应同时包含裁剪窗口、原始线段和裁剪后的可见线段。",
+          "不得使用 glScissor 或其他现成裁剪接口替代算法；裁剪后的端点必须由学生自己的 Cohen-Sutherland 程序计算；GL_LINES 仅用于显示已经计算好的线段。",
+          "算法不会出现死循环，能正确处理水平线、垂直线以及端点恰好位于窗口边界上的情况，不发生除零错误。",
+          "提交完整源代码工程或 main.cpp，保证在课程规定环境下能够编译运行；代码具有必要注释，说明 4 位区域编码、简取和简弃条件以及交点更新过程；实验报告简要说明位运算快速排除线段的原理。",
+          "当前为 macOS + C++17 + Apple clang 21.0.0 的无窗口算法验收环境；可按无窗口方式检查函数返回值和裁剪后端点。截图与 OpenGL 图形显示要求同手册原 Visual Studio + freeglut 环境绑定，macOS 下无手册依据，是否豁免或如何替代需由验收方确定，无法从手册确定。"
+        ],
+        "pitfalls": [
+          "所有线段都没有显示：检查 computeCode() 是否把窗口内部点错误编码为非 0；同时检查裁剪函数成功时是否返回 true。",
+          "线段被裁剪后端点位置明显错误：检查求交公式中使用的是当前外部端点和另一端点，注意 x、y 的差值方向必须保持一致。",
+          "程序进入死循环：通常是交点计算后没有真正更新外部端点，或者更新后没有重新计算区域编码。",
+          "水平线或垂直线出现除零：根据区域编码先判断需要与哪条边界相交，并在使用分母 x1-x0 或 y1-y0 前确认其不为 0。",
+          "端点恰好在窗口边界上被误判为外部：编码判断应使用严格不等式 x<xleft、x>xright、y<ybottom、y>ytop；落在边界上的点视为窗口内部。",
+          "窗口或线段显示位置不正确：检查 gluOrtho2D(0,800,0,600) 是否与测试坐标一致，确认坐标原点位于窗口左下角。",
+          "区域编码位含义混淆：D0 为左、D1 为右、D2 为下、D3 为上，对应值分别为 0001、0010、0100、1000；不能把左右或上下编码顺序颠倒。",
+          "使用 glScissor 或其他现成裁剪接口替代算法不符合实验限制；GL_LINES 只能用于显示已经由 Cohen-Sutherland 算法计算好的线段。",
+          "当前环境与手册原环境不一致：手册的 Visual Studio 2022、NuGet freeglut 和 WinMain 链接器设置不能直接作为 macOS 配置依据；macOS 下 freeglut/OpenGL 的具体配置无手册依据，无法确定，不能声称已经验证图形运行结果。"
+        ]
+      }
+    },
+    {
+      "id": "CG06",
+      "domain": "计算机图形学",
+      "manual": "计算机图形学实验六_Z-Buffer消隐算法.pdf",
+      "manualSha256": "dc51dca322b3f9eaca2f606e60fd779bb4c3d2c774fa6132b52e42ba65aaff4b",
+      "archivePath": "TEST/TEST B/运行记录/20261207/CG06/api.json",
+      "planSha256": "45883d7fe4a9309dc8addcbddea193d2e2f33a713a6dd7c54dad02aced236829",
+      "title": "CG06 软件 Z-Buffer",
+      "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "plan": {
+        "goal": "在 C++17 课程环境中完成软件 Z-Buffer 消隐算法：用自行维护的 colorBuffer 和 depthBuffer 正确显示两个相互重叠、深度不同的三角形，并验证遮挡结果由深度决定且与绘制顺序无关。",
+        "prerequisites": [
+          "已理解隐藏面、可见面、像素深度、帧缓冲器与 Z 缓冲器的基本概念。",
+          "具备可编译运行 OpenGL/freeglut 程序的课程环境；手册原环境为 Visual Studio 2022 及更新版本加 freeglut，当前 macOS 下具体 freeglut/OpenGL 安装与链接方式手册未提供，无法确定，应按课程环境配置。",
+          "若实验一至实验五的 OpenGL 工程可正常运行，可复制并改名为 OpenGLZBuffer 后替换 main.cpp；否则新建 C++ 空项目并配置课程统一 freeglut。",
+          "窗口与坐标约定：窗口 800×600，二维正交投影，屏幕坐标 x∈[0,800]、y∈[0,600]，软件缓冲区索引顺序为 [y][x]。",
+          "深度约定：z 值越大表示表面越靠近观察者；深度缓冲区初始化为足够小的值，新像素仅在 z 大于当前深度时通过测试。",
+          "不得调用 glEnable(GL_DEPTH_TEST)、glDepthFunc 等 OpenGL 深度测试接口代替软件 Z-Buffer。"
+        ],
+        "steps": [
+          {
+            "id": "e0551ec8-0a7e-43bf-8964-62867c32c09e",
+            "title": "准备 OpenGLZBuffer 工程与固定参数",
+            "instruction": "复制已有 OpenGL 工程并改名为 OpenGLZBuffer，或新建 C++ 空项目并配置 freeglut；替换或编写 main.cpp。确认窗口大小为 800×600，使用二维正交投影，屏幕坐标范围为 x∈[0,800]、y∈[0,600]。保留程序框架中的 Color、Vertex2D、Triangle 结构，以及 depthBuffer[HEIGHT][WIDTH]、colorBuffer[HEIGHT][WIDTH] 和 BACKGROUND={20,20,20}。明确本实验深度规则：z 越大越靠近观察者，深度缓冲区初始化为足够小的值，比较条件为 z 大于当前深度。",
+            "check": "工程能够按课程环境编译；窗口大小、正交投影范围、缓冲区索引 [y][x] 和 z 越大越近的深度约定均已确认；代码中没有使用 GL_DEPTH_TEST 或 glDepthFunc 完成消隐。"
+          },
+          {
+            "id": "105c1387-d4a6-4edb-98dc-31f090d082a3",
+            "title": "完成 clearBuffers() 的缓冲区初始化",
+            "instruction": "完成 TODO 1：将 colorBuffer 中所有像素置为背景色 BACKGROUND。完成 TODO 2：将 depthBuffer 中所有单元置为足够小的值，使其小于所有测试三角形的 z 值，并与 z 越大越近的深度约定一致。每次显示新的一帧前都必须重新执行该初始化。",
+            "check": "clearBuffers() 执行后颜色缓冲区全部为背景色，深度缓冲区全部为最小深度；display() 中在栅格化三角形之前调用了 clearBuffers()。"
+          },
+          {
+            "id": "18bb7c8a-5815-4721-85b4-095673620c04",
+            "title": "完成 writePixelZ() 的越界检查与深度测试",
+            "instruction": "完成 TODO 3：写入前检查 0≤x<WIDTH、0≤y<HEIGHT，越界时直接返回。完成 TODO 4：比较传入的 z 与 depthBuffer[y][x]，仅当 z 大于当前深度时，同时更新 depthBuffer[y][x]=z 和 colorBuffer[y][x]=color；若 z 不大于已有深度，则不修改任何缓冲区。不得绕过深度比较直接覆盖颜色。",
+            "check": "越界坐标不会写入数组；只有更靠近观察者的像素才更新深度和颜色；被遮挡像素的颜色和深度保持不变；颜色更新与深度更新在同一深度测试分支中完成。"
+          },
+          {
+            "id": "6f2329c5-5152-48fe-abef-f31b0f0ec6b4",
+            "title": "完成 rasterizeTriangle() 的包围盒遍历与像素中心判断",
+            "instruction": "完成 TODO 5：根据三角形三个顶点计算整数包围盒，xmin 和 ymin 使用向下取整，xmax 和 ymax 使用向上取整。遍历包围盒中的整数像素，以像素中心 (x+0.5,y+0.5) 调用 pointInTriangle() 判断是否位于三角形内部或边界上；若位于内部，则调用 writePixelZ(x,y,t.z,t.color) 执行软件深度测试。",
+            "check": "遍历范围限制在三角形包围盒内；包含性判断使用像素中心而不是整数顶点；内部像素均通过 writePixelZ() 写入；三角形边缘没有因符号判断不一致而出现小孔。"
+          },
+          {
+            "id": "71826fcf-fef9-431a-8344-dff215ef3f40",
+            "title": "运行近面到远面的基础测试",
+            "instruction": "使用手册示例三角形：蓝色远三角形顶点为 (150,120)、(650,150)、(360,500)，z=0.30，颜色为 {70,140,230}；红色近三角形顶点为 (260,80)、(700,360)、(210,390)，z=0.75，颜色为 {235,90,70}。先绘制红色近面，再绘制蓝色远面，即采用近面到远面的顺序。display() 中依次执行清屏、clearBuffers()、按顺序栅格化三角形、displaySoftwareBuffer()。",
+            "check": "重叠区域最终显示红色近面；蓝色远面没有覆盖红色近面；结果符合测试组 1 的预期。"
+          },
+          {
+            "id": "2b823066-b20e-403e-b163-72c3fa072020",
+            "title": "运行远面到近面的顺序一致性测试",
+            "instruction": "保持 S5 中两个三角形的顶点、颜色和 z 值不变，只交换绘制顺序：先绘制蓝色远面 z=0.30，再绘制红色近面 z=0.75。重新运行并观察重叠区域。",
+            "check": "重叠区域仍显示红色，与 S5 的最终遮挡结果完全一致；结果符合测试组 2 的预期，说明结果不依赖绘制顺序。"
+          },
+          {
+            "id": "c4078668-478d-4b37-8eb6-9e8f2c70a500",
+            "title": "交换两个三角形的 z 值并验证可见面变化",
+            "instruction": "保持两个三角形的顶点和颜色不变，交换深度值：蓝色三角形 z=0.85，红色三角形 z=0.40。分别按红色到蓝色、蓝色到红色两种顺序运行程序，观察重叠区域中可见面的变化。",
+            "check": "红色到蓝色顺序下重叠区域显示蓝色；蓝色到红色顺序下重叠区域仍显示蓝色；两种顺序结果一致，且与 S5、S6 相比可见面发生变化，变化由 z 值决定而不是由绘制顺序决定；符合测试组 3 和测试组 4 的预期。"
+          },
+          {
+            "id": "615404db-fc4f-4948-9233-4dd9f905390e",
+            "title": "临时去掉深度判断进行对比观察",
+            "instruction": "在完成基础测试后，可临时修改 writePixelZ()，取消深度比较，改为只要像素被三角形覆盖就直接写颜色。交换绘制顺序运行并观察后绘制图形覆盖先绘制图形的现象。观察完成后必须恢复深度比较逻辑并重新运行，确认结果重新由 z 值决定。",
+            "check": "去掉深度判断时可观察到遮挡依赖绘制顺序；恢复深度判断后，S5 至 S7 的深度决定遮挡结果恢复；最终提交代码包含完整深度比较逻辑。"
+          },
+          {
+            "id": "9a665f6f-3c51-47e0-a68c-5e2533d63681",
+            "title": "整理源代码、截图与提交材料",
+            "instruction": "提交完整源代码工程或 main.cpp，保证在课程规定环境下可编译运行。代码中在关键位置添加注释，标明深度缓冲区初始化、深度比较和颜色更新逻辑。至少提交两张运行截图：一张采用近面到远面绘制顺序，一张采用远面到近面绘制顺序，两张应得到相同遮挡关系；再提交一张交换两个三角形深度值后的截图，能够看出重叠区域前后关系发生变化。提交前确认未使用 OpenGL 自带深度测试功能替代软件 Z-Buffer。",
+            "check": "源代码工程或 main.cpp 齐全；至少三张截图满足顺序一致性和交换 z 值后的变化要求；关键逻辑有注释；代码中未启用 GL_DEPTH_TEST 或使用 glDepthFunc 等硬件深度测试接口。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "在课程 C++17 与 freeglut 环境中能够编译运行；macOS 下具体 OpenGL/freeglut 配置手册未提供，无法确定，应以课程环境可运行作为前提。",
+          "clearBuffers()、writePixelZ()、rasterizeTriangle() 中标注的 TODO 全部完成，软件 colorBuffer 与 depthBuffer 共同决定最终显示结果。",
+          "深度规则保持初始化方式、比较方向和更新条件一致：深度缓冲区初始化为足够小值，z 越大越近，仅当 z 大于当前深度时更新颜色和深度。",
+          "测试组 1：蓝色 z=0.30、红色 z=0.75，先红后蓝，重叠区域显示红色。",
+          "测试组 2：蓝色 z=0.30、红色 z=0.75，先蓝后红，结果与测试组 1 完全一致。",
+          "测试组 3：蓝色 z=0.85、红色 z=0.40，先红后蓝，重叠区域显示蓝色。",
+          "测试组 4：蓝色 z=0.85、红色 z=0.40，先蓝后红，结果与测试组 3 完全一致。",
+          "提交完整源代码工程或 main.cpp，并保证可编译运行。",
+          "至少提交近面到远面、远面到近面两张运行截图，二者遮挡关系相同；再提交一张交换两个三角形深度值后的截图，能看出前后关系变化。",
+          "代码具有必要注释，并在关键位置标明深度缓冲区初始化、深度比较和颜色更新逻辑。",
+          "不得使用 glEnable(GL_DEPTH_TEST)、glDepthFunc 等 OpenGL 深度测试接口替代本实验的软件 Z-Buffer。",
+          "若采用无窗口算法验收，应以软件缓冲区最终颜色和深度结果作为算法正确性依据；手册未提供无窗口验收的额外细节，无法确定其他要求。"
+        ],
+        "pitfalls": [
+          "程序能显示三角形但遮挡关系总由绘制顺序决定：检查 writePixelZ() 是否真正比较并更新 depthBuffer，确认没有直接覆盖 colorBuffer。",
+          "近处图形反而被远处图形覆盖：检查深度约定是否始终为 z 越大越近，并确认深度缓冲区初始化值与 z 大于当前深度的比较条件一致。",
+          "第一次运行正常、修改后结果混乱：每次显示新的一帧之前都要重新初始化颜色缓冲区和深度缓冲区。",
+          "三角形边缘缺失或出现小孔：检查 pointInTriangle() 是否使用像素中心 (x+0.5,y+0.5)，以及边界点的符号判断是否一致。",
+          "程序数组越界或运行异常：depthBuffer 和 colorBuffer 的索引顺序为 [y][x]，写入前必须检查 0≤x<WIDTH、0≤y<HEIGHT。",
+          "打开 GL_DEPTH_TEST 后程序看起来正确但关闭后错误：说明使用的是 OpenGL 硬件深度测试而不是自己实现的软件 Z-Buffer，提交前必须关闭相关接口。",
+          "窗口坐标上下颠倒：gluOrtho2D(0,800,0,600) 将原点放在左下角，软件缓冲区中的 y 索引也应按同样方向使用。",
+          "当前 macOS 环境与手册中的 Visual Studio 加 freeglut 环境不同，手册未提供 macOS 下 freeglut/OpenGL 的具体安装与链接步骤，无法确定配置细节；编译环境问题不应与算法正确性混淆。"
+        ]
+      }
+    }
+  ]
+}

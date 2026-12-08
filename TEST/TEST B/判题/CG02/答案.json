@@ -1,0 +1,6 @@
+{
+  "file": "solution.hpp",
+  "lineStart": 17,
+  "lineEnd": 17,
+  "cause": "用了未声明的 decision_value，应更新同一个 decision 判别量。"
+}

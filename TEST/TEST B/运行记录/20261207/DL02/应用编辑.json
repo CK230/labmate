@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "        last = states[:, -1]",
+      "after": "        last = states[rows, lengths - 1]"
+    }
+  ]
+}

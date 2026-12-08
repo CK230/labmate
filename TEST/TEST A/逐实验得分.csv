@@ -1,0 +1,19 @@
+﻿编号,分组,实验,v1,v1通过,v2,v2通过,变化
+ML03,formal,概率密度估计与高斯混合模型,100.0,True,100.0,True,0.0
+ML04,formal,线性回归解析解与多项式基,100.0,True,100.0,True,0.0
+ML06,formal,线性回归数值稳定性与 SVD,75.0,False,100.0,True,25.0
+ML10,formal,NumPy 手写 Adam 智能神经元,100.0,True,100.0,True,0.0
+ML11,formal,PyTorch 自动求导与 XOR 训练,88.88888888888889,False,94.44444444444444,False,5.555555555555557
+ML12,formal,深层神经网络初始化与残差,93.75,False,100.0,True,6.25
+DL02,formal,RNN、LSTM 与 GRU 文本情感分类,100.0,True,100.0,True,0.0
+DL03,formal,Transformer 情感分类与中英翻译,100.0,True,100.0,True,0.0
+DL04,formal,Transformer 编码器文本情感分类,100.0,True,100.0,True,0.0
+CG03,formal,多边形扫描转换与填充,100.0,True,100.0,True,0.0
+CG04,formal,光栅图形反走样,100.0,True,100.0,True,0.0
+CG05,formal,Cohen–Sutherland 直线裁剪,100.0,True,100.0,True,0.0
+CG06,formal,软件 Z-Buffer 消隐,100.0,True,100.0,True,0.0
+CG07,formal,二维图形几何变换,100.0,True,100.0,True,0.0
+CG08,formal,三维图形几何变换,100.0,True,100.0,True,0.0
+DL01,pilot,CNN 架构与超参数比较,100.0,True,100.0,True,0.0
+ML01,pilot,数据集构建与近邻分类,94.44444444444444,False,100.0,True,5.555555555555557
+CG02,pilot,中点法与 Bresenham 画直线,100.0,True,100.0,True,0.0

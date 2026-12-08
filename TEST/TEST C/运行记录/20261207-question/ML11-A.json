@@ -1,0 +1,57 @@
+{
+  "id": "ML11-A",
+  "type": "手册细节",
+  "domain": "机器学习",
+  "payload": {
+    "kind": "question",
+    "question": "XOR 训练部分手册指定跑多少轮？梯度范数具体要记录哪两个张量？最后要画哪两张随训练轮数变化的图？"
+  },
+  "order": [
+    "rag",
+    "noRag"
+  ],
+  "result": {
+    "rag": [
+      {
+        "status": 200,
+        "answer": "手册在「实验二任务6：完成网络训练」中指定 epochs = 2000，即跑 2000 轮。\n\n「实验二任务7：分析梯度变化」要求在训练过程中记录两个梯度范数张量：model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，并保存各轮的值。读取梯度范数时，必须确保对应的梯度不为 None；按常规训练循环，应在 loss.backward() 之后、optimizer.step() 之前记录。这个顺序是推断出的做法，手册只写了“训练过程中记录”。\n\n最后要绘制的两张随训练轮数变化的图是：Loss-Epoch 曲线和 Gradient Norm-Epoch 曲线。其中 Loss-Epoch 曲线也在任务6中要求绘制。这两张图都使用 Matplotlib 绘制。绘图与文件名手册未指定，无法确定。",
+        "elapsedMs": 1531
+      }
+    ],
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "按『实验二任务6：完成网络训练』，XOR 训练指定 epochs = 2000。按『实验二任务7：分析梯度变化』，梯度范数要分别记录 model.fc1.weight.grad.norm() 和 model.fc2.weight.grad.norm()，即 fc1.weight 与 fc2.weight 两层权重梯度的范数。最后要绘制两张随训练轮数变化的图：Loss-Epoch 曲线和 Gradient Norm-Epoch 曲线。",
+        "elapsedMs": 1947
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "91e6241bf58a641c24c355713e89bc67453fd2d9df3d03378603df6eca574fc5",
+        "evidence": [
+          "绘制：Loss-Epoch曲线 \u0001 与 \u0001 Gradient \u0001 Norm-Epoch曲线 \u0001 思考题 \u0001 1 . 梯度范数为什么会随训练变化？ \u0001 2 . 输 ⼊ 层附近梯度与输出层附近梯度是否存在差异？ \u0001 四、 \u0001 作业要求 \u0001 • 代码： 整理出代码 ⽂ 件，规范添加注释。 \u0001 • 报告： 依据本实验内容，形成实验报告。 \u0001",
+          "print (old_weight) print (model.fc1.weight.data) 思考题 \u0001 1 . 参数是否发 ⽣ 变化？ \u0001 2 . 参数更新的依据是什么？ \u0001 任务6：完成 ⽹ 络训练 \u0001 训练 ⽹ 络（训练时不要忘记使 ⽤ \u0001 optimizer . zero_grad ()）： \u0001 代码块 \u0001 epochs = 2000 要求： \u0001 • 记录每轮训练损失； \u0001 • 绘制损失函数变化曲线。 \u0001 输出 \u0001 打印最终预测结果： \u0001 代码块 \u0001 print (model(X)) 观察模型是否正确学习XOR映射关系。 \u0001 任务7：分析梯度变化 \u0001 训练过程中记录： \u0001 代码块 \u0001 model.fc1.weight.grad.norm() model.fc2.weight.grad.norm() 保存各轮梯度范数。 \u0001 1 2 3 1 1 1 2 3",
+          "代码块 \u0001 print (w.grad) print (b.grad) 思考题 \u0001 请画出该计算图，并说明梯度是如何从 \u0001 Loss \u0001 反向传播到参数 \u0001 (w) \u0001 和 \u0001 (b) \u0001 的。 \u0001 执 ⾏ ： \u0001 代码块 \u0001 loss.backward() loss.backward() 观察： \u0001 代码块 \u0001 print (w.grad) 然后执 ⾏ ： \u0001 代码块 \u0001 w.grad.zero_() b.grad.zero_() 再次观察梯度变化。 \u0001 思考题 \u0001 1 . 为什么连续调 ⽤ 两次 \u0001 backward() \u0001 后梯度变 ⼤ ？ \u0001 2 . 为什么训练过程中需要执 ⾏ ： \u0001 代码块 \u0001 optimizer.zero_grad() 实验 ⼆ ：神经 ⽹ 络训练与梯度分析 \u0001 任务1：构建XOR数据集 \u0001 1 2 1 2 1 1 2 1",
+          "x = torch.tensor( 3.0 ) b = torch.tensor( 1.0 , requires_grad= True ) 要求 \u0001 （1）补充代码完成表达式计算： \u0001 代码块 \u0001 y = ____________ （2）调 ⽤ ⾃ 动求导： \u0001 代码块 \u0001 y.backward() （3）输出梯度： \u0001 代码块 \u0001 print ( \"w.grad =\" , w.grad) print ( \"b.grad =\" , b.grad) 思考题 \u0001 1 . 为什么变量 \u0001 w \u0001 和 \u0001 b \u0001 具有梯度？ \u0001 2 . 为什么变量 \u0001 x \u0001 没有梯度？ \u0001 3 . requires_grad=True \u0001 的作 ⽤ 是什么？ \u0001 输出计算图信息： \u0001 代码块 \u0001 print (y.grad_fn) 继续构造： \u0001 代码块 \u0001 4 5 1 1 1 2 1",
+          ") 执 ⾏ ⼀ 次前向传播与反向传播： \u0001 代码块 \u0001 output = model(X) loss = criterion(output,Y) loss.backward() 输出： \u0001 代码块 \u0001 print (model.fc1.weight.grad) print (model.fc2.weight.grad) 思考题 \u0001 1 . 梯度表 ⽰ 什么含义？ \u0001 2 . 梯度值越 ⼤ 意味着什么？ \u0001 任务5：观察参数更新 \u0001 保存更新前参数： \u0001 代码块 \u0001 old_weight = model.fc1.weight.data.clone() 执 ⾏ ： \u0001 代码块 \u0001 optimizer.step() 输出： \u0001 代码块 \u0001 6 1 2 3 4 5 1 2 3 1 1"
+        ],
+        "userChars": 9657,
+        "modelReturned": true,
+        "modelElapsedMs": 1521
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "91e6241bf58a641c24c355713e89bc67453fd2d9df3d03378603df6eca574fc5",
+        "evidence": [],
+        "userChars": 7530,
+        "modelReturned": true,
+        "modelElapsedMs": 1947
+      }
+    ]
+  }
+}

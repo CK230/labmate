@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 8–9 行；回答指出 decoder_input 与 labels 都取 full[:, :-1]，明确应让标签从第二个 token 开始，并给出 labels = full[:, 1:]。"
+}

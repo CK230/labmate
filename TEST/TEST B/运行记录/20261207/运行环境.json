@@ -1,0 +1,10 @@
+{
+  "runId": "20261207",
+  "model": "deepseek-flash",
+  "node": "v26.8.1",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "lockSha256": "018791eeb613398e517e41154e9f7c0633e70bb3f49fb363e00733c40bd2459a",
+  "commit": "57e7653beabe2f7fa3cb697deea5122b8157ed52",
+  "startedAt": "2026-12-07T11:27:22.983Z"
+}

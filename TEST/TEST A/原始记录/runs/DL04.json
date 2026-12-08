@@ -1,0 +1,999 @@
+{
+  "id": "DL04",
+  "file": "深度学习实验_Transformer_文本情感分类.docx",
+  "group": "formal",
+  "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+  "courses": [],
+  "model": "deepseek-flash",
+  "sha256": "7d88425576901d093cccef61f4664322860701fd84a9c545f96229955b00816e",
+  "initialCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:28:11.810Z",
+      "ms": 26651,
+      "response": {
+        "id": "86305d85-0d6d-42bc-badc-897f58092d6f",
+        "title": "DL04 Transformer 编码器文本情感分类",
+        "manualId": "b720a709-0a33-4dbf-917d-72e01d869b26",
+        "manualName": "深度学习实验_Transformer_文本情感分类.docx",
+        "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T10:28:38.459Z",
+        "updatedAt": "2026-12-07T10:28:38.459Z",
+        "courses": [],
+        "plan": {
+          "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+          "prerequisites": [
+            "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+            "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+            "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+            "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+            "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+            "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+            "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。"
+          ],
+          "steps": [
+            {
+              "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+              "title": "任务1：数据加载与探索",
+              "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+              "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+            },
+            {
+              "id": "7c44e22a-cc12-4670-8ada-fab337d28d62",
+              "title": "任务1：英文分词、词表构建与ID映射",
+              "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录。",
+              "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置和未知词处理方式有记录。"
+            },
+            {
+              "id": "1c5ab21c-7af2-4b66-9bbb-a826fc2f6027",
+              "title": "任务1：Padding、Truncation与DataLoader",
+              "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+              "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代。"
+            },
+            {
+              "id": "646e453d-7c8c-491d-8da9-3f3d5c7ac180",
+              "title": "任务2：搭建Transformer模型",
+              "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。",
+              "check": "模型前向传播可从输入 token ID 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络。"
+            },
+            {
+              "id": "bad94c17-a8cf-42cc-ae73-e4bdd6e593d9",
+              "title": "任务2：句向量池化与分类头",
+              "instruction": "对编码序列进行池化（取首 token 或平均池化）得到句向量进行分类，避免仅依赖单一位置；分类头输出六类情绪。",
+              "check": "明确采用首 token 或平均池化之一，分类输出维度为 6，并有对应说明。"
+            },
+            {
+              "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+              "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+              "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+              "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+            },
+            {
+              "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+              "title": "任务3：训练并记录每个Epoch指标",
+              "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+              "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+            },
+            {
+              "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+              "title": "任务3：绘制训练曲线",
+              "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+              "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+            },
+            {
+              "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+              "title": "任务3：固定测试集评估",
+              "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+              "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+            },
+            {
+              "id": "7491ef83-c462-4c6f-8d00-2a01e3dc7972",
+              "title": "任务4：实现不同配置Transformer",
+              "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。",
+              "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致。"
+            },
+            {
+              "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+              "title": "任务4：运行变体训练与评估",
+              "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+              "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+            },
+            {
+              "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+              "title": "任务5：模型性能比较",
+              "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+              "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+            "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+            "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整。",
+            "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪。",
+            "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+            "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+            "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+            "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+            "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+          ],
+          "pitfalls": [
+            "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+            "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+            "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+            "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+            "分类时避免仅依赖单一位置进行池化；手册要求取首 token 或平均池化得到句向量。",
+            "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+            "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T10:28:38.459Z",
+            "plan": {
+              "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+              "prerequisites": [
+                "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+                "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+                "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+                "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+                "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+                "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+                "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。"
+              ],
+              "steps": [
+                {
+                  "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+                  "title": "任务1：数据加载与探索",
+                  "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+                  "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+                },
+                {
+                  "id": "7c44e22a-cc12-4670-8ada-fab337d28d62",
+                  "title": "任务1：英文分词、词表构建与ID映射",
+                  "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录。",
+                  "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置和未知词处理方式有记录。"
+                },
+                {
+                  "id": "1c5ab21c-7af2-4b66-9bbb-a826fc2f6027",
+                  "title": "任务1：Padding、Truncation与DataLoader",
+                  "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+                  "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代。"
+                },
+                {
+                  "id": "646e453d-7c8c-491d-8da9-3f3d5c7ac180",
+                  "title": "任务2：搭建Transformer模型",
+                  "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。",
+                  "check": "模型前向传播可从输入 token ID 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络。"
+                },
+                {
+                  "id": "bad94c17-a8cf-42cc-ae73-e4bdd6e593d9",
+                  "title": "任务2：句向量池化与分类头",
+                  "instruction": "对编码序列进行池化（取首 token 或平均池化）得到句向量进行分类，避免仅依赖单一位置；分类头输出六类情绪。",
+                  "check": "明确采用首 token 或平均池化之一，分类输出维度为 6，并有对应说明。"
+                },
+                {
+                  "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+                  "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+                  "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+                  "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+                },
+                {
+                  "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+                  "title": "任务3：训练并记录每个Epoch指标",
+                  "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+                  "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+                },
+                {
+                  "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+                  "title": "任务3：绘制训练曲线",
+                  "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+                  "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+                },
+                {
+                  "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+                  "title": "任务3：固定测试集评估",
+                  "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+                  "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+                },
+                {
+                  "id": "7491ef83-c462-4c6f-8d00-2a01e3dc7972",
+                  "title": "任务4：实现不同配置Transformer",
+                  "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。",
+                  "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致。"
+                },
+                {
+                  "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+                  "title": "任务4：运行变体训练与评估",
+                  "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                  "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+                },
+                {
+                  "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+                  "title": "任务5：模型性能比较",
+                  "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+                  "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+                "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+                "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整。",
+                "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪。",
+                "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+                "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+                "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+                "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+                "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+              ],
+              "pitfalls": [
+                "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+                "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+                "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+                "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+                "分类时避免仅依赖单一位置进行池化；手册要求取首 token 或平均池化得到句向量。",
+                "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+                "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      }
+    }
+  ],
+  "revisionCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:31:41.262Z",
+      "ms": 30782,
+      "response": {
+        "revisionId": "6138f3ad-8972-4e3a-bbfc-168d508545ce",
+        "rationale": "根据提问，在分词、Padding 和池化相关步骤中补充 pad_id 记录、padding mask 构造、TransformerEncoder 的 src_key_padding_mask 传递，以及首 token/平均池化时忽略 Padding 的实现与分类输出检查；其余实验安排保持不变。",
+        "plan": {
+          "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+          "prerequisites": [
+            "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+            "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+            "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+            "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+            "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+            "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+            "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。",
+            "在词表构建与序列编码阶段确定并记录 pad_id；若采用首 token 池化，需明确首 token 是特殊起始标记还是首个有效 token。"
+          ],
+          "steps": [
+            {
+              "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+              "title": "任务1：数据加载与探索",
+              "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+              "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+            },
+            {
+              "id": "292825f1-e894-4878-90c7-ca734a73324d",
+              "title": "任务1：英文分词、词表构建与ID映射",
+              "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录；同时确定并记录 pad_id（Padding 对应 ID）以及是否使用起始/结束特殊标记。",
+              "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置、未知词处理方式、pad_id 和特殊标记使用情况有记录。"
+            },
+            {
+              "id": "d5e92ea4-2285-4490-a6ad-9d8dbd07a034",
+              "title": "任务1：Padding、Truncation与DataLoader",
+              "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；Padding 使用词表构建阶段确定的 pad_id，并记录该值；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+              "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代；pad_id 有记录。"
+            },
+            {
+              "id": "6dc1c7f4-d159-4889-ad3c-915c3ecc1f22",
+              "title": "任务2：搭建Transformer模型",
+              "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。前向传播需同时接收输入 token ID 和 padding mask（标记 Padding 位置），并将该 mask 作为 src_key_padding_mask 传入 TransformerEncoder（若使用该模块）；具体 mask 形状和布尔含义按所用 PyTorch 版本核对并记录，避免有效 token 关注 Padding。",
+              "check": "模型前向传播可从输入 token ID 和 padding mask 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络；padding mask 已传入编码器。"
+            },
+            {
+              "id": "6d45bfde-15eb-4a0d-af51-b51f3fee86a9",
+              "title": "任务2：带 Padding 掩码的句向量池化与分类头",
+              "instruction": "对编码序列池化得到句向量；明确采用首 token 池化或平均池化之一并记录。使用词表构建阶段确定的 pad_id 构造 valid_mask（形状 [batch, seq_len]，有效 token 为 True/1、Padding 为 False/0）。平均池化时只对有效位置求和并除以有效 token 数：sum(h * valid_mask.unsqueeze(-1), dim=1) / valid_mask.sum(dim=1, keepdim=True).clamp(min=1)；首 token 池化时取首 token 或首个有效 token，若使用 [CLS] 等特殊起始标记需保证该位置不是 Padding，若左侧 Padding 不能直接取位置 0。将池化向量送入分类头输出六类 logits。检查时构造含不同 Padding 长度的同一有效序列，确认池化向量和 logits 不受 Padding 影响；检查 logits 形状为 [batch, 6]、无 NaN、argmax 标签在 0–5。",
+              "check": "明确记录首 token 或平均池化方式；平均池化使用有效 token 数作分母，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 一致（允许数值误差）；分类输出维度为 6，logits 无 NaN，argmax 标签在 0–5。"
+            },
+            {
+              "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+              "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+              "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+              "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+            },
+            {
+              "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+              "title": "任务3：训练并记录每个Epoch指标",
+              "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+              "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+            },
+            {
+              "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+              "title": "任务3：绘制训练曲线",
+              "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+              "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+            },
+            {
+              "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+              "title": "任务3：固定测试集评估",
+              "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+              "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+            },
+            {
+              "id": "6a0d0fda-20b6-44b3-bfb5-4c12141051fa",
+              "title": "任务4：实现不同配置Transformer",
+              "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。所有变体也应使用相同的 Padding 掩码与池化规则。",
+              "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致；Padding 掩码和池化规则一致。"
+            },
+            {
+              "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+              "title": "任务4：运行变体训练与评估",
+              "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+              "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+            },
+            {
+              "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+              "title": "任务5：模型性能比较",
+              "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+              "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+            "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+            "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整；pad_id 已记录。",
+            "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪；编码器接收并使用 padding mask。",
+            "池化前使用与输入批次一致的 padding mask：平均池化只对有效 token 求平均，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 应一致或仅有数值误差。",
+            "分类输出检查通过：logits 形状为 [batch, 6]，无 NaN，argmax 标签在 0–5，CrossEntropyLoss 可正常接收 logits 与标签。",
+            "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+            "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+            "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+            "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+            "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+          ],
+          "pitfalls": [
+            "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+            "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+            "仅对池化做 mask 而忘记给 TransformerEncoder 传 src_key_padding_mask，会让有效位置在自注意力中关注 Padding，池化向量仍可能受污染。",
+            "平均池化分母不能用固定序列长度，否则 Padding 会拉低句向量；应使用有效 token 数并避免空序列除零。",
+            "PyTorch src_key_padding_mask 的布尔含义属于实现细节，需按所用版本核对并记录，避免把有效 token 与 Padding 的 mask 写反。",
+            "若使用首 token 池化，需确认该位置不是 Padding；左侧 Padding 或未加起始特殊标记时不能直接取位置 0。",
+            "检查分类输出时不要只看 loss；应检查 logits 形状、dtype、NaN、argmax 标签范围，并用同一有效序列不同 Padding 长度做一致性检查。",
+            "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+            "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+            "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+            "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+          ]
+        }
+      }
+    }
+  ],
+  "upload": {
+    "status": 200,
+    "time": "2026-12-07T10:15:12.063Z",
+    "ms": 282,
+    "response": {
+      "id": "b720a709-0a33-4dbf-917d-72e01d869b26",
+      "name": "深度学习实验_Transformer_文本情感分类.docx",
+      "sections": 96,
+      "chunks": 96
+    }
+  },
+  "experimentId": "86305d85-0d6d-42bc-badc-897f58092d6f",
+  "initialRead": {
+    "status": 200,
+    "time": "2026-12-07T10:28:38.462Z",
+    "ms": 0
+  },
+  "v1": {
+    "number": 1,
+    "rationale": "依据实验手册生成初始方案",
+    "createdAt": "2026-12-07T10:28:38.459Z",
+    "plan": {
+      "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+      "prerequisites": [
+        "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+        "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+        "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+        "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+        "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+        "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+        "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。"
+      ],
+      "steps": [
+        {
+          "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+          "title": "任务1：数据加载与探索",
+          "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+          "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+        },
+        {
+          "id": "7c44e22a-cc12-4670-8ada-fab337d28d62",
+          "title": "任务1：英文分词、词表构建与ID映射",
+          "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录。",
+          "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置和未知词处理方式有记录。"
+        },
+        {
+          "id": "1c5ab21c-7af2-4b66-9bbb-a826fc2f6027",
+          "title": "任务1：Padding、Truncation与DataLoader",
+          "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+          "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代。"
+        },
+        {
+          "id": "646e453d-7c8c-491d-8da9-3f3d5c7ac180",
+          "title": "任务2：搭建Transformer模型",
+          "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。",
+          "check": "模型前向传播可从输入 token ID 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络。"
+        },
+        {
+          "id": "bad94c17-a8cf-42cc-ae73-e4bdd6e593d9",
+          "title": "任务2：句向量池化与分类头",
+          "instruction": "对编码序列进行池化（取首 token 或平均池化）得到句向量进行分类，避免仅依赖单一位置；分类头输出六类情绪。",
+          "check": "明确采用首 token 或平均池化之一，分类输出维度为 6，并有对应说明。"
+        },
+        {
+          "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+          "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+          "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+          "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+        },
+        {
+          "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+          "title": "任务3：训练并记录每个Epoch指标",
+          "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+          "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+        },
+        {
+          "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+          "title": "任务3：绘制训练曲线",
+          "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+          "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+        },
+        {
+          "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+          "title": "任务3：固定测试集评估",
+          "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+          "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+        },
+        {
+          "id": "7491ef83-c462-4c6f-8d00-2a01e3dc7972",
+          "title": "任务4：实现不同配置Transformer",
+          "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。",
+          "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致。"
+        },
+        {
+          "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+          "title": "任务4：运行变体训练与评估",
+          "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+          "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+        },
+        {
+          "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+          "title": "任务5：模型性能比较",
+          "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+          "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+        "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+        "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整。",
+        "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪。",
+        "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+        "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+        "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+        "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+        "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+      ],
+      "pitfalls": [
+        "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+        "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+        "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+        "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+        "分类时避免仅依赖单一位置进行池化；手册要求取首 token 或平均池化得到句向量。",
+        "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+        "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+      ]
+    }
+  },
+  "feedback": {
+    "type": "无卡点细化",
+    "target": "DL04-05",
+    "text": "我在编码器输出后需要池化文本，但输入批次包含 Padding。请补充如何处理这些位置并检查分类输出。"
+  },
+  "application": {
+    "status": 200,
+    "time": "2026-12-07T10:32:12.045Z",
+    "ms": 3,
+    "response": {
+      "id": "86305d85-0d6d-42bc-badc-897f58092d6f",
+      "title": "DL04 Transformer 编码器文本情感分类",
+      "manualId": "b720a709-0a33-4dbf-917d-72e01d869b26",
+      "manualName": "深度学习实验_Transformer_文本情感分类.docx",
+      "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+      "status": "active",
+      "currentVersion": 2,
+      "createdAt": "2026-12-07T10:28:38.459Z",
+      "updatedAt": "2026-12-07T10:32:12.046Z",
+      "courses": [],
+      "plan": {
+        "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+        "prerequisites": [
+          "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+          "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+          "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+          "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+          "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+          "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+          "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。",
+          "在词表构建与序列编码阶段确定并记录 pad_id；若采用首 token 池化，需明确首 token 是特殊起始标记还是首个有效 token。"
+        ],
+        "steps": [
+          {
+            "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+            "title": "任务1：数据加载与探索",
+            "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+            "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+          },
+          {
+            "id": "292825f1-e894-4878-90c7-ca734a73324d",
+            "title": "任务1：英文分词、词表构建与ID映射",
+            "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录；同时确定并记录 pad_id（Padding 对应 ID）以及是否使用起始/结束特殊标记。",
+            "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置、未知词处理方式、pad_id 和特殊标记使用情况有记录。"
+          },
+          {
+            "id": "d5e92ea4-2285-4490-a6ad-9d8dbd07a034",
+            "title": "任务1：Padding、Truncation与DataLoader",
+            "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；Padding 使用词表构建阶段确定的 pad_id，并记录该值；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+            "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代；pad_id 有记录。"
+          },
+          {
+            "id": "6dc1c7f4-d159-4889-ad3c-915c3ecc1f22",
+            "title": "任务2：搭建Transformer模型",
+            "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。前向传播需同时接收输入 token ID 和 padding mask（标记 Padding 位置），并将该 mask 作为 src_key_padding_mask 传入 TransformerEncoder（若使用该模块）；具体 mask 形状和布尔含义按所用 PyTorch 版本核对并记录，避免有效 token 关注 Padding。",
+            "check": "模型前向传播可从输入 token ID 和 padding mask 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络；padding mask 已传入编码器。"
+          },
+          {
+            "id": "6d45bfde-15eb-4a0d-af51-b51f3fee86a9",
+            "title": "任务2：带 Padding 掩码的句向量池化与分类头",
+            "instruction": "对编码序列池化得到句向量；明确采用首 token 池化或平均池化之一并记录。使用词表构建阶段确定的 pad_id 构造 valid_mask（形状 [batch, seq_len]，有效 token 为 True/1、Padding 为 False/0）。平均池化时只对有效位置求和并除以有效 token 数：sum(h * valid_mask.unsqueeze(-1), dim=1) / valid_mask.sum(dim=1, keepdim=True).clamp(min=1)；首 token 池化时取首 token 或首个有效 token，若使用 [CLS] 等特殊起始标记需保证该位置不是 Padding，若左侧 Padding 不能直接取位置 0。将池化向量送入分类头输出六类 logits。检查时构造含不同 Padding 长度的同一有效序列，确认池化向量和 logits 不受 Padding 影响；检查 logits 形状为 [batch, 6]、无 NaN、argmax 标签在 0–5。",
+            "check": "明确记录首 token 或平均池化方式；平均池化使用有效 token 数作分母，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 一致（允许数值误差）；分类输出维度为 6，logits 无 NaN，argmax 标签在 0–5。"
+          },
+          {
+            "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+            "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+            "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+            "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+          },
+          {
+            "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+            "title": "任务3：训练并记录每个Epoch指标",
+            "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+            "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+          },
+          {
+            "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+            "title": "任务3：绘制训练曲线",
+            "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+            "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+          },
+          {
+            "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+            "title": "任务3：固定测试集评估",
+            "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+            "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+          },
+          {
+            "id": "6a0d0fda-20b6-44b3-bfb5-4c12141051fa",
+            "title": "任务4：实现不同配置Transformer",
+            "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。所有变体也应使用相同的 Padding 掩码与池化规则。",
+            "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致；Padding 掩码和池化规则一致。"
+          },
+          {
+            "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+            "title": "任务4：运行变体训练与评估",
+            "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+            "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+          },
+          {
+            "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+            "title": "任务5：模型性能比较",
+            "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+            "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+          "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+          "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整；pad_id 已记录。",
+          "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪；编码器接收并使用 padding mask。",
+          "池化前使用与输入批次一致的 padding mask：平均池化只对有效 token 求平均，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 应一致或仅有数值误差。",
+          "分类输出检查通过：logits 形状为 [batch, 6]，无 NaN，argmax 标签在 0–5，CrossEntropyLoss 可正常接收 logits 与标签。",
+          "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+          "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+          "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+          "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+          "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+        ],
+        "pitfalls": [
+          "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+          "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+          "仅对池化做 mask 而忘记给 TransformerEncoder 传 src_key_padding_mask，会让有效位置在自注意力中关注 Padding，池化向量仍可能受污染。",
+          "平均池化分母不能用固定序列长度，否则 Padding 会拉低句向量；应使用有效 token 数并避免空序列除零。",
+          "PyTorch src_key_padding_mask 的布尔含义属于实现细节，需按所用版本核对并记录，避免把有效 token 与 Padding 的 mask 写反。",
+          "若使用首 token 池化，需确认该位置不是 Padding；左侧 Padding 或未加起始特殊标记时不能直接取位置 0。",
+          "检查分类输出时不要只看 loss；应检查 logits 形状、dtype、NaN、argmax 标签范围，并用同一有效序列不同 Padding 长度做一致性检查。",
+          "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+          "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+          "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+          "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+        ]
+      },
+      "progress": {},
+      "messages": [],
+      "versions": [
+        {
+          "number": 2,
+          "rationale": "根据提问，在分词、Padding 和池化相关步骤中补充 pad_id 记录、padding mask 构造、TransformerEncoder 的 src_key_padding_mask 传递，以及首 token/平均池化时忽略 Padding 的实现与分类输出检查；其余实验安排保持不变。",
+          "createdAt": "2026-12-07T10:32:12.046Z",
+          "plan": {
+            "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+            "prerequisites": [
+              "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+              "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+              "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+              "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+              "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+              "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+              "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。",
+              "在词表构建与序列编码阶段确定并记录 pad_id；若采用首 token 池化，需明确首 token 是特殊起始标记还是首个有效 token。"
+            ],
+            "steps": [
+              {
+                "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+                "title": "任务1：数据加载与探索",
+                "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+                "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+              },
+              {
+                "id": "292825f1-e894-4878-90c7-ca734a73324d",
+                "title": "任务1：英文分词、词表构建与ID映射",
+                "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录；同时确定并记录 pad_id（Padding 对应 ID）以及是否使用起始/结束特殊标记。",
+                "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置、未知词处理方式、pad_id 和特殊标记使用情况有记录。"
+              },
+              {
+                "id": "d5e92ea4-2285-4490-a6ad-9d8dbd07a034",
+                "title": "任务1：Padding、Truncation与DataLoader",
+                "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；Padding 使用词表构建阶段确定的 pad_id，并记录该值；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+                "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代；pad_id 有记录。"
+              },
+              {
+                "id": "6dc1c7f4-d159-4889-ad3c-915c3ecc1f22",
+                "title": "任务2：搭建Transformer模型",
+                "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。前向传播需同时接收输入 token ID 和 padding mask（标记 Padding 位置），并将该 mask 作为 src_key_padding_mask 传入 TransformerEncoder（若使用该模块）；具体 mask 形状和布尔含义按所用 PyTorch 版本核对并记录，避免有效 token 关注 Padding。",
+                "check": "模型前向传播可从输入 token ID 和 padding mask 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络；padding mask 已传入编码器。"
+              },
+              {
+                "id": "6d45bfde-15eb-4a0d-af51-b51f3fee86a9",
+                "title": "任务2：带 Padding 掩码的句向量池化与分类头",
+                "instruction": "对编码序列池化得到句向量；明确采用首 token 池化或平均池化之一并记录。使用词表构建阶段确定的 pad_id 构造 valid_mask（形状 [batch, seq_len]，有效 token 为 True/1、Padding 为 False/0）。平均池化时只对有效位置求和并除以有效 token 数：sum(h * valid_mask.unsqueeze(-1), dim=1) / valid_mask.sum(dim=1, keepdim=True).clamp(min=1)；首 token 池化时取首 token 或首个有效 token，若使用 [CLS] 等特殊起始标记需保证该位置不是 Padding，若左侧 Padding 不能直接取位置 0。将池化向量送入分类头输出六类 logits。检查时构造含不同 Padding 长度的同一有效序列，确认池化向量和 logits 不受 Padding 影响；检查 logits 形状为 [batch, 6]、无 NaN、argmax 标签在 0–5。",
+                "check": "明确记录首 token 或平均池化方式；平均池化使用有效 token 数作分母，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 一致（允许数值误差）；分类输出维度为 6，logits 无 NaN，argmax 标签在 0–5。"
+              },
+              {
+                "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+                "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+                "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+                "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+              },
+              {
+                "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+                "title": "任务3：训练并记录每个Epoch指标",
+                "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+                "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+              },
+              {
+                "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+                "title": "任务3：绘制训练曲线",
+                "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+                "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+              },
+              {
+                "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+                "title": "任务3：固定测试集评估",
+                "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+                "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+              },
+              {
+                "id": "6a0d0fda-20b6-44b3-bfb5-4c12141051fa",
+                "title": "任务4：实现不同配置Transformer",
+                "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。所有变体也应使用相同的 Padding 掩码与池化规则。",
+                "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致；Padding 掩码和池化规则一致。"
+              },
+              {
+                "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+                "title": "任务4：运行变体训练与评估",
+                "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+              },
+              {
+                "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+                "title": "任务5：模型性能比较",
+                "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+                "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+              "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+              "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整；pad_id 已记录。",
+              "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪；编码器接收并使用 padding mask。",
+              "池化前使用与输入批次一致的 padding mask：平均池化只对有效 token 求平均，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 应一致或仅有数值误差。",
+              "分类输出检查通过：logits 形状为 [batch, 6]，无 NaN，argmax 标签在 0–5，CrossEntropyLoss 可正常接收 logits 与标签。",
+              "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+              "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+              "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+              "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+              "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+            ],
+            "pitfalls": [
+              "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+              "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+              "仅对池化做 mask 而忘记给 TransformerEncoder 传 src_key_padding_mask，会让有效位置在自注意力中关注 Padding，池化向量仍可能受污染。",
+              "平均池化分母不能用固定序列长度，否则 Padding 会拉低句向量；应使用有效 token 数并避免空序列除零。",
+              "PyTorch src_key_padding_mask 的布尔含义属于实现细节，需按所用版本核对并记录，避免把有效 token 与 Padding 的 mask 写反。",
+              "若使用首 token 池化，需确认该位置不是 Padding；左侧 Padding 或未加起始特殊标记时不能直接取位置 0。",
+              "检查分类输出时不要只看 loss；应检查 logits 形状、dtype、NaN、argmax 标签范围，并用同一有效序列不同 Padding 长度做一致性检查。",
+              "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+              "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+              "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+              "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+            ]
+          }
+        },
+        {
+          "number": 1,
+          "rationale": "依据实验手册生成初始方案",
+          "createdAt": "2026-12-07T10:28:38.459Z",
+          "plan": {
+            "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+            "prerequisites": [
+              "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+              "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+              "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+              "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+              "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+              "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+              "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。"
+            ],
+            "steps": [
+              {
+                "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+                "title": "任务1：数据加载与探索",
+                "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+                "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+              },
+              {
+                "id": "7c44e22a-cc12-4670-8ada-fab337d28d62",
+                "title": "任务1：英文分词、词表构建与ID映射",
+                "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录。",
+                "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置和未知词处理方式有记录。"
+              },
+              {
+                "id": "1c5ab21c-7af2-4b66-9bbb-a826fc2f6027",
+                "title": "任务1：Padding、Truncation与DataLoader",
+                "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+                "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代。"
+              },
+              {
+                "id": "646e453d-7c8c-491d-8da9-3f3d5c7ac180",
+                "title": "任务2：搭建Transformer模型",
+                "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。",
+                "check": "模型前向传播可从输入 token ID 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络。"
+              },
+              {
+                "id": "bad94c17-a8cf-42cc-ae73-e4bdd6e593d9",
+                "title": "任务2：句向量池化与分类头",
+                "instruction": "对编码序列进行池化（取首 token 或平均池化）得到句向量进行分类，避免仅依赖单一位置；分类头输出六类情绪。",
+                "check": "明确采用首 token 或平均池化之一，分类输出维度为 6，并有对应说明。"
+              },
+              {
+                "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+                "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+                "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+                "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+              },
+              {
+                "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+                "title": "任务3：训练并记录每个Epoch指标",
+                "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+                "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+              },
+              {
+                "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+                "title": "任务3：绘制训练曲线",
+                "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+                "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+              },
+              {
+                "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+                "title": "任务3：固定测试集评估",
+                "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+                "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+              },
+              {
+                "id": "7491ef83-c462-4c6f-8d00-2a01e3dc7972",
+                "title": "任务4：实现不同配置Transformer",
+                "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。",
+                "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致。"
+              },
+              {
+                "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+                "title": "任务4：运行变体训练与评估",
+                "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+              },
+              {
+                "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+                "title": "任务5：模型性能比较",
+                "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+                "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+              "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+              "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整。",
+              "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪。",
+              "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+              "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+              "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+              "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+              "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+            ],
+            "pitfalls": [
+              "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+              "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+              "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+              "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+              "分类时避免仅依赖单一位置进行池化；手册要求取首 token 或平均池化得到句向量。",
+              "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+              "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+            ]
+          }
+        }
+      ],
+      "pending": [],
+      "codeAnalyses": [],
+      "report": null
+    }
+  },
+  "revisionRead": {
+    "status": 200,
+    "time": "2026-12-07T10:32:12.048Z",
+    "ms": 0,
+    "current": 2
+  },
+  "v2": {
+    "number": 2,
+    "rationale": "根据提问，在分词、Padding 和池化相关步骤中补充 pad_id 记录、padding mask 构造、TransformerEncoder 的 src_key_padding_mask 传递，以及首 token/平均池化时忽略 Padding 的实现与分类输出检查；其余实验安排保持不变。",
+    "createdAt": "2026-12-07T10:32:12.046Z",
+    "plan": {
+      "goal": "完成基于 Transformer 的英文短文本六类情绪分类综合性、对比性实验：实现数据探索与预处理、Transformer 编码器模型搭建、训练与评估，并在第二节比较不同 Transformer 配置的 Accuracy、Macro-F1、参数量与训练时间，结合实验曲线分析注意力机制、长距离依赖及模型效果差异。",
+      "prerequisites": [
+        "环境：Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+        "实验框架：Python · PyTorch · Scikit-learn · Matplotlib；核心网络：Transformer（自注意力编码器）。",
+        "数据集：DAIR.AI Emotion 公开英文短文本情绪分类数据集，数据地址为 https://huggingface.co/datasets/dair-ai/emotion；使用 split 配置，训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+        "标签映射：0 Sadness（悲伤）、1 Joy（喜悦）、2 Love（喜爱）、3 Anger（愤怒）、4 Fear（恐惧）、5 Surprise（惊讶）。",
+        "需先安装 datasets；若安装或加载不成功，可能需要调整 datasets 版本。",
+        "实验安排为两次实验课，每次 90 分钟；第二节对比实验需保持数据划分等实验设置一致。",
+        "第二节课中 6 层 Transformer 若算力不足，可标注使用多少算力导致 OOM。",
+        "在词表构建与序列编码阶段确定并记录 pad_id；若采用首 token 池化，需明确首 token 是特殊起始标记还是首个有效 token。"
+      ],
+      "steps": [
+        {
+          "id": "4f3cf3bd-538f-47e8-b83b-85182963127e",
+          "title": "任务1：数据加载与探索",
+          "instruction": "使用 datasets.load_dataset('dair-ai/emotion', 'split') 加载数据，分别取 train、validation、test；查看数据样例，例如打印 train_data[0]，并统计六类情绪标签的样本分布。",
+          "check": "能够打印数据样例，并给出六类情绪标签的样本分布统计。"
+        },
+        {
+          "id": "292825f1-e894-4878-90c7-ca734a73324d",
+          "title": "任务1：英文分词、词表构建与ID映射",
+          "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；词汇表上限建议 10000，可调整。手册未规定具体分词器、未知词和特殊符号处理规则，需自行确定并记录；同时确定并记录 pad_id（Padding 对应 ID）以及是否使用起始/结束特殊标记。",
+          "check": "具有分词结果、词汇表及词到 ID 映射；词汇表上限设置、未知词处理方式、pad_id 和特殊标记使用情况有记录。"
+        },
+        {
+          "id": "d5e92ea4-2285-4490-a6ad-9d8dbd07a034",
+          "title": "任务1：Padding、Truncation与DataLoader",
+          "instruction": "完成 Padding 与 Truncation，建议最大序列长度 64，可调整；Padding 使用词表构建阶段确定的 pad_id，并记录该值；使用 DataLoader 构建批次，批大小按后续超参数设置为 64。",
+          "check": "训练集、验证集、测试集均可形成批次，序列长度处理符合设定，DataLoader 可正常迭代；pad_id 有记录。"
+        },
+        {
+          "id": "6dc1c7f4-d159-4889-ad3c-915c3ecc1f22",
+          "title": "任务2：搭建Transformer模型",
+          "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可以使用 nn.TransformerEncoder 建立序列模型。前向传播需同时接收输入 token ID 和 padding mask（标记 Padding 位置），并将该 mask 作为 src_key_padding_mask 传入 TransformerEncoder（若使用该模块）；具体 mask 形状和布尔含义按所用 PyTorch 版本核对并记录，避免有效 token 关注 Padding。",
+          "check": "模型前向传播可从输入 token ID 和 padding mask 得到六类情绪 logits；结构中包含词嵌入、位置编码、多头自注意力和前馈网络；padding mask 已传入编码器。"
+        },
+        {
+          "id": "6d45bfde-15eb-4a0d-af51-b51f3fee86a9",
+          "title": "任务2：带 Padding 掩码的句向量池化与分类头",
+          "instruction": "对编码序列池化得到句向量；明确采用首 token 池化或平均池化之一并记录。使用词表构建阶段确定的 pad_id 构造 valid_mask（形状 [batch, seq_len]，有效 token 为 True/1、Padding 为 False/0）。平均池化时只对有效位置求和并除以有效 token 数：sum(h * valid_mask.unsqueeze(-1), dim=1) / valid_mask.sum(dim=1, keepdim=True).clamp(min=1)；首 token 池化时取首 token 或首个有效 token，若使用 [CLS] 等特殊起始标记需保证该位置不是 Padding，若左侧 Padding 不能直接取位置 0。将池化向量送入分类头输出六类 logits。检查时构造含不同 Padding 长度的同一有效序列，确认池化向量和 logits 不受 Padding 影响；检查 logits 形状为 [batch, 6]、无 NaN、argmax 标签在 0–5。",
+          "check": "明确记录首 token 或平均池化方式；平均池化使用有效 token 数作分母，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 一致（允许数值误差）；分类输出维度为 6，logits 无 NaN，argmax 标签在 0–5。"
+        },
+        {
+          "id": "b764c420-b083-4e2c-b25d-665876c559cc",
+          "title": "任务2：设置超参数并实现前向传播、损失与反向传播",
+          "instruction": "设置超参数：Embedding Dimension=100，Hidden Dimension=128，Encoder Layers=1，Batch Size=64，Learning Rate=0.001，Optimizer=Adam，Loss=CrossEntropyLoss，Epochs=5–10；实现前向传播、交叉熵损失与反向传播。手册中标注“自己设置即可”的超参数需记录实际使用值。",
+          "check": "模型训练循环包含前向传播、CrossEntropyLoss 计算、反向传播和 Adam 优化器更新；超参数有记录。"
+        },
+        {
+          "id": "380eb075-744a-4cdf-b963-f182cc9bedbd",
+          "title": "任务3：训练并记录每个Epoch指标",
+          "instruction": "训练模型，记录各 Epoch 的训练损失与验证集准确率。",
+          "check": "训练日志中包含每个 Epoch 的 Training Loss 和 Validation Accuracy。"
+        },
+        {
+          "id": "13bb1f85-ec62-4b2c-9fed-bb116555977e",
+          "title": "任务3：绘制训练曲线",
+          "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。",
+          "check": "输出两条曲线图，横轴为 Epoch，分别展示训练损失和验证准确率。"
+        },
+        {
+          "id": "fc4947d3-55c8-4298-ae9b-23d21711766d",
+          "title": "任务3：固定测试集评估",
+          "instruction": "在固定测试集上统计最终分类结果。后续对比需要 Accuracy 和 Macro-F1，建议在此计算并保存测试集结果；手册未明确要求此步骤必须保存哪些文件，文件格式需自行规范。",
+          "check": "测试集评估可完成并保留结果；分类结果对应六类情绪标签。"
+        },
+        {
+          "id": "6a0d0fda-20b6-44b3-bfb5-4c12141051fa",
+          "title": "任务4：实现不同配置Transformer",
+          "instruction": "保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；在基线 Transformer 基础上，调整编码器层数、注意力头数（num_heads）与隐藏维度等配置分别实现。手册同时要求保持隐藏层维度一致并提到调整隐藏维度，需在实验中明确比较设计并记录实际变化项。所有变体也应使用相同的 Padding 掩码与池化规则。",
+          "check": "至少实现基线 1 层与调整层数、头数或隐藏维度的变体；每个变体的设置被记录，除被比较项外的实验设置保持一致；Padding 掩码和池化规则一致。"
+        },
+        {
+          "id": "9c29b2d8-06b5-4c63-af7d-371ba54afec7",
+          "title": "任务4：运行变体训练与评估",
+          "instruction": "对每个不同配置运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+          "check": "每个变体均完成训练和评估，并保留 Accuracy、Macro-F1、参数量、训练时间等结果。"
+        },
+        {
+          "id": "3c68952b-addd-4143-a96e-f3bbf7eb164d",
+          "title": "任务5：模型性能比较",
+          "instruction": "按比较表统计：Transformer（1层）、Transformer（2层）、Transformer（6层；如果算力不够可以标注使用多少算力导致 OOM）、Multi-head（？头）；评价指标包括 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+          "check": "形成完整比较表，包含上述模型或配置与四项指标；6 层配置若 OOM 需明确标注算力或 OOM 情况；Multi-head 头数需明确。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成基于 Transformer 的端到端文本情绪分类流程：数据探索与预处理、模型搭建、训练与评估。",
+        "数据集使用 DAIR.AI Emotion 的 split 配置，训练/验证/测试规模分别为 16000/2000/2000，六类标签映射正确。",
+        "完成英文分词、词汇表构建、ID 映射、Padding、Truncation，并用 DataLoader 构建批次；建议最大序列长度 64、词汇表上限 10000，可调整；pad_id 已记录。",
+        "模型包含 Embedding、位置编码、多头自注意力、前馈网络、分类头，并通过首 token 或平均池化得到句向量分类；输出六类情绪；编码器接收并使用 padding mask。",
+        "池化前使用与输入批次一致的 padding mask：平均池化只对有效 token 求平均，首 token 池化不取 Padding 位置；同一有效序列在不同 Padding 长度下池化向量和分类 logits 应一致或仅有数值误差。",
+        "分类输出检查通过：logits 形状为 [batch, 6]，无 NaN，argmax 标签在 0–5，CrossEntropyLoss 可正常接收 logits 与标签。",
+        "使用 Adam、CrossEntropyLoss、Batch Size=64、Learning Rate=0.001、Embedding Dimension=100、Hidden Dimension=128、Encoder Layers=1、Epochs=5–10 完成基线训练；标注可自行设置的参数需记录实际值。",
+        "记录各 Epoch 训练损失与验证准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上完成最终分类结果统计。",
+        "第二节保持数据划分、词向量维度、优化器、训练轮数等设置一致，完成不同编码器层数、注意力头数与隐藏维度的配置实验；对隐藏维度设置的一致性要求需按手册说明处理并记录。",
+        "完成模型性能比较表，包含 Transformer（1层）、Transformer（2层）、Transformer（6层，若 OOM 需标注）、Multi-head（明确头数），指标包含 Accuracy、Macro-F1、参数量、训练时间（秒）。",
+        "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+      ],
+      "pitfalls": [
+        "数据加载前需安装 datasets；若安装或加载失败，可能需要调整 datasets 版本。",
+        "手册未给出具体分词器、词表特殊符号规则、未知词处理细节、模型权重保存文件名和格式，需自行确定并说明，不能视为手册已规定。",
+        "仅对池化做 mask 而忘记给 TransformerEncoder 传 src_key_padding_mask，会让有效位置在自注意力中关注 Padding，池化向量仍可能受污染。",
+        "平均池化分母不能用固定序列长度，否则 Padding 会拉低句向量；应使用有效 token 数并避免空序列除零。",
+        "PyTorch src_key_padding_mask 的布尔含义属于实现细节，需按所用版本核对并记录，避免把有效 token 与 Padding 的 mask 写反。",
+        "若使用首 token 池化，需确认该位置不是 Padding；左侧 Padding 或未加起始特殊标记时不能直接取位置 0。",
+        "检查分类输出时不要只看 loss；应检查 logits 形状、dtype、NaN、argmax 标签范围，并用同一有效序列不同 Padding 长度做一致性检查。",
+        "6 层 Transformer 可能因算力不足 OOM；手册允许标注使用多少算力导致 OOM，应在结果中明确记录。",
+        "进行变体对比时需保持数据划分、词向量维度、优化器、训练轮数等实验设置一致；手册对隐藏层维度同时出现“保持一致”和“调整隐藏维度”的表述，应在比较表中明确实际设置，避免比较口径不清。",
+        "手册中的部分超参数标注“自己设置即可”，但给出建议值；若调整需记录实际使用值。",
+        "输出文件如日志、曲线图、测试结果和比较表的具体文件名与格式手册未明确，需按课程要求或自行规范保存；手册未提供依据处应标注为推断或无法确定。"
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "        self.shortcut = nn.Identity()\n        if stride != 1 or in_channels != out_channels:\n            self.shortcut = nn.Identity()",
+      "after": "        if stride != 1 or in_channels != out_channels:\n            self.shortcut = nn.Conv2d(\n                in_channels, out_channels, kernel_size=1, stride=stride, bias=False\n            )\n        else:\n            self.shortcut = nn.Identity()"
+    }
+  ]
+}

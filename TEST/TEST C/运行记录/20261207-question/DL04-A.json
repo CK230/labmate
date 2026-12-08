@@ -1,0 +1,76 @@
+{
+  "id": "DL04-A",
+  "type": "手册细节",
+  "domain": "深度学习",
+  "payload": {
+    "kind": "question",
+    "question": "纯情感分类的 Transformer 实验，训练阶段要画哪两条曲线？模型到底在哪个划分上做最终评估？不同模型的结果表里填哪四项指标？"
+  },
+  "order": [
+    "rag",
+    "noRag"
+  ],
+  "result": {
+    "rag": [
+      {
+        "status": 503,
+        "error": "DeepSeek 返回内容不是有效 JSON，请重试",
+        "elapsedMs": 2757
+      },
+      {
+        "status": 200,
+        "answer": "训练阶段按每个 Epoch 记录并绘制两条曲线：Training Loss（训练损失）和 Validation Accuracy（验证集准确率）。最终模型评估在固定测试集上进行，验证集只用于训练过程中的准确率记录与曲线分析。不同配置模型的结果比较表填写四项：Accuracy、Macro-F1、参数量、训练时间（秒），其中 Accuracy 与 Macro-F1 应基于固定测试集统计。",
+        "elapsedMs": 2047
+      }
+    ],
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "训练阶段绘制两条曲线：Training Loss（训练损失）和 Validation Accuracy（验证集准确率）。最终分类评估在固定测试集上完成，验证集准确率用于训练过程监控和曲线绘制。不同模型的结果比较表填写四项指标：Accuracy、Macro-F1、参数量、训练时间（秒）。",
+        "elapsedMs": 1845
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "05fa2cbaa1b907b07ac9256aed76f8946b2f8c1a3755b9d6a897d24a2f3ddfdc",
+        "evidence": [
+          "数据集：DAIR.AI Emotion（公开英文短文本情绪分类数据集）。推荐 split 配置，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+          "独立实现模型训练与评估，并比较分类准确率、Macro-F1、参数量和训练开销。",
+          "任务 3：模型训练与评估（30 分钟）",
+          "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致。",
+          "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+        ],
+        "userChars": 6006,
+        "error": "DeepSeek 返回内容不是有效 JSON，请重试",
+        "modelElapsedMs": 2748
+      },
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "05fa2cbaa1b907b07ac9256aed76f8946b2f8c1a3755b9d6a897d24a2f3ddfdc",
+        "evidence": [
+          "数据集：DAIR.AI Emotion（公开英文短文本情绪分类数据集）。推荐 split 配置，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+          "独立实现模型训练与评估，并比较分类准确率、Macro-F1、参数量和训练开销。",
+          "任务 3：模型训练与评估（30 分钟）",
+          "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致。",
+          "结合实验曲线分析注意力机制、长距离依赖及模型效果差异。"
+        ],
+        "userChars": 6006,
+        "modelReturned": true,
+        "modelElapsedMs": 2036
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "05fa2cbaa1b907b07ac9256aed76f8946b2f8c1a3755b9d6a897d24a2f3ddfdc",
+        "evidence": [],
+        "userChars": 5787,
+        "modelReturned": true,
+        "modelElapsedMs": 1845
+      }
+    ]
+  }
+}

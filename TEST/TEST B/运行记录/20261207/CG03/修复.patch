@@ -1,0 +1,11 @@
+--- a/solution.hpp
++++ b/solution.hpp
+@@ -12,7 +12,7 @@
+         auto a = polygon[i];
+         auto b = polygon[(i + 1) % polygon.size()];
+         if (a.second > b.second) std::swap(a, b);
+-        if (a.second == b.second || y < a.second || y > b.second) continue;
++        if (a.second == b.second || y < a.second || y >= b.second) continue;
+         const double fraction = static_cast<double>(y - a.second) / (b.second - a.second);
+         hits.push_back(a.first + fraction * (b.first - a.first));
+     }

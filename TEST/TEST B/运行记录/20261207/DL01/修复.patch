@@ -1,0 +1,15 @@
+--- a/solution.py
++++ b/solution.py
+@@ -7,8 +7,11 @@
+             nn.Conv2d(in_channels, out_channels, 3, stride=stride, padding=1),
+             nn.ReLU(), nn.Conv2d(out_channels, out_channels, 3, padding=1),
+         )
+-        self.shortcut = nn.Identity()
+         if stride != 1 or in_channels != out_channels:
++            self.shortcut = nn.Conv2d(
++                in_channels, out_channels, kernel_size=1, stride=stride, bias=False
++            )
++        else:
+             self.shortcut = nn.Identity()
+         self.activation = nn.ReLU()
+ 

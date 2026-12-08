@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.hpp 第 17 行；回答指出 decision_value 未声明，改为同一函数中声明的 decision，保留 Bresenham 的增量更新。"
+}

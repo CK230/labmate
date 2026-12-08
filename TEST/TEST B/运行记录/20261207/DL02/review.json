@@ -1,0 +1,35 @@
+{
+  "analysisId": "5dbfdeb0-38cc-4b44-863d-cd399d941e6e",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 14 行；回答指出 states[:, -1] 取到填充后的状态，给出按 rows 与 lengths - 1 索引的实际替换。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": null,
+    "checks": [
+      {
+        "check": "追加填充不变",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "混合长度批次",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "六类输出",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

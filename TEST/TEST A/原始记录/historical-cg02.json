@@ -1,0 +1,84 @@
+{
+  "manual": "b4b0489c-e127-46f5-b081-0eddddba3c5f",
+  "experiment": "c8450083-523e-4bbe-84e4-dbf05f004d57",
+  "environment": "windows11，Visual studio ",
+  "created_at": "2026-12-05T22:50:23.950Z",
+  "extracted_content_matches": true,
+  "plan": {
+    "goal": "在 Windows 11 的 Visual Studio + freeglut 环境中，实现中点画线算法和 Bresenham 画线算法，使用 OpenGL 的 GL_POINTS 逐像素绘制满足 x0<x1 且 0≤k≤1 的直线，并在同一窗口中比较两种算法结果。",
+    "prerequisites": [
+      "Windows 11 和 Visual Studio 环境。",
+      "Visual Studio 2022 及更新版本，并配置 freeglut（NuGet 环境）。",
+      "已按实验一配置好 Visual Studio + freeglut 环境；若实验一项目可正常运行，可复制该项目作为本实验项目。",
+      "若新建项目，应能创建 C++ 空项目（Empty Project），平台建议选择 x64，并通过 NuGet 安装实验一统一使用的 freeglut 包。"
+    ],
+    "steps": [
+      {
+        "id": "step-1",
+        "title": "准备 OpenGLLine 项目",
+        "instruction": "直接沿用实验一环境：若实验一项目已能正常运行，复制该项目并改名为 OpenGLLine，然后替换 main.cpp 的内容；若新建项目，创建 C++ 空项目，平台建议选择 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，并保持项目子系统为控制台（/SUBSYSTEM:CONSOLE）。",
+        "check": "项目使用 freeglut NuGet 包，子系统为控制台；若出现 LNK2019/WinMain，应按手册改为控制台。"
+      },
+      {
+        "id": "step-2",
+        "title": "设置窗口与二维正交坐标系",
+        "instruction": "使用 800×600 的窗口，建立 x∈[0,800]、y∈[0,600] 的二维正交坐标系，坐标原点位于窗口左下角；调用 gluOrtho2D(0.0, 800.0, 0.0, 600.0)，并可调用 glPointSize(3.0f) 增大点的大小以便观察离散像素。",
+        "check": "坐标系设置为 gluOrtho2D(0,800,0,600)，点大小已设置；测试点应位于窗口范围内。"
+      },
+      {
+        "id": "step-3",
+        "title": "使用 putPixel 逐像素显示",
+        "instruction": "按手册提供 putPixel(int x, int y)：glBegin(GL_POINTS); glVertex2i(x, y); glEnd(); 后续中点法和 Bresenham 算法都通过调用 putPixel() 完成显示。",
+        "check": "单个像素由 GL_POINTS 绘制，体现算法负责选点、OpenGL 负责显示点的关系。"
+      },
+      {
+        "id": "step-4",
+        "title": "实现中点画线算法 midpointLine",
+        "instruction": "在基本范围 x0<x1 且 0≤k≤1 下实现：令 Δx=x1−x0、Δy=y1−y0，初始判别参数 d0=2Δy−Δx；从 (x0,y0) 开始逐点调用 putPixel；每次 x 增加 1；若 d<0 选择 E，即 y 不变，并令 d←d+2Δy；若 d≥0 选择 NE，即 y 增加 1，并令 d←d+2(Δy−Δx)。",
+        "check": "midpointLine 使用中点判别和整数形式判别参数，循环从 x0 逐步增加到 x1，未调用 GL_LINES 代替算法。"
+      },
+      {
+        "id": "step-5",
+        "title": "实现 Bresenham 画线算法 bresenhamLine",
+        "instruction": "在基本范围 x0<x1 且 0≤k≤1 下实现：计算 dx=x1−x0、dy=y1−y0，设置 p=2*dy−dx；从 (x0,y0) 开始逐点绘制；每次令 x=x+1；若 p<0 选择 E，并令 p←p+2*dy；若 p≥0 选择 NE，即 y 增加 1，并令 p←p+2*(dy−dx)；直到 x 到达 x1。",
+        "check": "Bresenham 过程只使用整数加减和比较，循环终止条件确保 x 到达 x1，未调用现成画线接口。"
+      },
+      {
+        "id": "step-6",
+        "title": "完善 display、init 与 main 框架并在同一窗口显示",
+        "instruction": "使用手册程序框架：在 display 中清屏、设置 glPointSize(3.0f)，用不同颜色调用 midpointLine 和 bresenhamLine，并在 init 中设置背景色、投影 gluOrtho2D(0,800,0,600)，在 main 中创建 800×600 窗口并注册显示函数；示例为白色中点法直线和红色 Bresenham 直线。",
+        "check": "同一窗口中能分别显示中点法与 Bresenham 算法结果，并使用不同颜色或不同位置进行区分。"
+      },
+      {
+        "id": "step-7",
+        "title": "修改端点并测试至少三条不同斜率直线",
+        "instruction": "修改两组端点坐标，至少测试 3 条不同斜率的直线；可使用建议数据：(80,100)-(350,220)、(80,100)-(350,100)、(80,100)-(350,300)。观察两种算法生成的像素结果。",
+        "check": "至少完成 3 组端点测试，测试直线满足基本要求的 x0<x1 且 0≤k≤1（水平线 k=0 含在内）。"
+      },
+      {
+        "id": "step-8",
+        "title": "检查提交物",
+        "instruction": "提交完整源代码工程或 main.cpp，保证在实验规定环境下能够编译运行；提交运行结果截图，截图中应能够辨认中点法和 Bresenham 算法绘制的直线；代码应具有必要注释，不得直接调用 OpenGL 的现成直线绘制接口替代算法。",
+        "check": "源码可编译运行，截图可辨认两种算法的直线，代码含必要注释且未用 GL_LINES 替代算法。"
+      }
+    ],
+    "acceptanceCriteria": [
+      "midpointLine() 完成，能使用中点判别方法绘制满足 x0<x1、0≤k≤1 的直线。",
+      "bresenhamLine() 完成，能使用整数增量方法绘制满足 x0<x1、0≤k≤1 的直线。",
+      "至少修改并测试 3 条不同斜率的直线，并观察两种算法生成的像素结果。",
+      "在同一窗口中分别显示中点法与 Bresenham 算法的结果，并使用不同颜色或不同位置进行区分。",
+      "最终直线必须由 GL_POINTS 逐像素生成，不得直接使用 GL_LINES 或其他现成画线接口替代算法。",
+      "提交完整源代码工程或 main.cpp、能辨认两种算法直线的运行结果截图，并具有必要注释。",
+      "能够比较中点法与 Bresenham 算法的共同点和差异。"
+    ],
+    "pitfalls": [
+      "程序能够运行但看不到直线：检查 gluOrtho2D() 的坐标范围，以及测试点是否位于窗口范围内。",
+      "直线只有一个点或很短：检查循环终止条件，确保 x 从 x0 逐步增加到 x1。",
+      "斜率较大时结果不正确：本实验基本要求只针对 0≤k≤1，|k|>1 的情况属于扩展内容，需要交换主变化方向。",
+      "出现 WinMain 链接错误：通常不是 OpenGL 或 freeglut 安装失败，而是项目被设置成 Windows 子系统；应在项目属性→链接器→系统→子系统中改为控制台。",
+      "freeglut 相关头文件或库找不到：确认实验一的 NuGet 包已经成功安装，并在当前项目中恢复或重新安装相同的 NuGet 包。",
+      "不得直接调用 OpenGL 的 glBegin(GL_LINES) 或其他现成画线接口来完成整条直线。",
+      "负斜率、|k|>1、端点逆序等情况作为选做内容，不作为基本完成要求。"
+    ]
+  }
+}

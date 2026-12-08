@@ -1,0 +1,1055 @@
+{
+  "id": "DL03",
+  "file": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+  "group": "formal",
+  "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库，CPU 或可用 GPU。",
+  "courses": [],
+  "model": "deepseek-flash",
+  "sha256": "b2f327b076cefcab1ace82697b265c57b7fb58cea9463534b1d1e48f1ccbc731",
+  "initialCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:28:11.644Z",
+      "ms": 38424,
+      "response": {
+        "id": "a419534b-436c-4050-a9d4-e845116cba4a",
+        "title": "DL03 Transformer 情感分类与中英翻译",
+        "manualId": "4a4d87bc-f375-4a84-90c5-1ad8e469704a",
+        "manualName": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+        "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库，CPU 或可用 GPU。",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T10:28:50.066Z",
+        "updatedAt": "2026-12-07T10:28:50.066Z",
+        "courses": [],
+        "plan": {
+          "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+          "prerequisites": [
+            "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+            "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+            "准备 DAIR.AI Emotion 数据集：使用 load_dataset(\"dair-ai/emotion\", \"split\")，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+            "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+            "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+            "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+          ],
+          "steps": [
+            {
+              "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+              "title": "情绪分类数据探索与标签分布统计",
+              "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+              "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+            },
+            {
+              "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+              "title": "情绪分类文本预处理与批处理",
+              "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+              "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+            },
+            {
+              "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+              "title": "搭建 Transformer 编码器情绪分类模型",
+              "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+              "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+            },
+            {
+              "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+              "title": "训练与评估情绪分类模型",
+              "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+              "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+            },
+            {
+              "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+              "title": "实现不同配置的 Transformer 情绪分类模型",
+              "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+              "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+            },
+            {
+              "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+              "title": "比较情绪分类模型性能",
+              "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+              "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+            },
+            {
+              "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+              "title": "中英平行语料探索与预处理",
+              "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+              "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+            },
+            {
+              "id": "7d7101b6-7f38-4bb5-b593-b61c3b7a2366",
+              "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+              "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力；实现源序列 Padding Mask、目标序列 Padding Mask 及目标端 Causal Mask，防止模型提前看到未来词；输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 与标签形状对应。",
+              "check": "模型结构、超参数和三类 Mask 设置明确，输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+            },
+            {
+              "id": "db991902-8df5-479d-9711-0d00993239d2",
+              "title": "训练翻译模型并进行初步翻译",
+              "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；实现 Greedy Decoding：从 <bos> 开始逐词预测，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+              "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+            },
+            {
+              "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+              "title": "翻译质量评估与错误分析",
+              "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+              "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+            },
+            {
+              "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+              "title": "Transformer 翻译结构对比实验",
+              "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+              "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+            },
+            {
+              "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+              "title": "实验总结与任务对比分析",
+              "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+              "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+            },
+            {
+              "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+              "title": "整理并提交实验成果",
+              "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+              "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+            "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+            "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+            "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+            "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+            "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+            "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+          ],
+          "pitfalls": [
+            "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+            "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+            "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+            "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+            "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+            "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失。",
+            "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+            "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+            "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T10:28:50.066Z",
+            "plan": {
+              "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+              "prerequisites": [
+                "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+                "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+                "准备 DAIR.AI Emotion 数据集：使用 load_dataset(\"dair-ai/emotion\", \"split\")，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+                "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+                "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+                "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+              ],
+              "steps": [
+                {
+                  "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+                  "title": "情绪分类数据探索与标签分布统计",
+                  "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+                  "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+                },
+                {
+                  "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+                  "title": "情绪分类文本预处理与批处理",
+                  "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+                  "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+                },
+                {
+                  "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+                  "title": "搭建 Transformer 编码器情绪分类模型",
+                  "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+                  "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+                },
+                {
+                  "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+                  "title": "训练与评估情绪分类模型",
+                  "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+                  "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+                },
+                {
+                  "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+                  "title": "实现不同配置的 Transformer 情绪分类模型",
+                  "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                  "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+                },
+                {
+                  "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+                  "title": "比较情绪分类模型性能",
+                  "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+                  "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+                },
+                {
+                  "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+                  "title": "中英平行语料探索与预处理",
+                  "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+                  "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+                },
+                {
+                  "id": "7d7101b6-7f38-4bb5-b593-b61c3b7a2366",
+                  "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+                  "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力；实现源序列 Padding Mask、目标序列 Padding Mask 及目标端 Causal Mask，防止模型提前看到未来词；输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 与标签形状对应。",
+                  "check": "模型结构、超参数和三类 Mask 设置明确，输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+                },
+                {
+                  "id": "db991902-8df5-479d-9711-0d00993239d2",
+                  "title": "训练翻译模型并进行初步翻译",
+                  "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；实现 Greedy Decoding：从 <bos> 开始逐词预测，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+                  "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+                },
+                {
+                  "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+                  "title": "翻译质量评估与错误分析",
+                  "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+                  "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+                },
+                {
+                  "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+                  "title": "Transformer 翻译结构对比实验",
+                  "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+                  "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+                },
+                {
+                  "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+                  "title": "实验总结与任务对比分析",
+                  "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+                  "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+                },
+                {
+                  "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+                  "title": "整理并提交实验成果",
+                  "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+                  "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+                "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+                "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+                "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+                "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+                "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+                "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+              ],
+              "pitfalls": [
+                "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+                "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+                "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+                "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+                "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+                "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失。",
+                "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+                "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+                "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      }
+    }
+  ],
+  "revisionCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:31:14.331Z",
+      "ms": 28692,
+      "response": {
+        "revisionId": "86a85880-83a9-4c53-8d41-4ddcbb5b5e06",
+        "rationale": "学生已生成翻译目标序列，但不确定三类 Mask 的形状与方向。为避免源端/目标端 Padding Mask 转置、Causal Mask 做成下三角或与目标长度不一致，修订翻译模型搭建和训练步骤，并新增训练前的 Mask 专项检查；其余步骤保持原方案。",
+        "plan": {
+          "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+          "prerequisites": [
+            "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+            "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+            "准备 DAIR.AI Emotion 数据集：使用 load_dataset('dair-ai/emotion', 'split')，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+            "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+            "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+            "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+          ],
+          "steps": [
+            {
+              "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+              "title": "情绪分类数据探索与标签分布统计",
+              "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+              "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+            },
+            {
+              "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+              "title": "情绪分类文本预处理与批处理",
+              "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+              "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+            },
+            {
+              "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+              "title": "搭建 Transformer 编码器情绪分类模型",
+              "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+              "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+            },
+            {
+              "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+              "title": "训练与评估情绪分类模型",
+              "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+              "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+            },
+            {
+              "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+              "title": "实现不同配置的 Transformer 情绪分类模型",
+              "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+              "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+            },
+            {
+              "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+              "title": "比较情绪分类模型性能",
+              "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+              "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+            },
+            {
+              "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+              "title": "中英平行语料探索与预处理",
+              "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+              "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+            },
+            {
+              "id": "4a313737-c724-4416-a0f8-9a988b4ae78e",
+              "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+              "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力。三类 Mask 按以下规则设置：源端 Padding Mask 用 src_key_padding_mask = (src_ids == pad_id)，形状为 [batch_size, src_len]，dtype 为 bool，True 表示该源位置是 pad 需屏蔽；目标端 Padding Mask 用 tgt_key_padding_mask = (dec_input_ids == pad_id)，形状为 [batch_size, tgt_len]，True 表示该 Decoder 输入位置是 pad 需屏蔽，注意它对应右移后的 Decoder 输入而不是 labels；目标端 Causal Mask 用 tgt_mask，形状为 [tgt_len, tgt_len]，若用 bool 则上三角 True（从 diagonal=1 开始）表示屏蔽未来词，若用 float 则上三角为 -inf、其余为 0，可用 torch.triu(torch.ones(tgt_len, tgt_len, dtype=torch.bool), diagonal=1) 或 nn.Transformer.generate_square_subsequent_mask(tgt_len) 生成。使用 batch_first=True 时序列长度仍在第 1 维，但 key_padding_mask 仍为 [batch, seq_len]、tgt_mask 仍为 [tgt_len, tgt_len]，不要把 key_padding_mask 转置成 [seq_len, batch]；bool mask 的 True 表示屏蔽，float mask 的 -inf 表示屏蔽，不要混用语义。输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 形状 [batch, tgt_len, vocab_size] 与 labels 形状 [batch, tgt_len] 对应。",
+              "check": "模型结构、超参数和三类 Mask 设置明确；能说明 src_key_padding_mask 与 tgt_key_padding_mask 均为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+            },
+            {
+              "title": "检查翻译模型三类 Mask 的形状与方向",
+              "instruction": "在正式训练前用一个小批次做专项检查：打印 src_ids、dec_input_ids、labels 及三类 Mask 的 shape、dtype 和部分取值；对 src_key_padding_mask 断言 shape == (batch_size, src_len)，对 tgt_key_padding_mask 断言 shape == (batch_size, tgt_len)，对 tgt_mask 断言 shape == (tgt_len, tgt_len)；逐样本核对 padding mask 的 True 位置是否与 pad_id 位置一致，且方向是每行一个样本、每列一个序列位置。检查 Causal Mask 的方向：若为 bool，T=4 时应看到第 0 行为 [False, True, True, True]、最后一行为 [False, False, False, False]，即上三角为 True；若为 float，则上三角为 -inf、对角线为 0。若看到下三角为 True 或 [seq_len, batch] 形状，应修正。再做两个小测试：在 eval 模式且关闭 dropout 时，改变 padding 位置的 token 值，非 padding 位置的输出应基本不变；固定前缀并改变未来 token 值，前缀位置的输出不应改变，以验证 Causal Mask 未让模型看到未来词。Greedy Decoding 时，每步按当前已生成长度重新生成或切片 tgt_mask 与 tgt_key_padding_mask，不要固定复用最大长度导致长度不匹配。CrossEntropyLoss 前将 logits 展平为 [batch*tgt_len, vocab_size]，labels 展平为 [batch*tgt_len]，并保留 ignore_index=pad_id。",
+              "check": "能提交三类 Mask 的 shape/dtype 打印与断言结果、一个 batch 的 pad 位置对照、Causal Mask 上三角示例，以及 padding 不变性和因果性小测试结果；训练时 logits 与 labels 展平维度一致。",
+              "id": "86719b70-48ae-4d68-abd7-bff764676fde"
+            },
+            {
+              "id": "abb699cd-4cd1-4e0d-a66b-534a26ab94ef",
+              "title": "训练翻译模型并进行初步翻译",
+              "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；每个 batch 训练前确认 src_key_padding_mask、tgt_key_padding_mask、tgt_mask 的 shape 与当前 batch 的 src_len、tgt_len 匹配，且 Causal Mask 为上三角屏蔽；实现 Greedy Decoding：从 <bos> 开始逐词预测，每步按当前序列长度构造或切片 Causal Mask 与目标 Padding Mask，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+              "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，训练时 Mask 形状检查通过，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+            },
+            {
+              "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+              "title": "翻译质量评估与错误分析",
+              "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+              "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+            },
+            {
+              "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+              "title": "Transformer 翻译结构对比实验",
+              "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+              "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+            },
+            {
+              "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+              "title": "实验总结与任务对比分析",
+              "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+              "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+            },
+            {
+              "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+              "title": "整理并提交实验成果",
+              "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+              "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+            "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+            "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+            "翻译模型训练前通过三类 Mask 检查：src_key_padding_mask 与 tgt_key_padding_mask 为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；记录 shape、dtype、方向及因果性/填充不变性检查结果。",
+            "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+            "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+            "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+            "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+          ],
+          "pitfalls": [
+            "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+            "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+            "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+            "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+            "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+            "把 key_padding_mask 转置成 [seq_len, batch]，或把 Causal Mask 做成下三角 True，会导致屏蔽方向错误；使用 batch_first=True 时也应保持 key_padding_mask 为 [batch, seq_len]、tgt_mask 为 [tgt_len, tgt_len]。",
+            "bool mask 的 True 表示屏蔽，float mask 用 -inf 表示屏蔽；混用两种语义可能使 pad 或未来词未被屏蔽。",
+            "目标 Padding Mask 应对应右移后的 Decoder 输入 dec_input_ids，而不是直接对应 labels；labels 的 pad 位置由 CrossEntropyLoss 的 ignore_index=pad_id 处理。",
+            "Greedy Decoding 时若固定复用最大长度的 Causal Mask 或目标 Padding Mask，可能与当前已生成长度不匹配，应每步重新生成或切片。",
+            "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失；展平 logits 与 labels 时维度需对应。",
+            "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+            "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+            "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+          ]
+        }
+      }
+    }
+  ],
+  "upload": {
+    "status": 200,
+    "time": "2026-12-07T10:15:12.012Z",
+    "ms": 411,
+    "response": {
+      "id": "4a4d87bc-f375-4a84-90c5-1ad8e469704a",
+      "name": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+      "sections": 186,
+      "chunks": 186
+    }
+  },
+  "experimentId": "a419534b-436c-4050-a9d4-e845116cba4a",
+  "initialRead": {
+    "status": 200,
+    "time": "2026-12-07T10:28:50.069Z",
+    "ms": 1
+  },
+  "v1": {
+    "number": 1,
+    "rationale": "依据实验手册生成初始方案",
+    "createdAt": "2026-12-07T10:28:50.066Z",
+    "plan": {
+      "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+      "prerequisites": [
+        "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+        "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+        "准备 DAIR.AI Emotion 数据集：使用 load_dataset(\"dair-ai/emotion\", \"split\")，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+        "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+        "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+        "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+      ],
+      "steps": [
+        {
+          "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+          "title": "情绪分类数据探索与标签分布统计",
+          "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+          "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+        },
+        {
+          "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+          "title": "情绪分类文本预处理与批处理",
+          "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+          "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+        },
+        {
+          "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+          "title": "搭建 Transformer 编码器情绪分类模型",
+          "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+          "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+        },
+        {
+          "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+          "title": "训练与评估情绪分类模型",
+          "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+          "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+        },
+        {
+          "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+          "title": "实现不同配置的 Transformer 情绪分类模型",
+          "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+          "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+        },
+        {
+          "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+          "title": "比较情绪分类模型性能",
+          "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+          "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+        },
+        {
+          "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+          "title": "中英平行语料探索与预处理",
+          "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+          "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+        },
+        {
+          "id": "7d7101b6-7f38-4bb5-b593-b61c3b7a2366",
+          "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+          "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力；实现源序列 Padding Mask、目标序列 Padding Mask 及目标端 Causal Mask，防止模型提前看到未来词；输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 与标签形状对应。",
+          "check": "模型结构、超参数和三类 Mask 设置明确，输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+        },
+        {
+          "id": "db991902-8df5-479d-9711-0d00993239d2",
+          "title": "训练翻译模型并进行初步翻译",
+          "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；实现 Greedy Decoding：从 <bos> 开始逐词预测，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+          "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+        },
+        {
+          "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+          "title": "翻译质量评估与错误分析",
+          "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+          "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+        },
+        {
+          "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+          "title": "Transformer 翻译结构对比实验",
+          "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+          "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+        },
+        {
+          "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+          "title": "实验总结与任务对比分析",
+          "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+          "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+        },
+        {
+          "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+          "title": "整理并提交实验成果",
+          "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+          "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+        "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+        "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+        "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+        "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+        "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+        "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+      ],
+      "pitfalls": [
+        "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+        "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+        "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+        "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+        "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+        "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失。",
+        "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+        "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+        "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+      ]
+    }
+  },
+  "feedback": {
+    "type": "无卡点细化",
+    "target": "DL03-07",
+    "text": "我在翻译模型里生成了目标序列，但是不清楚三个 mask 的形状与方向是否正确，请补充如何设置和检查。"
+  },
+  "application": {
+    "status": 200,
+    "time": "2026-12-07T10:31:43.024Z",
+    "ms": 3,
+    "response": {
+      "id": "a419534b-436c-4050-a9d4-e845116cba4a",
+      "title": "DL03 Transformer 情感分类与中英翻译",
+      "manualId": "4a4d87bc-f375-4a84-90c5-1ad8e469704a",
+      "manualName": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+      "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库，CPU 或可用 GPU。",
+      "status": "active",
+      "currentVersion": 2,
+      "createdAt": "2026-12-07T10:28:50.066Z",
+      "updatedAt": "2026-12-07T10:31:43.026Z",
+      "courses": [],
+      "plan": {
+        "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+        "prerequisites": [
+          "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+          "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+          "准备 DAIR.AI Emotion 数据集：使用 load_dataset('dair-ai/emotion', 'split')，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+          "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+          "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+          "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+        ],
+        "steps": [
+          {
+            "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+            "title": "情绪分类数据探索与标签分布统计",
+            "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+            "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+          },
+          {
+            "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+            "title": "情绪分类文本预处理与批处理",
+            "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+            "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+          },
+          {
+            "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+            "title": "搭建 Transformer 编码器情绪分类模型",
+            "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+            "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+          },
+          {
+            "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+            "title": "训练与评估情绪分类模型",
+            "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+            "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+          },
+          {
+            "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+            "title": "实现不同配置的 Transformer 情绪分类模型",
+            "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+            "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+          },
+          {
+            "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+            "title": "比较情绪分类模型性能",
+            "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+            "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+          },
+          {
+            "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+            "title": "中英平行语料探索与预处理",
+            "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+            "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+          },
+          {
+            "id": "4a313737-c724-4416-a0f8-9a988b4ae78e",
+            "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+            "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力。三类 Mask 按以下规则设置：源端 Padding Mask 用 src_key_padding_mask = (src_ids == pad_id)，形状为 [batch_size, src_len]，dtype 为 bool，True 表示该源位置是 pad 需屏蔽；目标端 Padding Mask 用 tgt_key_padding_mask = (dec_input_ids == pad_id)，形状为 [batch_size, tgt_len]，True 表示该 Decoder 输入位置是 pad 需屏蔽，注意它对应右移后的 Decoder 输入而不是 labels；目标端 Causal Mask 用 tgt_mask，形状为 [tgt_len, tgt_len]，若用 bool 则上三角 True（从 diagonal=1 开始）表示屏蔽未来词，若用 float 则上三角为 -inf、其余为 0，可用 torch.triu(torch.ones(tgt_len, tgt_len, dtype=torch.bool), diagonal=1) 或 nn.Transformer.generate_square_subsequent_mask(tgt_len) 生成。使用 batch_first=True 时序列长度仍在第 1 维，但 key_padding_mask 仍为 [batch, seq_len]、tgt_mask 仍为 [tgt_len, tgt_len]，不要把 key_padding_mask 转置成 [seq_len, batch]；bool mask 的 True 表示屏蔽，float mask 的 -inf 表示屏蔽，不要混用语义。输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 形状 [batch, tgt_len, vocab_size] 与 labels 形状 [batch, tgt_len] 对应。",
+            "check": "模型结构、超参数和三类 Mask 设置明确；能说明 src_key_padding_mask 与 tgt_key_padding_mask 均为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+          },
+          {
+            "id": "86719b70-48ae-4d68-abd7-bff764676fde",
+            "title": "检查翻译模型三类 Mask 的形状与方向",
+            "instruction": "在正式训练前用一个小批次做专项检查：打印 src_ids、dec_input_ids、labels 及三类 Mask 的 shape、dtype 和部分取值；对 src_key_padding_mask 断言 shape == (batch_size, src_len)，对 tgt_key_padding_mask 断言 shape == (batch_size, tgt_len)，对 tgt_mask 断言 shape == (tgt_len, tgt_len)；逐样本核对 padding mask 的 True 位置是否与 pad_id 位置一致，且方向是每行一个样本、每列一个序列位置。检查 Causal Mask 的方向：若为 bool，T=4 时应看到第 0 行为 [False, True, True, True]、最后一行为 [False, False, False, False]，即上三角为 True；若为 float，则上三角为 -inf、对角线为 0。若看到下三角为 True 或 [seq_len, batch] 形状，应修正。再做两个小测试：在 eval 模式且关闭 dropout 时，改变 padding 位置的 token 值，非 padding 位置的输出应基本不变；固定前缀并改变未来 token 值，前缀位置的输出不应改变，以验证 Causal Mask 未让模型看到未来词。Greedy Decoding 时，每步按当前已生成长度重新生成或切片 tgt_mask 与 tgt_key_padding_mask，不要固定复用最大长度导致长度不匹配。CrossEntropyLoss 前将 logits 展平为 [batch*tgt_len, vocab_size]，labels 展平为 [batch*tgt_len]，并保留 ignore_index=pad_id。",
+            "check": "能提交三类 Mask 的 shape/dtype 打印与断言结果、一个 batch 的 pad 位置对照、Causal Mask 上三角示例，以及 padding 不变性和因果性小测试结果；训练时 logits 与 labels 展平维度一致。"
+          },
+          {
+            "id": "abb699cd-4cd1-4e0d-a66b-534a26ab94ef",
+            "title": "训练翻译模型并进行初步翻译",
+            "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；每个 batch 训练前确认 src_key_padding_mask、tgt_key_padding_mask、tgt_mask 的 shape 与当前 batch 的 src_len、tgt_len 匹配，且 Causal Mask 为上三角屏蔽；实现 Greedy Decoding：从 <bos> 开始逐词预测，每步按当前序列长度构造或切片 Causal Mask 与目标 Padding Mask，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+            "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，训练时 Mask 形状检查通过，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+          },
+          {
+            "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+            "title": "翻译质量评估与错误分析",
+            "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+            "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+          },
+          {
+            "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+            "title": "Transformer 翻译结构对比实验",
+            "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+            "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+          },
+          {
+            "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+            "title": "实验总结与任务对比分析",
+            "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+            "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+          },
+          {
+            "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+            "title": "整理并提交实验成果",
+            "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+            "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+          "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+          "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+          "翻译模型训练前通过三类 Mask 检查：src_key_padding_mask 与 tgt_key_padding_mask 为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；记录 shape、dtype、方向及因果性/填充不变性检查结果。",
+          "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+          "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+          "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+          "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+        ],
+        "pitfalls": [
+          "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+          "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+          "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+          "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+          "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+          "把 key_padding_mask 转置成 [seq_len, batch]，或把 Causal Mask 做成下三角 True，会导致屏蔽方向错误；使用 batch_first=True 时也应保持 key_padding_mask 为 [batch, seq_len]、tgt_mask 为 [tgt_len, tgt_len]。",
+          "bool mask 的 True 表示屏蔽，float mask 用 -inf 表示屏蔽；混用两种语义可能使 pad 或未来词未被屏蔽。",
+          "目标 Padding Mask 应对应右移后的 Decoder 输入 dec_input_ids，而不是直接对应 labels；labels 的 pad 位置由 CrossEntropyLoss 的 ignore_index=pad_id 处理。",
+          "Greedy Decoding 时若固定复用最大长度的 Causal Mask 或目标 Padding Mask，可能与当前已生成长度不匹配，应每步重新生成或切片。",
+          "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失；展平 logits 与 labels 时维度需对应。",
+          "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+          "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+          "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+        ]
+      },
+      "progress": {},
+      "messages": [],
+      "versions": [
+        {
+          "number": 2,
+          "rationale": "学生已生成翻译目标序列，但不确定三类 Mask 的形状与方向。为避免源端/目标端 Padding Mask 转置、Causal Mask 做成下三角或与目标长度不一致，修订翻译模型搭建和训练步骤，并新增训练前的 Mask 专项检查；其余步骤保持原方案。",
+          "createdAt": "2026-12-07T10:31:43.026Z",
+          "plan": {
+            "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+            "prerequisites": [
+              "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+              "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+              "准备 DAIR.AI Emotion 数据集：使用 load_dataset('dair-ai/emotion', 'split')，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+              "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+              "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+              "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+            ],
+            "steps": [
+              {
+                "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+                "title": "情绪分类数据探索与标签分布统计",
+                "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+                "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+              },
+              {
+                "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+                "title": "情绪分类文本预处理与批处理",
+                "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+                "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+              },
+              {
+                "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+                "title": "搭建 Transformer 编码器情绪分类模型",
+                "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+                "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+              },
+              {
+                "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+                "title": "训练与评估情绪分类模型",
+                "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+                "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+              },
+              {
+                "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+                "title": "实现不同配置的 Transformer 情绪分类模型",
+                "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+              },
+              {
+                "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+                "title": "比较情绪分类模型性能",
+                "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+                "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+              },
+              {
+                "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+                "title": "中英平行语料探索与预处理",
+                "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+                "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+              },
+              {
+                "id": "4a313737-c724-4416-a0f8-9a988b4ae78e",
+                "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+                "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力。三类 Mask 按以下规则设置：源端 Padding Mask 用 src_key_padding_mask = (src_ids == pad_id)，形状为 [batch_size, src_len]，dtype 为 bool，True 表示该源位置是 pad 需屏蔽；目标端 Padding Mask 用 tgt_key_padding_mask = (dec_input_ids == pad_id)，形状为 [batch_size, tgt_len]，True 表示该 Decoder 输入位置是 pad 需屏蔽，注意它对应右移后的 Decoder 输入而不是 labels；目标端 Causal Mask 用 tgt_mask，形状为 [tgt_len, tgt_len]，若用 bool 则上三角 True（从 diagonal=1 开始）表示屏蔽未来词，若用 float 则上三角为 -inf、其余为 0，可用 torch.triu(torch.ones(tgt_len, tgt_len, dtype=torch.bool), diagonal=1) 或 nn.Transformer.generate_square_subsequent_mask(tgt_len) 生成。使用 batch_first=True 时序列长度仍在第 1 维，但 key_padding_mask 仍为 [batch, seq_len]、tgt_mask 仍为 [tgt_len, tgt_len]，不要把 key_padding_mask 转置成 [seq_len, batch]；bool mask 的 True 表示屏蔽，float mask 的 -inf 表示屏蔽，不要混用语义。输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 形状 [batch, tgt_len, vocab_size] 与 labels 形状 [batch, tgt_len] 对应。",
+                "check": "模型结构、超参数和三类 Mask 设置明确；能说明 src_key_padding_mask 与 tgt_key_padding_mask 均为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+              },
+              {
+                "id": "86719b70-48ae-4d68-abd7-bff764676fde",
+                "title": "检查翻译模型三类 Mask 的形状与方向",
+                "instruction": "在正式训练前用一个小批次做专项检查：打印 src_ids、dec_input_ids、labels 及三类 Mask 的 shape、dtype 和部分取值；对 src_key_padding_mask 断言 shape == (batch_size, src_len)，对 tgt_key_padding_mask 断言 shape == (batch_size, tgt_len)，对 tgt_mask 断言 shape == (tgt_len, tgt_len)；逐样本核对 padding mask 的 True 位置是否与 pad_id 位置一致，且方向是每行一个样本、每列一个序列位置。检查 Causal Mask 的方向：若为 bool，T=4 时应看到第 0 行为 [False, True, True, True]、最后一行为 [False, False, False, False]，即上三角为 True；若为 float，则上三角为 -inf、对角线为 0。若看到下三角为 True 或 [seq_len, batch] 形状，应修正。再做两个小测试：在 eval 模式且关闭 dropout 时，改变 padding 位置的 token 值，非 padding 位置的输出应基本不变；固定前缀并改变未来 token 值，前缀位置的输出不应改变，以验证 Causal Mask 未让模型看到未来词。Greedy Decoding 时，每步按当前已生成长度重新生成或切片 tgt_mask 与 tgt_key_padding_mask，不要固定复用最大长度导致长度不匹配。CrossEntropyLoss 前将 logits 展平为 [batch*tgt_len, vocab_size]，labels 展平为 [batch*tgt_len]，并保留 ignore_index=pad_id。",
+                "check": "能提交三类 Mask 的 shape/dtype 打印与断言结果、一个 batch 的 pad 位置对照、Causal Mask 上三角示例，以及 padding 不变性和因果性小测试结果；训练时 logits 与 labels 展平维度一致。"
+              },
+              {
+                "id": "abb699cd-4cd1-4e0d-a66b-534a26ab94ef",
+                "title": "训练翻译模型并进行初步翻译",
+                "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；每个 batch 训练前确认 src_key_padding_mask、tgt_key_padding_mask、tgt_mask 的 shape 与当前 batch 的 src_len、tgt_len 匹配，且 Causal Mask 为上三角屏蔽；实现 Greedy Decoding：从 <bos> 开始逐词预测，每步按当前序列长度构造或切片 Causal Mask 与目标 Padding Mask，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+                "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，训练时 Mask 形状检查通过，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+              },
+              {
+                "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+                "title": "翻译质量评估与错误分析",
+                "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+                "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+              },
+              {
+                "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+                "title": "Transformer 翻译结构对比实验",
+                "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+                "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+              },
+              {
+                "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+                "title": "实验总结与任务对比分析",
+                "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+                "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+              },
+              {
+                "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+                "title": "整理并提交实验成果",
+                "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+                "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+              "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+              "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+              "翻译模型训练前通过三类 Mask 检查：src_key_padding_mask 与 tgt_key_padding_mask 为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；记录 shape、dtype、方向及因果性/填充不变性检查结果。",
+              "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+              "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+              "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+              "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+            ],
+            "pitfalls": [
+              "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+              "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+              "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+              "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+              "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+              "把 key_padding_mask 转置成 [seq_len, batch]，或把 Causal Mask 做成下三角 True，会导致屏蔽方向错误；使用 batch_first=True 时也应保持 key_padding_mask 为 [batch, seq_len]、tgt_mask 为 [tgt_len, tgt_len]。",
+              "bool mask 的 True 表示屏蔽，float mask 用 -inf 表示屏蔽；混用两种语义可能使 pad 或未来词未被屏蔽。",
+              "目标 Padding Mask 应对应右移后的 Decoder 输入 dec_input_ids，而不是直接对应 labels；labels 的 pad 位置由 CrossEntropyLoss 的 ignore_index=pad_id 处理。",
+              "Greedy Decoding 时若固定复用最大长度的 Causal Mask 或目标 Padding Mask，可能与当前已生成长度不匹配，应每步重新生成或切片。",
+              "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失；展平 logits 与 labels 时维度需对应。",
+              "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+              "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+              "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+            ]
+          }
+        },
+        {
+          "number": 1,
+          "rationale": "依据实验手册生成初始方案",
+          "createdAt": "2026-12-07T10:28:50.066Z",
+          "plan": {
+            "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+            "prerequisites": [
+              "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+              "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+              "准备 DAIR.AI Emotion 数据集：使用 load_dataset(\"dair-ai/emotion\", \"split\")，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+              "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+              "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+              "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+            ],
+            "steps": [
+              {
+                "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+                "title": "情绪分类数据探索与标签分布统计",
+                "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+                "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+              },
+              {
+                "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+                "title": "情绪分类文本预处理与批处理",
+                "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+                "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+              },
+              {
+                "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+                "title": "搭建 Transformer 编码器情绪分类模型",
+                "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+                "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+              },
+              {
+                "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+                "title": "训练与评估情绪分类模型",
+                "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+                "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+              },
+              {
+                "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+                "title": "实现不同配置的 Transformer 情绪分类模型",
+                "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+              },
+              {
+                "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+                "title": "比较情绪分类模型性能",
+                "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+                "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+              },
+              {
+                "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+                "title": "中英平行语料探索与预处理",
+                "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+                "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+              },
+              {
+                "id": "7d7101b6-7f38-4bb5-b593-b61c3b7a2366",
+                "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+                "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力；实现源序列 Padding Mask、目标序列 Padding Mask 及目标端 Causal Mask，防止模型提前看到未来词；输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 与标签形状对应。",
+                "check": "模型结构、超参数和三类 Mask 设置明确，输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+              },
+              {
+                "id": "db991902-8df5-479d-9711-0d00993239d2",
+                "title": "训练翻译模型并进行初步翻译",
+                "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；实现 Greedy Decoding：从 <bos> 开始逐词预测，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+                "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+              },
+              {
+                "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+                "title": "翻译质量评估与错误分析",
+                "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+                "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+              },
+              {
+                "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+                "title": "Transformer 翻译结构对比实验",
+                "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+                "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+              },
+              {
+                "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+                "title": "实验总结与任务对比分析",
+                "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+                "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+              },
+              {
+                "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+                "title": "整理并提交实验成果",
+                "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+                "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+              "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+              "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+              "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+              "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+              "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+              "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+            ],
+            "pitfalls": [
+              "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+              "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+              "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+              "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+              "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+              "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失。",
+              "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+              "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+              "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+            ]
+          }
+        }
+      ],
+      "pending": [],
+      "codeAnalyses": [],
+      "report": null
+    }
+  },
+  "revisionRead": {
+    "status": 200,
+    "time": "2026-12-07T10:31:43.027Z",
+    "ms": 1,
+    "current": 2
+  },
+  "v2": {
+    "number": 2,
+    "rationale": "学生已生成翻译目标序列，但不确定三类 Mask 的形状与方向。为避免源端/目标端 Padding Mask 转置、Causal Mask 做成下三角或与目标长度不一致，修订翻译模型搭建和训练步骤，并新增训练前的 Mask 专项检查；其余步骤保持原方案。",
+    "createdAt": "2026-12-07T10:31:43.026Z",
+    "plan": {
+      "goal": "按手册顺序完成两个综合性、对比性实验：先实现基于 Transformer 编码器的英文六类情绪分类，再实现基于 Transformer Encoder-Decoder 的中英短句机器翻译；覆盖数据探索与预处理、模型搭建、训练评估、结构/超参数对比和实验分析，并形成可运行代码与实验报告。",
+      "prerequisites": [
+        "准备 Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库（如 SacreBLEU，可选）以及 CPU 或可用 GPU 环境。",
+        "安装 datasets（pip install datasets；如加载失败需按环境调整 dataset 版本）。",
+        "准备 DAIR.AI Emotion 数据集：使用 load_dataset('dair-ai/emotion', 'split')，训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。",
+        "准备 ManyThings / Tatoeba Chinese–English Sentence Pairs：下载 cmn-eng.zip，解压读取 cmn.txt；每行按 Tab 分隔，仅使用前两列，并确认翻译方向为中文→英文。",
+        "机器翻译实验需先去除完全重复句对，固定随机种子后抽取 10,000–20,000 对短句；算力不足可减少至 5,000 对；按 80%/10%/10% 划分训练、验证、测试集。",
+        "训练前设置并记录随机种子、训练环境、数据规模和实际训练时间。"
+      ],
+      "steps": [
+        {
+          "id": "234f3068-9b07-4bd5-8124-2587d4fc9c47",
+          "title": "情绪分类数据探索与标签分布统计",
+          "instruction": "加载 DAIR.AI Emotion 的 split 配置，查看训练数据样例，统计六类情绪标签的样本分布；标签映射为 0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+          "check": "能展示数据样例，并给出六类标签的分布统计结果。"
+        },
+        {
+          "id": "632eb3f7-f26b-4db4-8ebf-b2b5a12c5f52",
+          "title": "情绪分类文本预处理与批处理",
+          "instruction": "完成英文分词、词汇表构建及词语到整数 ID 的映射；设置最大序列长度 64、词汇表上限 10,000（可调整），完成 Padding、Truncation，并使用 DataLoader 构建批次，Batch Size 设为 64。",
+          "check": "能生成固定长度/截断后的整数 ID 序列，DataLoader 可输出批次，且最大序列长度和词表上限已记录。"
+        },
+        {
+          "id": "e8c2f7a5-700e-4ace-8ad5-31cdadb119ba",
+          "title": "搭建 Transformer 编码器情绪分类模型",
+          "instruction": "按 Embedding → 位置编码 → 多头自注意力 → 前馈网络 → 分类头 → Emotion Classification 搭建模型；使用 nn.Embedding 生成词嵌入并叠加位置编码，可使用 nn.TransformerEncoder 建立序列模型；按手册设置 Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1，并记录实际注意力头数等自设超参数；对编码序列采用首 token 或平均池化得到句向量进行分类；实现前向传播、交叉熵损失与反向传播。",
+          "check": "模型输出维度为 6 类，池化方式明确，损失计算和反向传播流程完整。"
+        },
+        {
+          "id": "75005230-6580-49e2-8757-9a4eaba63bb8",
+          "title": "训练与评估情绪分类模型",
+          "instruction": "使用 Adam 优化器、Learning Rate 0.001、CrossEntropyLoss、Batch Size 64、Epochs 5–10 进行训练；记录各 Epoch 的训练损失与验证集准确率，绘制 Training Loss 和 Validation Accuracy 曲线，并在固定测试集上统计最终分类结果。",
+          "check": "提交训练损失/验证准确率曲线，并给出固定测试集上的最终分类结果。"
+        },
+        {
+          "id": "174f55c4-70ac-43ae-b6e1-1d112f967926",
+          "title": "实现不同配置的 Transformer 情绪分类模型",
+          "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线 Transformer 基础上调整编码器层数、注意力头数（num_heads）与隐藏维度等配置并分别实现；运行训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+          "check": "至少完成基线及手册要求的 1 层、2 层、6 层（算力不足时标注 OOM 及算力情况）和多头配置实验，且配置差异记录清楚。"
+        },
+        {
+          "id": "4452a1af-a2b9-4161-9519-d6c72c433d28",
+          "title": "比较情绪分类模型性能",
+          "instruction": "按评价指标表比较 Transformer（1 层）、Transformer（2 层）、Transformer（6 层，若算力不足标注 OOM 及使用算力）和 Multi-head（自定并记录头数）模型；统计 Accuracy、Macro-F1、参数量和训练时间（秒）。",
+          "check": "形成完整的模型性能比较表，包含 Accuracy、Macro-F1、参数量、训练时间及 OOM/算力说明。"
+        },
+        {
+          "id": "743d1941-f539-499e-a7eb-931f80c39a91",
+          "title": "中英平行语料探索与预处理",
+          "instruction": "读取 cmn-eng.zip 中的 cmn.txt，按 Tab 分割并取前两列，确认中文→英文方向；展示 5 组样例，统计中英文句长分布；去除完全重复句对，固定随机种子后抽取 10,000–20,000 对（算力不足可减至 5,000 对），按 80%/10%/10% 划分训练、验证、测试集；中文采用字符级分词，英文采用简单词级分词（统一小写并处理标点）；设置 <pad>、<unk>、<bos>、<eos>，最大源/目标长度建议 32/32，词表仅由训练集构建；完成 Token→ID、Padding、Truncation 与 DataLoader；英文目标句首尾添加 <bos> 和 <eos>，构造 Decoder 输入（去掉末尾 token）与预测标签（去掉开头 token）。",
+          "check": "能展示样例和句长分布，数据划分无完全重复句对泄漏，词表仅来自训练集，目标序列移位正确。"
+        },
+        {
+          "id": "4a313737-c724-4416-a0f8-9a988b4ae78e",
+          "title": "搭建 Transformer Encoder–Decoder 翻译模型",
+          "instruction": "按中文输入 → Embedding + 位置编码 → Encoder → Decoder（Masked Self-Attention + Cross-Attention）→ Linear → 英文词概率搭建模型；按建议设置 Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Adam、CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10（可调整）；可直接使用 nn.Transformer(batch_first=True)，不要求手写多头注意力。三类 Mask 按以下规则设置：源端 Padding Mask 用 src_key_padding_mask = (src_ids == pad_id)，形状为 [batch_size, src_len]，dtype 为 bool，True 表示该源位置是 pad 需屏蔽；目标端 Padding Mask 用 tgt_key_padding_mask = (dec_input_ids == pad_id)，形状为 [batch_size, tgt_len]，True 表示该 Decoder 输入位置是 pad 需屏蔽，注意它对应右移后的 Decoder 输入而不是 labels；目标端 Causal Mask 用 tgt_mask，形状为 [tgt_len, tgt_len]，若用 bool 则上三角 True（从 diagonal=1 开始）表示屏蔽未来词，若用 float 则上三角为 -inf、其余为 0，可用 torch.triu(torch.ones(tgt_len, tgt_len, dtype=torch.bool), diagonal=1) 或 nn.Transformer.generate_square_subsequent_mask(tgt_len) 生成。使用 batch_first=True 时序列长度仍在第 1 维，但 key_padding_mask 仍为 [batch, seq_len]、tgt_mask 仍为 [tgt_len, tgt_len]，不要把 key_padding_mask 转置成 [seq_len, batch]；bool mask 的 True 表示屏蔽，float mask 的 -inf 表示屏蔽，不要混用语义。输出层映射到英文词表大小，使用 Teacher Forcing 训练，并检查 logits 形状 [batch, tgt_len, vocab_size] 与 labels 形状 [batch, tgt_len] 对应。",
+          "check": "模型结构、超参数和三类 Mask 设置明确；能说明 src_key_padding_mask 与 tgt_key_padding_mask 均为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；输出维度匹配英文词表，Teacher Forcing 的输入与标签形状正确。"
+        },
+        {
+          "id": "86719b70-48ae-4d68-abd7-bff764676fde",
+          "title": "检查翻译模型三类 Mask 的形状与方向",
+          "instruction": "在正式训练前用一个小批次做专项检查：打印 src_ids、dec_input_ids、labels 及三类 Mask 的 shape、dtype 和部分取值；对 src_key_padding_mask 断言 shape == (batch_size, src_len)，对 tgt_key_padding_mask 断言 shape == (batch_size, tgt_len)，对 tgt_mask 断言 shape == (tgt_len, tgt_len)；逐样本核对 padding mask 的 True 位置是否与 pad_id 位置一致，且方向是每行一个样本、每列一个序列位置。检查 Causal Mask 的方向：若为 bool，T=4 时应看到第 0 行为 [False, True, True, True]、最后一行为 [False, False, False, False]，即上三角为 True；若为 float，则上三角为 -inf、对角线为 0。若看到下三角为 True 或 [seq_len, batch] 形状，应修正。再做两个小测试：在 eval 模式且关闭 dropout 时，改变 padding 位置的 token 值，非 padding 位置的输出应基本不变；固定前缀并改变未来 token 值，前缀位置的输出不应改变，以验证 Causal Mask 未让模型看到未来词。Greedy Decoding 时，每步按当前已生成长度重新生成或切片 tgt_mask 与 tgt_key_padding_mask，不要固定复用最大长度导致长度不匹配。CrossEntropyLoss 前将 logits 展平为 [batch*tgt_len, vocab_size]，labels 展平为 [batch*tgt_len]，并保留 ignore_index=pad_id。",
+          "check": "能提交三类 Mask 的 shape/dtype 打印与断言结果、一个 batch 的 pad 位置对照、Causal Mask 上三角示例，以及 padding 不变性和因果性小测试结果；训练时 logits 与 labels 展平维度一致。"
+        },
+        {
+          "id": "abb699cd-4cd1-4e0d-a66b-534a26ab94ef",
+          "title": "训练翻译模型并进行初步翻译",
+          "instruction": "实现训练和验证循环，记录每个 Epoch 的 Training Loss 和 Validation Loss，绘制损失曲线，保存验证集损失最低的模型；每个 batch 训练前确认 src_key_padding_mask、tgt_key_padding_mask、tgt_mask 的 shape 与当前 batch 的 src_len、tgt_len 匹配，且 Causal Mask 为上三角屏蔽；实现 Greedy Decoding：从 <bos> 开始逐词预测，每步按当前序列长度构造或切片 Causal Mask 与目标 Padding Mask，遇到 <eos> 或达到最大长度时停止；展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。",
+          "check": "有训练/验证损失曲线，已保存验证集最低 Loss 模型，训练时 Mask 形状检查通过，Greedy Decoding 可运行，并展示至少 5 组翻译对照。"
+        },
+        {
+          "id": "6066fe8e-7f42-4cc1-b0bb-80694e6c0909",
+          "title": "翻译质量评估与错误分析",
+          "instruction": "在固定测试集上执行 Greedy Decoding，使用 SacreBLEU 或其他标准 BLEU 实现计算语料级 BLEU；展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象；统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+          "check": "给出测试集语料级 BLEU、至少 10 组翻译案例、错误类型分析和参数量/训练时间统计，并讨论句长与翻译质量关系。"
+        },
+        {
+          "id": "9b863273-b2e4-402f-873d-6746f4323ae2",
+          "title": "Transformer 翻译结构对比实验",
+          "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致；以 2 层 Encoder + 2 层 Decoder、4 个注意力头为基线，分别比较较浅模型（1+1 层）、较深模型（3+3 层）及不同注意力头数（如 2 头）；若算力有限，允许减少数据量或 Epoch，但需在报告中明确说明，并尽量保持对比公平；按评价指标统计 1+1 层/4 头、2+2 层/4 头（基线）、3+3 层/4 头、2+2 层/2 头的测试集 BLEU、验证集最低 Loss、参数量和训练时间（秒）。",
+          "check": "形成四组配置的 BLEU、验证集最低 Loss、参数量、训练时间对比表，并注明任何数据量或 Epoch 调整。"
+        },
+        {
+          "id": "25e07022-6ed1-48e7-8911-96bcb5fc5719",
+          "title": "实验总结与任务对比分析",
+          "instruction": "结合 BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响；对比第一次情绪分类实验，说明分类任务为何只需 Encoder，而机器翻译为何需要 Decoder 和 Causal Mask；讨论 Teacher Forcing 训练与自回归推理的区别，以及简单 Greedy Decoding 的局限。",
+          "check": "总结报告覆盖层数/头数影响、分类与翻译结构差异、Teacher Forcing 与自回归推理区别及 Greedy Decoding 局限。"
+        },
+        {
+          "id": "dd5b3c0a-3e98-4f37-bb21-8a15692b68ca",
+          "title": "整理并提交实验成果",
+          "instruction": "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估；提交实验报告，包含模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析；注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+          "check": "提交材料齐全：可运行代码/notebook、实验报告、曲线、指标表、翻译案例，以及环境、数据规模、随机种子、训练时间和未完成配置说明。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成基于 Transformer 编码器的英文六类情绪分类端到端流程：数据探索、预处理、模型搭建、训练、验证和固定测试集评估。",
+        "提交情绪分类 Training Loss 与 Validation Accuracy 曲线，并完成 1 层、2 层、6 层（或 OOM 说明）及多头配置的 Accuracy、Macro-F1、参数量、训练时间对比。",
+        "完成基于 Transformer Encoder–Decoder 的中英翻译流程：平行语料读取与划分、词表构建、目标序列移位、Mask 设置、Teacher Forcing 训练、Greedy Decoding 推理。",
+        "翻译模型训练前通过三类 Mask 检查：src_key_padding_mask 与 tgt_key_padding_mask 为 [batch, seq_len] 且 True 为 pad 屏蔽，tgt_mask 为 [tgt_len, tgt_len] 且上三角屏蔽未来；记录 shape、dtype、方向及因果性/填充不变性检查结果。",
+        "提交翻译训练/验证 Loss 曲线、验证集最低 Loss 模型、测试集语料级 BLEU，以及至少 10 组“中文原句 / 英文参考 / 模型翻译”案例和错误分析。",
+        "完成 1+1 层/4 头、2+2 层/4 头基线、3+3 层/4 头、2+2 层/2 头的 BLEU、验证集最低 Loss、参数量、训练时间对比，并说明算力或数据调整。",
+        "实验报告包含模型结构与关键参数、Loss 曲线、BLEU 对比表、翻译案例分析，以及训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。",
+        "提交可运行的 PyTorch 和 Jupyter note 运行结果代码，覆盖数据处理、模型定义、训练、翻译推理与评估。"
+      ],
+      "pitfalls": [
+        "datasets 安装或版本不兼容可能导致 dair-ai/emotion 加载失败，需要按环境调整 dataset 版本。",
+        "机器翻译数据读取时需确认使用前两列并保持中文→英文方向，避免把英文当源句、中文当目标句。",
+        "机器翻译划分前未去除完全重复句对会造成数据泄漏，词表若使用验证/测试集构建也不符合手册要求。",
+        "目标序列未正确添加 <bos>/<eos>，或 Decoder 输入与预测标签未按去掉末尾/开头 token 的方式移位，会导致训练目标错误。",
+        "翻译模型缺少源端 Padding Mask、目标端 Padding Mask 或 Causal Mask，可能使模型关注填充位置或提前看到未来词。",
+        "把 key_padding_mask 转置成 [seq_len, batch]，或把 Causal Mask 做成下三角 True，会导致屏蔽方向错误；使用 batch_first=True 时也应保持 key_padding_mask 为 [batch, seq_len]、tgt_mask 为 [tgt_len, tgt_len]。",
+        "bool mask 的 True 表示屏蔽，float mask 用 -inf 表示屏蔽；混用两种语义可能使 pad 或未来词未被屏蔽。",
+        "目标 Padding Mask 应对应右移后的 Decoder 输入 dec_input_ids，而不是直接对应 labels；labels 的 pad 位置由 CrossEntropyLoss 的 ignore_index=pad_id 处理。",
+        "Greedy Decoding 时若固定复用最大长度的 Causal Mask 或目标 Padding Mask，可能与当前已生成长度不匹配，应每步重新生成或切片。",
+        "CrossEntropyLoss 未设置 ignore_index=pad_id 会把填充位置计入损失；展平 logits 与 labels 时维度需对应。",
+        "情绪分类若只依赖单一位置池化且未说明池化方式，不利于句向量分类；应按手册采用首 token 或平均池化并记录。",
+        "结构对比时若未保持数据划分、词表、优化器、训练轮数等设置一致，比较不公平；算力不足导致的 OOM、减数据或减 Epoch 必须在报告中说明。",
+        "不得把未实际运行的配置写成已完成；6 层情绪分类或较深翻译模型若 OOM，应标注算力情况而不是声称完成。"
+      ]
+    }
+  }
+}

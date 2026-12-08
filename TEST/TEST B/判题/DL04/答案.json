@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 18,
+  "lineEnd": 18,
+  "cause": "一维类别索引需要 long 张量；浮点目标只适用于同形状的类别概率。"
+}

@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 3–4 行，指出设计矩阵遗漏全 1 偏置列，并补齐偏置列。"
+}

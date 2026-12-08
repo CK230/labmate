@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.py 第 7 行；回答解释 detach 切断计算图、返回张量没有 grad_fn，并直接调用 loss.backward()。"
+}

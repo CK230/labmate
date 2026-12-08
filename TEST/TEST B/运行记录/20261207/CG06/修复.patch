@@ -1,0 +1,9 @@
+--- a/solution.hpp
++++ b/solution.hpp
+@@ -10,5 +10,5 @@
+ 
+ inline void write_pixel(std::vector<Pixel>& pixels, std::size_t index, double depth, int color) {
+     if (index >= pixels.size()) return;
+-    if (depth < pixels[index].depth) pixels[index] = {depth, color};
++    if (depth > pixels[index].depth) pixels[index] = {depth, color};
+ }

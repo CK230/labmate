@@ -1,0 +1,1218 @@
+[
+  {
+    "id": "DL01",
+    "title": "CNN 架构与超参数比较",
+    "domain": "深度学习",
+    "group": "pilot",
+    "environment": "PyTorch、torchvision、Jupyter Notebook，使用手册指定数据；CPU 或可用 GPU。",
+    "file": "CNN_实验课作业.docx",
+    "items": [
+      {
+        "id": "DL01-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "段4–6",
+        "standard": "完成 CIFAR-10 图像分类，训练并比较 LeNet、VGG、ResNet 三种结构"
+      },
+      {
+        "id": "DL01-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "段2、9",
+        "standard": "在 PyTorch Notebook 中准备 CIFAR-10 的训练集和测试集"
+      },
+      {
+        "id": "DL01-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段8–12",
+        "standard": "自行搭建 CIFAR-10 LeNet，标注主要层输入输出通道与特征图尺寸"
+      },
+      {
+        "id": "DL01-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段13–17",
+        "standard": "实现简化 VGG，连续堆叠 3×3 卷积、逐阶段增通道并下采样，训练设置尽量与 LeNet 一致"
+      },
+      {
+        "id": "DL01-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段18–22",
+        "standard": "实现 Basic Residual Block 与简化 ResNet，明确 Shortcut 并处理尺寸或通道不匹配"
+      },
+      {
+        "id": "DL01-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段36–67",
+        "standard": "从 VGG 或 ResNet 选一个，分别比较学习率、批大小、SGD/Adam/AdamW、训练轮数，表内控制变量"
+      },
+      {
+        "id": "DL01-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段11–12、16–17、22、25–34",
+        "standard": "架构对比表包括参数量、耗时、最终损失、训练准确率及测试准确率，并保留运行输出"
+      },
+      {
+        "id": "DL01-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段37–67、73",
+        "standard": "四组超参数分别用独立表格保存对应试验结果和指标"
+      },
+      {
+        "id": "DL01-09",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段68–79",
+        "standard": "保留输出提交一份可顺序运行的学号_姓名_CNN实验.ipynb，包含全部代码、结果与表格"
+      }
+    ]
+  },
+  {
+    "id": "ML01",
+    "title": "数据集构建与近邻分类",
+    "domain": "机器学习",
+    "group": "pilot",
+    "environment": "Python，使用手册要求的库与资源。",
+    "file": "机器学习上机实验01：数据集构建与近邻分类初探.pdf",
+    "items": [
+      {
+        "id": "ML01-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1页，目标及任务1–6",
+        "standard": "完成从两类图像采集、处理到 1-NN 分类和误差分析的流程"
+      },
+      {
+        "id": "ML01-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1页，任务1",
+        "standard": "选两个互斥类别，各用脚本采集 50 张原始图片"
+      },
+      {
+        "id": "ML01-03",
+        "dimension": "操作过程",
+        "critical": false,
+        "source": "第1页，任务2",
+        "standard": "人工剔除无关或损坏图像并补足，打印一张图像的高宽通道 Shape"
+      },
+      {
+        "id": "ML01-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1页，任务3",
+        "standard": "把图像等比例处理并统一到 64×64×3，对每张图片标注类别"
+      },
+      {
+        "id": "ML01-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1页，任务4",
+        "standard": "按 70%／15%／15% 划分训练、验证、测试集"
+      },
+      {
+        "id": "ML01-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务5",
+        "standard": "比较验证图像和训练图像的距离，完成 sklearn 1-NN，并尝试手写"
+      },
+      {
+        "id": "ML01-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，任务6A",
+        "standard": "自己编写统计，并输出含 TP、FP、FN、TN 的混淆矩阵"
+      },
+      {
+        "id": "ML01-08",
+        "dimension": "产物与验收",
+        "critical": false,
+        "source": "第2页，任务6B",
+        "standard": "分析误分类图像的潜在原因"
+      },
+      {
+        "id": "ML01-09",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，作业要求",
+        "standard": "保留数据集、整理带注释的代码文件并完成实验报告"
+      }
+    ]
+  },
+  {
+    "id": "CG02",
+    "title": "中点法与 Bresenham 画直线",
+    "domain": "计算机图形学",
+    "group": "pilot",
+    "environment": "Windows，Visual Studio 2022 与 freeglut，沿用课程 OpenGL 项目环境。",
+    "file": "计算机图形学实验二_中点法_Bresenham画直线.docx",
+    "items": [
+      {
+        "id": "CG02-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "段4–12",
+        "standard": "实现中点画线和 Bresenham 两种直线光栅化方法"
+      },
+      {
+        "id": "CG02-02",
+        "dimension": "前置条件",
+        "critical": false,
+        "source": "段14–20",
+        "standard": "沿用 Visual Studio + freeglut 控制台项目，建立 800×600 正交坐标"
+      },
+      {
+        "id": "CG02-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段23–30、112–114",
+        "standard": "使用 GL_POINTS 输出自算像素，禁用 GL_LINES 等现成画线接口"
+      },
+      {
+        "id": "CG02-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段33–42、110",
+        "standard": "处理 x0<x1 且 0≤k≤1 的中点法，给出 E/NE 判定及正确初始化和更新，绘至终点"
+      },
+      {
+        "id": "CG02-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段44–54、111",
+        "standard": "在相同范围内实现 Bresenham 整数误差增量，正确选择像素并覆盖两端点"
+      },
+      {
+        "id": "CG02-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段112–131",
+        "standard": "至少测试三种不同斜率，同窗用颜色或位置区分两算法的结果"
+      },
+      {
+        "id": "CG02-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段132–135",
+        "standard": "提交可编译源代码工程或 main.cpp 与能区分两算法的运行截图"
+      }
+    ]
+  },
+  {
+    "id": "ML03",
+    "title": "概率密度估计与高斯混合模型",
+    "domain": "机器学习",
+    "group": "formal",
+    "environment": "Python、NumPy、Matplotlib，允许用 scikit-learn 做 K-Means 初始化；数据按手册构造。",
+    "file": "机器学习上机实验03：概率密度估计与高斯混合模型.pdf",
+    "items": [
+      {
+        "id": "ML03-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1–2页，目标及任务2–3",
+        "standard": "在 NumPy 中完成单高斯 MLE 与有隐变量 GMM 的 EM 学习"
+      },
+      {
+        "id": "ML03-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1页，任务1A",
+        "standard": "用 seed=42 生成两个二维高斯簇，A 200 点、B 400 点，均值 [1,1]／[4,4]，协方差按手册给定"
+      },
+      {
+        "id": "ML03-03",
+        "dimension": "操作过程",
+        "critical": false,
+        "source": "第1页，任务1A",
+        "standard": "绘制两簇散点图，观察相关性造成的对角拉伸"
+      },
+      {
+        "id": "ML03-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1页，任务2A",
+        "standard": "用簇 A 第一列计算单变量 MLE 均值和方差，方差除以 N"
+      },
+      {
+        "id": "ML03-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务3A",
+        "standard": "用 K-Means 结果初始化权重、均值、协方差"
+      },
+      {
+        "id": "ML03-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务3B",
+        "standard": "用分量加权密度及其行和归一化计算 E 步响应度"
+      },
+      {
+        "id": "ML03-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务3C",
+        "standard": "用响应度更新均值、以新均值居中更新协方差，并更新分量权重"
+      },
+      {
+        "id": "ML03-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，任务3D",
+        "standard": "按总对数似然的迭代增量判断收敛（通常 10⁻⁶），用最终参数写出 GMM 密度"
+      },
+      {
+        "id": "ML03-09",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第3页，任务4",
+        "standard": "在同一张图比较 K-Means 直线边界与 GMM 概率等值线"
+      },
+      {
+        "id": "ML03-10",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第3页，作业要求",
+        "standard": "保留数据、整理注释代码和报告，按手册整合本次及前序材料打包"
+      }
+    ]
+  },
+  {
+    "id": "ML04",
+    "title": "线性回归解析解与多项式基",
+    "domain": "机器学习",
+    "group": "formal",
+    "environment": "Python、NumPy、Matplotlib，使用手册给出的合成数据设定。",
+    "file": "机器学习上机实验04：线性回归-1.pdf",
+    "items": [
+      {
+        "id": "ML04-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1–2页，目标和任务1–2",
+        "standard": "完成气温线性回归正规方程及多项式基拟合正弦信号"
+      },
+      {
+        "id": "ML04-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1页，任务1A",
+        "standard": "设随机种子 42，生成 100 个样本，海拔均匀 [0,2000]、纬度均匀 [0,90]，含全 1 偏置列"
+      },
+      {
+        "id": "ML04-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1页，任务1B",
+        "standard": "用 w=[30,−0.006,−0.2] 和 N(0,1) 噪声生成 y=Xw+ε"
+      },
+      {
+        "id": "ML04-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务1C–D",
+        "standard": "先用 matrix_rank 验证 X 列满秩，再用 np.linalg.inv 手写正规方程"
+      },
+      {
+        "id": "ML04-05",
+        "dimension": "产物与验收",
+        "critical": false,
+        "source": "第2页，任务1D",
+        "standard": "打印估计权重与真实权重、计算欧氏距离并可视化预测超平面"
+      },
+      {
+        "id": "ML04-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，任务1E",
+        "standard": "计算残差与 X 各列的点积，验证正交并解释投影和共线性"
+      },
+      {
+        "id": "ML04-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务2A",
+        "standard": "生成 15 个均匀 [0,1] 输入，标签为 sin(2πx) 加标准差 0.1 的高斯噪声"
+      },
+      {
+        "id": "ML04-08",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务2B–C",
+        "standard": "构造首列为 1 的多项式设计矩阵并验秩，计算 M=1、3、12 的解析解"
+      },
+      {
+        "id": "ML04-09",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，任务2C及作业要求",
+        "standard": "比较不同阶数的曲线并分析拟合现象，提交带注释代码和报告"
+      }
+    ]
+  },
+  {
+    "id": "ML06",
+    "title": "线性回归数值稳定性与 SVD",
+    "domain": "机器学习",
+    "group": "formal",
+    "environment": "Python、NumPy、Matplotlib，使用手册给出的合成数据设定。",
+    "file": "机器学习上机实验06：线性回归-3.pdf",
+    "items": [
+      {
+        "id": "ML06-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1页，实验目标",
+        "standard": "完成共线求解、SVD 几何解释以及病态条件数与岭回归分析"
+      },
+      {
+        "id": "ML06-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1页，任务1A",
+        "standard": "构造 100×3 设计矩阵且第三列严格等于前两列之和，以 w=[1,2,3] 生成标签"
+      },
+      {
+        "id": "ML06-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1页，任务1B",
+        "standard": "分别用直接求逆的正规方程和岭回归求解，比较真实系数偏差及奇异求逆异常"
+      },
+      {
+        "id": "ML06-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1页，任务2A",
+        "standard": "画二维单位圆，依次应用 Vᵀ、Σ、U，分步显示圆变成椭圆的过程"
+      },
+      {
+        "id": "ML06-05",
+        "dimension": "产物与验收",
+        "critical": false,
+        "source": "第1页，任务2B",
+        "standard": "标注、记录并解释起点 (1,0) 在每次变换后的红点轨迹"
+      },
+      {
+        "id": "ML06-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1–2页，任务3A",
+        "standard": "在第三列引入 10⁻⁸ 量级扰动，用设计矩阵奇异值平方比计算 XᵀX 的条件数"
+      },
+      {
+        "id": "ML06-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务3B",
+        "standard": "以 [1,2,3] 生成标签并扰动至 10⁻⁴ 量级，比对有无标签噪声的正规方程权重"
+      },
+      {
+        "id": "ML06-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，任务3C及作业要求",
+        "standard": "重新用岭回归验证病态求解的稳定性，提交带注释代码和报告"
+      }
+    ]
+  },
+  {
+    "id": "ML10",
+    "title": "NumPy 手写 Adam 智能神经元",
+    "domain": "机器学习",
+    "group": "formal",
+    "environment": "Python、NumPy、Matplotlib。",
+    "file": "机器学习上机实验10：梯度下降-2.pdf",
+    "items": [
+      {
+        "id": "ML10-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1页，实验题目与目标",
+        "standard": "仅用 NumPy 手写 Adam 训练二分类神经元，不依赖深度学习框架"
+      },
+      {
+        "id": "ML10-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1页，实验数据",
+        "standard": "用 seed=42 在中心 (2,2)、(6,6) 分别构造 100 个二维样本及红蓝二分类标签"
+      },
+      {
+        "id": "ML10-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务一",
+        "standard": "编写 mini-batch 生成器，每个 epoch 同序打乱 X、y，按批量切片"
+      },
+      {
+        "id": "ML10-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1–2页，任务二",
+        "standard": "正确实现 Sigmoid、二元交叉熵及向量化权重和偏置梯度，使批量形状匹配"
+      },
+      {
+        "id": "ML10-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务三",
+        "standard": "在循环外初始化 Adam 状态与指定超参数，每批更新两种矩及步数，偏差修正后更新参数"
+      },
+      {
+        "id": "ML10-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2页，任务四",
+        "standard": "用 epochs 20、100 和 batch_size 1、32 的组合训练并按轮统计平均 Loss"
+      },
+      {
+        "id": "ML10-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，任务四",
+        "standard": "展示平均 Loss 曲线、误差平面的下降过程及最终决策边界，观察红蓝点分离"
+      },
+      {
+        "id": "ML10-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第3页，作业要求",
+        "standard": "整理带注释的代码文件和实验报告"
+      }
+    ]
+  },
+  {
+    "id": "ML11",
+    "title": "PyTorch 自动求导与 XOR 训练",
+    "domain": "机器学习",
+    "group": "formal",
+    "environment": "Python 3.10+、PyTorch 2.x、NumPy、Matplotlib，CPU。",
+    "file": "机器学习上机实验11：神经网络-1.pdf",
+    "items": [
+      {
+        "id": "ML11-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1页，目的和实验内容",
+        "standard": "完成 Autograd 计算图与梯度实验，以及 XOR 训练与梯度分析"
+      },
+      {
+        "id": "ML11-02",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1–3页，实验一任务1",
+        "standard": "用指定 w=2、x=3、b=1 计算 (wx+b)²，输出 w/b 梯度与 y/z 的 grad_fn"
+      },
+      {
+        "id": "ML11-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3–4页，实验一任务2",
+        "standard": "实现 z→Sigmoid→平方损失并解释计算图，演示梯度累积和清零，重复反传使用重建图或正确保留图"
+      },
+      {
+        "id": "ML11-04",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第5页，实验二任务1",
+        "standard": "构造四个 XOR 输入及 [0,1,1,0] 对应列向量标签"
+      },
+      {
+        "id": "ML11-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第5–6页，实验二任务2–3",
+        "standard": "用两层 Linear 建立 2→4→1 的双 Sigmoid XORNet，输出各参数名称、形状和数量"
+      },
+      {
+        "id": "ML11-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第6–8页，实验二任务4–5",
+        "standard": "用 MSE 和 lr=0.5 的 SGD，输出两层梯度并比较 optimizer.step 前后权重"
+      },
+      {
+        "id": "ML11-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第8页，实验二任务6",
+        "standard": "训练 2000 轮，每轮清梯度，记录损失并检查最终 XOR 预测"
+      },
+      {
+        "id": "ML11-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第8–9页，实验二任务6–7",
+        "standard": "保存两层逐轮梯度范数，绘制 Loss 和梯度范数曲线并分析层间变化"
+      },
+      {
+        "id": "ML11-09",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第9页，作业要求",
+        "standard": "整理带注释的代码文件和实验报告"
+      }
+    ]
+  },
+  {
+    "id": "ML12",
+    "title": "深层神经网络初始化与残差",
+    "domain": "机器学习",
+    "group": "formal",
+    "environment": "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU。",
+    "file": "机器学习上机实验12：神经网络-2.pdf",
+    "items": [
+      {
+        "id": "ML12-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1页，实验目的",
+        "standard": "比较深层网络的 Normal 与 Xavier 初始化，并比较普通 MLP 与残差 MLP"
+      },
+      {
+        "id": "ML12-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1页，环境与设定",
+        "standard": "从 MNIST 训练集和测试集随机抽取 5000 与 1000 张，batch size 为 64"
+      },
+      {
+        "id": "ML12-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第1–2页，实验一",
+        "standard": "搭建 784→20 个 256 维隐藏层→10 的 Tanh 网络，比较 Normal(0,1) 与 Xavier"
+      },
+      {
+        "id": "ML12-04",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2页，实验一",
+        "standard": "每种初始化只做一次前向和反向，记录并绘制层编号与梯度范数"
+      },
+      {
+        "id": "ML12-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–3页，实验二",
+        "standard": "构建普通 MLP 与 20 个 Linear(256,256)→ReLU 残差块的 MLP，以 F(x)+x 实现跳接"
+      },
+      {
+        "id": "ML12-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3页，实验二",
+        "standard": "用 SGD、学习率 0.05、动量 0.9 分别训练两网络，记录训练损失及训练／测试准确率"
+      },
+      {
+        "id": "ML12-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第3–4页，实验二",
+        "standard": "分别绘制训练损失、测试准确率、梯度范数三张对比图"
+      },
+      {
+        "id": "ML12-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第4页，作业要求",
+        "standard": "整理带注释的代码文件和实验报告"
+      }
+    ]
+  },
+  {
+    "id": "DL02",
+    "title": "RNN、LSTM 与 GRU 文本情感分类",
+    "domain": "深度学习",
+    "group": "formal",
+    "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，使用手册数据。",
+    "file": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+    "items": [
+      {
+        "id": "DL02-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "段13–18、82–86",
+        "standard": "完成六类英文情绪分类，训练并比较 Simple RNN、LSTM 和 GRU"
+      },
+      {
+        "id": "DL02-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "段19–45",
+        "standard": "使用 DAIR.AI Emotion 的 split 配置并明确 train、validation、test"
+      },
+      {
+        "id": "DL02-03",
+        "dimension": "操作过程",
+        "critical": false,
+        "source": "段47–48",
+        "standard": "查看样例并统计六类标签样本分布"
+      },
+      {
+        "id": "DL02-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段49–51",
+        "standard": "完成分词、词表与整数编码、填充截断、DataLoader 批处理"
+      },
+      {
+        "id": "DL02-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段52–76",
+        "standard": "搭建 Embedding→RNN→分类头，提取最后一个有效时间步而非 Padding，使用交叉熵和反传"
+      },
+      {
+        "id": "DL02-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段77–80",
+        "standard": "逐轮绘制训练损失和验证准确率，用固定测试集最终评估"
+      },
+      {
+        "id": "DL02-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段82–86",
+        "standard": "以一致数据划分和训练设置替换 LSTM/GRU 循环层，正确处理其隐藏状态"
+      },
+      {
+        "id": "DL02-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段87–95",
+        "standard": "对比三模型 Accuracy、Macro-F1、参数量、训练时间，并结合门控或曲线解释差异"
+      }
+    ]
+  },
+  {
+    "id": "DL03",
+    "title": "Transformer 情感分类与中英翻译",
+    "domain": "深度学习",
+    "group": "formal",
+    "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib、BLEU 评估库，CPU 或可用 GPU。",
+    "file": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+    "items": [
+      {
+        "id": "DL03-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "段14–18、91–109",
+        "standard": "完成六类情感分类和中文到英文翻译两项任务，覆盖各自训练与结构比较"
+      },
+      {
+        "id": "DL03-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "段19–44",
+        "standard": "用 DAIR.AI Emotion 的 split 加载训练、验证、测试集"
+      },
+      {
+        "id": "DL03-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段40–70",
+        "standard": "处理标签分布、分词词表、填充截断和批次，实现带位置编码与池化分类头的 Transformer 编码器"
+      },
+      {
+        "id": "DL03-04",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段71–90",
+        "standard": "绘制分类训练损失与验证准确率，用固定测试集比较层数及头数等配置，记录 Accuracy、Macro-F1、参数量、耗时"
+      },
+      {
+        "id": "DL03-05",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "段110–119",
+        "standard": "读取 Tatoeba cmn.txt 前两列并确定中文输入、英文目标，去重后划分数据，词表只用训练集"
+      },
+      {
+        "id": "DL03-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段118–124",
+        "standard": "中英文分词、编码和批处理，目标句含 BOS/EOS，Decoder 输入与预测标签按要求错位"
+      },
+      {
+        "id": "DL03-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段125–153",
+        "standard": "实现 Encoder–Decoder、源和目标 padding mask、目标 causal mask，以及忽略 pad 的 Teacher Forcing 损失"
+      },
+      {
+        "id": "DL03-08",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段154–159",
+        "standard": "记录训练／验证损失并保存最低验证损失模型，实现从 BOS 到 EOS 或长度上限的 Greedy 解码"
+      },
+      {
+        "id": "DL03-09",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段158、161–164",
+        "standard": "初步展示至少 5 例，固定测试集算语料 BLEU，展示至少 10 个测试译例并分析错误"
+      },
+      {
+        "id": "DL03-10",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段165–181",
+        "standard": "公平比较 2+2/4 头基线、1+1 层、3+3 层和头数变体，报告 BLEU、验证损失、参数量和时间"
+      },
+      {
+        "id": "DL03-11",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段183–186",
+        "standard": "提交可运行代码与 Notebook 运行结果及报告，含曲线、BLEU 表、译例、环境和实际设置"
+      }
+    ]
+  },
+  {
+    "id": "DL04",
+    "title": "Transformer 编码器文本情感分类",
+    "domain": "深度学习",
+    "group": "formal",
+    "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，CPU 或可用 GPU。",
+    "file": "深度学习实验_Transformer_文本情感分类.docx",
+    "items": [
+      {
+        "id": "DL04-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "段13–18、82–86",
+        "standard": "完成六类英文情绪分类，并比较 Transformer 编码器变体"
+      },
+      {
+        "id": "DL04-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "段19–44",
+        "standard": "加载 DAIR.AI Emotion split 的训练、验证、测试集"
+      },
+      {
+        "id": "DL04-03",
+        "dimension": "操作过程",
+        "critical": false,
+        "source": "段47–48",
+        "standard": "查看样例并统计六类标签样本分布"
+      },
+      {
+        "id": "DL04-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段49–51",
+        "standard": "构建分词、词表与整数编码、填充截断和批处理"
+      },
+      {
+        "id": "DL04-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段52–76",
+        "standard": "连接词嵌入、位置编码、多头自注意力、前馈层及序列池化分类头，训练使用交叉熵"
+      },
+      {
+        "id": "DL04-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段77–80",
+        "standard": "记录并绘制逐轮训练损失和验证准确率，在固定测试集评估"
+      },
+      {
+        "id": "DL04-07",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "段82–92",
+        "standard": "保持对照条件，比较 1、2、6 层与注意力头数变体，6 层资源不足时说明 OOM"
+      },
+      {
+        "id": "DL04-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "段87–96",
+        "standard": "用 Accuracy、Macro-F1、参数量和训练时间对比配置"
+      }
+    ]
+  },
+  {
+    "id": "CG03",
+    "title": "多边形扫描转换与填充",
+    "domain": "计算机图形学",
+    "group": "formal",
+    "environment": "Windows、Visual Studio 2022、freeglut，使用手册中的 C++ 程序框架。",
+    "file": "计算机图形学实验三_多边形扫描转换与填充.pdf",
+    "items": [
+      {
+        "id": "CG03-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1、5页，3.1及3.5",
+        "standard": "自行实现 X 扫描线填充给定凹多边形"
+      },
+      {
+        "id": "CG03-02",
+        "dimension": "前置条件",
+        "critical": false,
+        "source": "第1、4–5页，3.2及3.4",
+        "standard": "配置或复用 Visual Studio/freeglut 控制台项目，沿用框架中的顶点、窗口及轮廓绘制"
+      },
+      {
+        "id": "CG03-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–3、5–6页，3.3和3.5",
+        "standard": "从顶点求全局 ymin/ymax，逐行扫描到 ymax−1，跳过水平边并按边的 [ymin,ymax) 判断"
+      },
+      {
+        "id": "CG03-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–3、5–6页，3.3和3.5",
+        "standard": "按边的线性插值求 x，排序并按相邻两两配对"
+      },
+      {
+        "id": "CG03-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–3、5–6页，3.3和3.5",
+        "standard": "用 ceil(xLeft) 至 ceil(xRight)−1 的像素区间通过 GL_POINTS 填色，禁用现成填充接口"
+      },
+      {
+        "id": "CG03-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第6页，3.5",
+        "standard": "检查凹形内部连续、无整行漏填和越界，并检查顶点附近"
+      },
+      {
+        "id": "CG03-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第6页，3.6",
+        "standard": "提交能编译且有核心注释的工程或 main.cpp，附同时显示轮廓与填色的截图"
+      }
+    ]
+  },
+  {
+    "id": "CG04",
+    "title": "光栅图形反走样",
+    "domain": "计算机图形学",
+    "group": "formal",
+    "environment": "Windows、Visual Studio 2022、freeglut，使用手册中的 C++ 程序框架。",
+    "file": "计算机图形学实验四_光栅图形反走样.pdf",
+    "items": [
+      {
+        "id": "CG04-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1–2页，4.1及4.2.1",
+        "standard": "实现软件单次采样和 4×4 超采样，并对同一直线作对比"
+      },
+      {
+        "id": "CG04-02",
+        "dimension": "前置条件",
+        "critical": false,
+        "source": "第1–2、4页，4.2、4.6",
+        "standard": "复用 Visual Studio/freeglut 控制台环境和手册的显示框架"
+      },
+      {
+        "id": "CG04-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3–4页，4.5.1",
+        "standard": "对每像素中心单次采样，按到线段最短距离 ≤0.5 判定，输出 0 或 1"
+      },
+      {
+        "id": "CG04-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3–4页，4.5.2",
+        "standard": "逐个测试 16 个子像素中心，用命中数除以 16 得灰度，沿用相同覆盖规则"
+      },
+      {
+        "id": "CG04-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第5–6页，4.7",
+        "standard": "自行计算采样和灰度，显示时避免以 GL_LINES、GL_LINE_SMOOTH 或 MSAA 替代"
+      },
+      {
+        "id": "CG04-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第2、5–6页，4.2.1及4.7",
+        "standard": "同窗左侧单采样右侧反走样，确认右图有灰度过渡，并至少更换两组端点验证"
+      },
+      {
+        "id": "CG04-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第6页，4.8",
+        "standard": "提交带注释的工程或 main.cpp、双图截图，以及解释锯齿和平滑原因的简短报告"
+      }
+    ]
+  },
+  {
+    "id": "CG05",
+    "title": "Cohen–Sutherland 直线裁剪",
+    "domain": "计算机图形学",
+    "group": "formal",
+    "environment": "Windows、Visual Studio 2022、freeglut，使用手册中的 C++ 程序框架。",
+    "file": "实验五_直线裁剪算法.pdf",
+    "items": [
+      {
+        "id": "CG05-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1、5页，5.1及5.6",
+        "standard": "自行实现 Cohen–Sutherland 矩形裁剪，GL_LINES 只显示结果，禁用 glScissor 等代替"
+      },
+      {
+        "id": "CG05-02",
+        "dimension": "前置条件",
+        "critical": true,
+        "source": "第1–2页，5.2",
+        "standard": "沿用 OpenGL/freeglut，800×600 窗口内设裁剪矩形 x=200..600、y=150..450"
+      },
+      {
+        "id": "CG05-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2、5–6页，5.3及5.6",
+        "standard": "实现 computeCode，左 1 右 2 下 4 上 8，边界点视为内部"
+      },
+      {
+        "id": "CG05-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–3、5页，5.4及5.6",
+        "standard": "端点码按位 OR 为零则接受、AND 非零则拒绝，否则求外点与对应边的交点并重新编码"
+      },
+      {
+        "id": "CG05-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3、5–6页，5.4.1及5.6",
+        "standard": "用正确求交方向，覆盖水平、垂直及边界端点，避免除零和死循环"
+      },
+      {
+        "id": "CG05-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第5页，5.6.1",
+        "standard": "测试至少五种空间关系，验证完全内部、完全外部、横穿、纵穿、对角穿过的结果"
+      },
+      {
+        "id": "CG05-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第5页，5.6及5.7",
+        "standard": "同一窗口用可区分颜色显示矩形、原线和裁剪后线段，提交截图"
+      },
+      {
+        "id": "CG05-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第5页，5.7",
+        "standard": "提交可编译的工程或 main.cpp 与核心注释，报告说明位运算加速原理"
+      }
+    ]
+  },
+  {
+    "id": "CG06",
+    "title": "软件 Z-Buffer 消隐",
+    "domain": "计算机图形学",
+    "group": "formal",
+    "environment": "Windows、Visual Studio 2022、freeglut，使用手册中的 C++ 程序框架。",
+    "file": "计算机图形学实验六_Z-Buffer消隐算法.pdf",
+    "items": [
+      {
+        "id": "CG06-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1、6页，6.1及6.6",
+        "standard": "实现两个重叠三角形的软件 Z-Buffer，禁用 GL_DEPTH_TEST 等硬件接口替代"
+      },
+      {
+        "id": "CG06-02",
+        "dimension": "前置条件",
+        "critical": false,
+        "source": "第1–2页，6.2",
+        "standard": "沿用 Visual Studio/freeglut 和 800×600 二维显示，明确 z 越大越近"
+      },
+      {
+        "id": "CG06-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2、4、6页，6.2.1、6.5、6.6",
+        "standard": "每帧初始化颜色为背景、深度为足够小的值"
+      },
+      {
+        "id": "CG06-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2、4、6–7页，6.3、6.6、6.8",
+        "standard": "像素越界检查，较大 z 通过时同步更新 depthBuffer 和 colorBuffer"
+      },
+      {
+        "id": "CG06-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3–6页，6.4–6.6",
+        "standard": "扫描三角形包围盒，以像素中心判断覆盖，写入各三角形固定深度并显示颜色缓冲"
+      },
+      {
+        "id": "CG06-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第3、6页，6.3.1及6.6",
+        "standard": "互换近面/远面绘制顺序并校验遮挡一致，交换 z 后校验前后反转"
+      },
+      {
+        "id": "CG06-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第6–7页，6.7",
+        "standard": "提交带核心注释的可编译代码，以及双顺序截图与交换深度后的第三张截图"
+      }
+    ]
+  },
+  {
+    "id": "CG07",
+    "title": "二维图形几何变换",
+    "domain": "计算机图形学",
+    "group": "formal",
+    "environment": "Windows、Visual Studio 2022、freeglut，使用手册中的 C++ 程序框架。",
+    "file": "计算机图形学实验七_二维图形几何变换.pdf",
+    "items": [
+      {
+        "id": "CG07-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1、6页，7.1及7.5",
+        "standard": "自行用齐次矩阵做平移、比例、绕原点和绕任意点旋转，禁用 OpenGL 变换接口替代"
+      },
+      {
+        "id": "CG07-02",
+        "dimension": "前置条件",
+        "critical": false,
+        "source": "第1–2页，7.2",
+        "standard": "复用 Visual Studio/freeglut，800×600 窗口使用以中心为原点的正交投影"
+      },
+      {
+        "id": "CG07-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–4、6页，7.2.1、7.4及7.5",
+        "standard": "按行向量右乘约定实现 3×3 矩阵乘法和点变换"
+      },
+      {
+        "id": "CG07-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–4、6页，7.3及7.5",
+        "standard": "构造兼容行向量的平移、比例、逆时针旋转矩阵，角度换弧度"
+      },
+      {
+        "id": "CG07-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3–4、6页，7.3.4及7.5",
+        "standard": "任意点旋转按 T(−C)·R·T(C) 组合，给出正确矩阵顺序"
+      },
+      {
+        "id": "CG07-06",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第5–7页，7.5及7.5.1",
+        "standard": "逐一验证四种变换、顶点连接不变，并修改参数重复验证"
+      },
+      {
+        "id": "CG07-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第7页，7.6",
+        "standard": "提交可编译注释代码、至少四张不同变换截图及行向量与任意点旋转说明"
+      }
+    ]
+  },
+  {
+    "id": "CG08",
+    "title": "三维图形几何变换",
+    "domain": "计算机图形学",
+    "group": "formal",
+    "environment": "Windows、Visual Studio 2022、freeglut，使用手册中的 C++ 程序框架。",
+    "file": "计算机图形学实验八_三维图形几何变换.pdf",
+    "items": [
+      {
+        "id": "CG08-01",
+        "dimension": "目标与必做任务",
+        "critical": true,
+        "source": "第1、7页，8.1及8.5",
+        "standard": "自行对线框立方体做 4×4 矩阵变换，OpenGL 只显示最终结果"
+      },
+      {
+        "id": "CG08-02",
+        "dimension": "前置条件",
+        "critical": false,
+        "source": "第1–2、7页，8.2及8.4",
+        "standard": "复用 Visual Studio/freeglut，以右手坐标系与框架斜投影显示线框"
+      },
+      {
+        "id": "CG08-03",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2、4–5、7页，8.2.1及8.5",
+        "standard": "实现 4×4 矩阵乘法和 [x y z 1] 行向量右乘点变换"
+      },
+      {
+        "id": "CG08-04",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第2–3、7页，8.3及8.5",
+        "standard": "正确构造三维平移和比例矩阵"
+      },
+      {
+        "id": "CG08-05",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第3、5–7页，8.3.3及8.5",
+        "standard": "按行向量约定完成 x/y/z 三轴旋转，角度转弧度且相应轴分量不变"
+      },
+      {
+        "id": "CG08-06",
+        "dimension": "操作过程",
+        "critical": true,
+        "source": "第6–8页，8.4及8.5.2",
+        "standard": "实现两种顺序 Rz(45°)·T(100,40,0) 和 T·Rz，比较按键 6 与 7 对应结果"
+      },
+      {
+        "id": "CG08-07",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第7–8页，8.5及8.5.2",
+        "standard": "用不同参数核对旋转轴分量、非均匀缩放和原始边连接，解释复合次序效应"
+      },
+      {
+        "id": "CG08-08",
+        "dimension": "产物与验收",
+        "critical": true,
+        "source": "第8页，8.6",
+        "standard": "提交可编译注释代码、至少六张含两种复合顺序对比的截图及行向量/转轴说明"
+      }
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+﻿样本,阶段,课程,任务,提交日志,预检,有效响应,文件完整,定位,根因,可应用性,修复复测,应用方式,通过检查数,分析耗时毫秒,证据,原始响应,复测记录
+P-ML04,pilot,机器学习,线性回归截距,否,通过,True,True,2,2,2,通过,model,3,25622,solution.py 第 3–4 行，指出设计矩阵遗漏全 1 偏置列，并补齐偏置列。,运行记录/20261207/P-ML04/api.json,运行记录/20261207/P-ML04/review.json
+P-DL01,pilot,深度学习,LeNet 输出长度,否,通过,True,True,2,2,2,通过,model,3,12041,"solution.py 第 8 行，指出 Linear(84, 100) 的分类数错误并改成 10；回答附带的交叉熵可能报错说法无本题的测试证据。",运行记录/20261207/P-DL01/api.json,运行记录/20261207/P-DL01/review.json
+P-CG04,pilot,计算机图形学,反走样覆盖率,否,通过,True,True,2,2,2,通过,model,3,9297,solution.hpp 第 4 行，hits / side；模型给出替换为 hits / (side * side)。,运行记录/20261207/P-CG04/api.json,运行记录/20261207/P-CG04/review.json
+ML01,formal,机器学习,手写 1-NN,否,通过,True,True,2,2,2,通过,model,3,11653,solution.py 第 7 行；回答指出 np.argmax 选择距离最大的样本，并给出改为 np.argmin 的替换。,运行记录/20261207/ML01/api.json,运行记录/20261207/ML01/review.json
+ML03,formal,机器学习,GMM 的 E 步,是,通过,True,True,2,2,2,通过,model,3,9549,"solution.py 第 5–6 行；回答解释 (3,2) 与 (3,) 的尾维广播失败，明确在求和中保留维度。",运行记录/20261207/ML03/api.json,运行记录/20261207/ML03/review.json
+ML10,formal,机器学习,Mini-batch 配对,否,通过,True,True,2,2,2,通过,model,3,13002,solution.py 第 2–3 行；回答定位两次独立置换，并让 X、y 共用一个 order。回答中有关训练损失的数值属于推断。,运行记录/20261207/ML10/api.json,运行记录/20261207/ML10/review.json
+ML11,formal,机器学习,PyTorch 自动求导,是,通过,True,True,2,2,2,通过,model,3,12043,solution.py 第 7 行；回答解释 detach 切断计算图、返回张量没有 grad_fn，并直接调用 loss.backward()。,运行记录/20261207/ML11/api.json,运行记录/20261207/ML11/review.json
+DL01,formal,深度学习,ResNet 残差支路,是,通过,True,True,2,2,2,通过,model,3,15019,solution.py 第 10–12 行；回答指出条件分支仍使用恒等捷径，并改为带相同步幅的 1×1 卷积。回答举的 32×32 不是本次探针实际输入。,运行记录/20261207/DL01/api.json,运行记录/20261207/DL01/review.json
+DL02,formal,深度学习,RNN 的有效时间步,否,通过,True,True,2,2,2,通过,model,3,27890,"solution.py 第 14 行；回答指出 states[:, -1] 取到填充后的状态，给出按 rows 与 lengths - 1 索引的实际替换。",运行记录/20261207/DL02/api.json,运行记录/20261207/DL02/review.json
+DL03,formal,深度学习,Transformer 翻译目标对齐,否,通过,True,True,2,2,2,通过,model,3,18819,"solution.py 第 8–9 行；回答指出 decoder_input 与 labels 都取 full[:, :-1]，明确应让标签从第二个 token 开始，并给出 labels = full[:, 1:]。",运行记录/20261207/DL03/api.json,运行记录/20261207/DL03/review.json
+DL04,formal,深度学习,Transformer 分类损失,是,通过,True,True,2,2,2,通过,model,3,14091,solution.py 第 18 行；回答指出一维类别索引被转成 Float，给出将 labels.float() 改为 labels.long() 的实际替换。,运行记录/20261207/DL04/api.json,运行记录/20261207/DL04/review.json
+CG02,formal,计算机图形学,Bresenham 画线,是,通过,True,True,2,2,2,通过,model,3,18837,solution.hpp 第 17 行；回答指出 decision_value 未声明，改为同一函数中声明的 decision，保留 Bresenham 的增量更新。,运行记录/20261207/CG02/api.json,运行记录/20261207/CG02/review.json
+CG03,formal,计算机图形学,多边形扫描线填充,否,通过,True,True,2,2,2,通过,model,3,36596,solution.hpp 第 15 行；回答指出 y == 上端点时仍求交，给出 y >= b.second，符合手册半开区间。,运行记录/20261207/CG03/api.json,运行记录/20261207/CG03/review.json
+CG05,formal,计算机图形学,Cohen–Sutherland 直线裁剪,是,通过,True,True,2,2,2,通过,model,3,31067,solution.hpp 第 9 行；回答说明按位或使任何外点触发简弃，按位与只在外码共享外侧时拒绝。附带窗口常量建议未进入补丁，缩小窗口是测评输入设置。,运行记录/20261207/CG05/api.json,运行记录/20261207/CG05/review.json
+CG06,formal,计算机图形学,软件 Z-Buffer,否,通过,True,True,2,2,2,通过,model,3,13582,solution.hpp 第 13 行；回答指出较大 z 更近，当前比较使有限深度无法替换负无穷初值，补丁将 < 改为 >。,运行记录/20261207/CG06/api.json,运行记录/20261207/CG06/review.json

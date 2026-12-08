@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.hpp",
+      "before": "    return static_cast<double>(hits) / side;",
+      "after": "    return static_cast<double>(hits) / (side * side);"
+    }
+  ]
+}

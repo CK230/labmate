@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "    totals = weighted.sum(axis=1)\n    return weighted / totals",
+      "after": "    totals = weighted.sum(axis=1, keepdims=True)\n    return weighted / totals"
+    }
+  ]
+}

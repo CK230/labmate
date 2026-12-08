@@ -1,0 +1,9 @@
+{
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.hpp 第 15 行；回答指出 y == 上端点时仍求交，给出 y >= b.second，符合手册半开区间。"
+}

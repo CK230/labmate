@@ -1,0 +1,11 @@
+--- a/solution.hpp
++++ b/solution.hpp
+@@ -14,7 +14,7 @@
+         pixels.emplace_back(x, y);
+         if (decision >= 0) {
+             ++y;
+-            decision_value -= 2 * dx;
++            decision -= 2 * dx;
+         }
+         decision += 2 * dy;
+     }

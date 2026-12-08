@@ -1,0 +1,6 @@
+{
+  "file": "solution.hpp",
+  "lineStart": 15,
+  "lineEnd": 15,
+  "cause": "边应在半开区间有效，当前错误地包含上端点。"
+}

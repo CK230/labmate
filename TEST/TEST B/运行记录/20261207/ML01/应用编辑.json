@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "    return train_labels[np.argmax(distances)]",
+      "after": "    return train_labels[np.argmin(distances)]"
+    }
+  ]
+}

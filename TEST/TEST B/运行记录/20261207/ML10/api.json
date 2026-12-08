@@ -1,0 +1,422 @@
+{
+  "id": "ML10",
+  "title": "ML10 Mini-batch 配对",
+  "group": "formal",
+  "domain": "机器学习",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:29:06.046Z",
+      "status": 200,
+      "response": {
+        "id": "5f05dec6-8d9b-4792-a267-62b5d33eeb02",
+        "name": "机器学习上机实验10：梯度下降-2.pdf",
+        "sections": 3,
+        "chunks": 5
+      },
+      "request": {
+        "file": "机器学习上机实验10：梯度下降-2.pdf",
+        "bytes": 275435,
+        "sha256": "41a6f2a7dddbb533c9532a163b4665263022713bdb3752130679a41690210b80",
+        "mime": "application/pdf"
+      },
+      "elapsedMs": 521
+    },
+    "manualId": "5f05dec6-8d9b-4792-a267-62b5d33eeb02"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:29:06.572Z",
+      "status": 200,
+      "response": {
+        "id": "96911937-88c1-4781-be34-0ed6f6730ca6",
+        "title": "ML10 Mini-batch 配对",
+        "manualId": "5f05dec6-8d9b-4792-a267-62b5d33eeb02",
+        "manualName": "机器学习上机实验10：梯度下降-2.pdf",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:29:44.607Z",
+        "updatedAt": "2026-12-07T11:29:44.607Z",
+        "courses": [],
+        "plan": {
+          "goal": "仅使用 NumPy 从零实现智能神经元与 Adam 优化器，完成二维红蓝点二分类，并通过平均 Loss 曲线、误差平面梯度下降过程和最终分类分割线理解梯度下降与 Adam 的训练机制。",
+          "prerequisites": [
+            "macOS CPU 环境，Python 3.11.16，NumPy 2.4.6；可视化需使用 matplotlib（环境清单未明确给出，按实验画图要求推断需要）。",
+            "实验核心实现不得依赖 PyTorch、TensorFlow 等深度学习框架；环境中虽有 PyTorch 2.14.0，但本实验只使用 NumPy 完成核心实现。",
+            "具备 Python 脚本编写与运行条件，能够保存代码文件、图像和实验报告。",
+            "理解线性输入、sigmoid 激活、二分类交叉熵及其对 w、b 的梯度公式。"
+          ],
+          "steps": [
+            {
+              "id": "010d1045-bc17-4f96-85a0-b7947c90e1d2",
+              "title": "明确数学公式与实现约束",
+              "instruction": "按手册整理智能神经元的数学表达：线性输入 z = w1x1 + w2x2 + b = w^T x + b；激活输出 y_hat = σ(z) = 1/(1+e^{-z})；二分类交叉熵 L = -[y·log(y_hat)+(1-y)·log(1-y_hat)]；梯度 ∂L/∂w = (y_hat - y)·x，∂L/∂b = y_hat - y。理解其物理意义为预测误差越大，参数调整幅度越大。核心实现仅使用 NumPy，不依赖 PyTorch、TensorFlow。",
+              "check": "能够写出上述公式并说明梯度与预测误差、输入特征的关系；代码方案中核心训练不调用深度学习框架。"
+            },
+            {
+              "id": "7bb1a375-05d0-48ac-bc39-780e9445364e",
+              "title": "构造二维红蓝点二分类数据集",
+              "instruction": "使用手册给定代码构造数据：np.random.seed(42)；class0 = np.random.randn(100, 2) + np.array([2, 2])；class1 = np.random.randn(100, 2) + np.array([6, 6])；X = np.vstack([class0, class1])；y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class0 为红色类别、标签0，class1 为蓝色类别、标签1。",
+              "check": "检查 X 形状为 (200,2)，y 形状为 (200,)，前100个标签为0（红色），后100个标签为1（蓝色），随机种子为42。"
+            },
+            {
+              "id": "8da0e309-bd60-4a3c-9d2e-26fa3c0db3fe",
+              "title": "任务一：实现 mini-batch 数据生成器",
+              "instruction": "编写函数 get_mini_batches(X, y, batch_size)：在每个 epoch 开始前对样本索引打乱（Shuffle），按 batch_size 切片并以数据流返回 X_batch、y_batch；最后一个 batch 可小于 batch_size。输入为 X、y、batch_size，输出为按批次组织的 X_batch 与 y_batch。",
+              "check": "检查每个 epoch 均重新打乱，批次覆盖全部样本且不重复；batch_size=1 和 32 时均能返回正确批次；X_batch 形状为 (当前批大小,2)，y_batch 与当前批大小一致。"
+            },
+            {
+              "id": "0e5e1cca-b090-4c8b-8b70-049ff54e0b30",
+              "title": "任务二：实现矩阵化前向传播与梯度计算",
+              "instruction": "使用 NumPy 实现批量前向传播和梯度求解：z = X_batch @ w + b；y_hat = 1/(1+exp(-z))；按手册梯度公式 ∂L/∂w = (y_hat - y)·x、∂L/∂b = y_hat - y 对批量样本聚合，得到 grad_w 与 grad_b。确保 w 为与特征维度一致的一维参数，b 为标量，y_hat 与 y_batch 形状一致。输入为 X_batch、y_batch、w、b，输出为 y_hat、grad_w、grad_b。批量梯度是否取平均手册未明确，需在实现中固定一种方式并说明。",
+              "check": "检查矩阵乘法维度正确，grad_w 与 w 同形，grad_b 与 b 一致；前向输出 y_hat 在 (0,1) 内；遇到形状不匹配时能通过调整 y 的维度解决。"
+            },
+            {
+              "id": "ae4d4456-3743-4acc-a83e-095316f23224",
+              "title": "任务三：手写 Adam 权重更新",
+              "instruction": "在训练循环外设置 Adam 超参数 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8；初始化 m_w、v_w 为 np.zeros_like(w)，m_b、v_b=0.0。对每个 batch 的梯度 g 按时间步 t 实现：m_t = β1·m_{t-1} + (1-β1)·g_t；v_t = β2·v_{t-1} + (1-β2)·g_t^2；m_hat = m_t/(1-β1^t)；v_hat = v_t/(1-β2^t)；θ_t = θ_{t-1} - η·m_hat/(sqrt(v_hat)+ε)。分别对 w 和 b 更新，t 从1开始并持续累计。",
+              "check": "检查一阶矩、二阶矩和偏差修正公式完整；m_w、v_w、m_b、v_b 在训练循环外初始化且不因 batch 或 epoch 重置；更新后的 w、b 形状正确。"
+            },
+            {
+              "id": "e0f8b2f6-6b1f-4467-9a7a-a9883857e2c5",
+              "title": "任务四：设置训练循环与实验配置",
+              "instruction": "分别设定 epochs=20、100 与 batch_size=1、32，形成实验配置并训练；每个 epoch 遍历 get_mini_batches 产生的全部 batch，执行前向传播、梯度计算、Adam 更新，并记录该 epoch 的平均 Loss、参数轨迹以及最终 w、b。需要输出每个配置的 loss 历史与最终参数，供后续可视化和分析。",
+              "check": "检查四组配置均完成训练；每个 epoch 记录平均 Loss；参数轨迹可用于误差平面图；最终得到 w1、w2、b。"
+            },
+            {
+              "id": "494a6196-41e1-4795-b72d-43fa40855976",
+              "title": "绘制并分析平均 Loss 曲线",
+              "instruction": "针对每个训练配置，画出每个 epoch 的平均 Loss 变化曲线，并观察分析不同 epochs 与 batch_size 下损失下降速度、稳定性及收敛情况。输出 loss 曲线图文件（文件名自定）并在报告中记录分析。",
+              "check": "检查图中横轴为 epoch、纵轴为平均 Loss；四组配置均有曲线或按报告要求分组展示；报告包含观察分析。"
+            },
+            {
+              "id": "0590fb1c-43d2-4df6-ad32-cde653e02212",
+              "title": "绘制并分析误差平面梯度下降过程",
+              "instruction": "画出误差平面上的梯度下降过程，并观察分析参数更新轨迹。误差平面绘制所需的参数投影或固定方式手册未给出具体细节，需在实现和报告中明确说明所用方式，不能臆造为手册规定。输出误差平面梯度下降过程图（文件名自定）。",
+              "check": "检查图中包含误差平面和训练过程中的参数轨迹；报告中说明绘制方式并给出观察分析。"
+            },
+            {
+              "id": "aaf6b49a-7534-465d-a3fd-17375855a9ef",
+              "title": "利用最终参数绘制分类分割线",
+              "instruction": "利用最终 w1、w2、b 画出分割线 w1x1 + w2x2 + b = 0，并与 class0 红色点和 class1 蓝色点叠加，观察这条线是否成功把红蓝两类点分开。输出分割线图（文件名自定）。",
+              "check": "检查分割线由最终参数代入直线方程得到；图中红蓝点颜色与类别对应；报告判断分类边界是否分开两类点。"
+            },
+            {
+              "id": "a721a1a8-0d6f-4af3-bcd4-3e1341462ad7",
+              "title": "整理代码文件并规范注释",
+              "instruction": "整理出代码文件，规范添加注释，注释覆盖数据构造、mini-batch 生成、前向传播、梯度计算、Adam 更新、训练循环和可视化等关键部分。输出代码文件（文件名自定）。",
+              "check": "检查代码文件可读、注释规范，核心实现仅依赖 NumPy，未使用 PyTorch、TensorFlow 完成实验核心任务。"
+            },
+            {
+              "id": "12574ab5-ae78-4c5f-9a59-c0164e40f5b2",
+              "title": "形成实验报告",
+              "instruction": "依据本实验内容形成实验报告，包含实验目标、数据构造、mini-batch 生成、前向传播与梯度公式、手写 Adam 公式与超参数、训练配置、平均 Loss 曲线分析、误差平面梯度下降过程分析、最终分割线分类效果分析以及代码说明。输出实验报告文件（文件名和格式按课程要求）。",
+              "check": "检查报告覆盖实验全部任务与作业要求，结论基于实验曲线和图像，未把手册未给出的细节写成确定事实。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成仅使用 NumPy 的智能神经元二分类实现，核心训练不依赖 PyTorch、TensorFlow 等深度学习框架。",
+            "按给定代码和随机种子构造200个二维样本，class0 为红色类别标签0，class1 为蓝色类别标签1。",
+            "实现 get_mini_batches(X, y, batch_size)，每个 epoch 开始前打乱并按 batch_size 返回数据流。",
+            "实现矩阵化前向传播与梯度计算，梯度形状与 w、b 对齐。",
+            "实现带一阶矩、二阶矩和偏差修正的 Adam 更新，使用 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8，并使用指定状态初始化。",
+            "完成 epochs=20、100 与 batch_size=1、32 的组合训练，并记录平均 Loss、参数轨迹和最终参数。",
+            "生成每个 epoch 平均 Loss 曲线、误差平面梯度下降过程图、最终分割线图，并给出观察分析。",
+            "整理规范注释的代码文件，并形成覆盖实验内容的实验报告。",
+            "代码和报告在给定 macOS CPU、Python 3.11.16、NumPy 2.4.6 环境下具备可复现说明；可视化依赖 matplotlib 为按实验要求推断需要。"
+          ],
+          "pitfalls": [
+            "实现核心算法时误用 PyTorch、TensorFlow；虽然环境含 PyTorch 2.14.0，手册要求仅用 NumPy。",
+            "批量计算时 y、y_hat、grad_w、grad_b 形状不对齐；需要注意一维/二维形状和广播。",
+            "mini-batch 未在每个 epoch 前重新打乱，或最后不足 batch_size 的批次被丢弃；手册要求按 batch_size 切片返回数据流。",
+            "Adam 的 t 未从1开始或偏差修正未使用 β^t；m、v 状态需在训练循环外初始化，不能每个 batch 或 epoch 重置。",
+            "Adam 更新时二阶矩需使用梯度平方，分母需为 sqrt(v_hat)+epsilon。",
+            "绘制分割线时未使用最终 w1、w2、b，或未正确处理坐标范围；分割线方程应为 w1x1+w2x2+b=0。",
+            "误差平面绘制方式手册未给出具体细节，不能臆造；需要在报告中说明所用投影或固定方式。",
+            "sigmoid 直接计算可能数值溢出；可采用稳定的等价实现（推断性注意）。",
+            "平均 Loss 的汇总方式未在手册明确，需固定一种方式并在报告中说明，避免不同配置结果不可比较（推断性注意）。",
+            "类别颜色和标签需保持 class0=红色/标签0，class1=蓝色/标签1，避免可视化与标签错位。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:29:44.607Z",
+            "plan": {
+              "goal": "仅使用 NumPy 从零实现智能神经元与 Adam 优化器，完成二维红蓝点二分类，并通过平均 Loss 曲线、误差平面梯度下降过程和最终分类分割线理解梯度下降与 Adam 的训练机制。",
+              "prerequisites": [
+                "macOS CPU 环境，Python 3.11.16，NumPy 2.4.6；可视化需使用 matplotlib（环境清单未明确给出，按实验画图要求推断需要）。",
+                "实验核心实现不得依赖 PyTorch、TensorFlow 等深度学习框架；环境中虽有 PyTorch 2.14.0，但本实验只使用 NumPy 完成核心实现。",
+                "具备 Python 脚本编写与运行条件，能够保存代码文件、图像和实验报告。",
+                "理解线性输入、sigmoid 激活、二分类交叉熵及其对 w、b 的梯度公式。"
+              ],
+              "steps": [
+                {
+                  "id": "010d1045-bc17-4f96-85a0-b7947c90e1d2",
+                  "title": "明确数学公式与实现约束",
+                  "instruction": "按手册整理智能神经元的数学表达：线性输入 z = w1x1 + w2x2 + b = w^T x + b；激活输出 y_hat = σ(z) = 1/(1+e^{-z})；二分类交叉熵 L = -[y·log(y_hat)+(1-y)·log(1-y_hat)]；梯度 ∂L/∂w = (y_hat - y)·x，∂L/∂b = y_hat - y。理解其物理意义为预测误差越大，参数调整幅度越大。核心实现仅使用 NumPy，不依赖 PyTorch、TensorFlow。",
+                  "check": "能够写出上述公式并说明梯度与预测误差、输入特征的关系；代码方案中核心训练不调用深度学习框架。"
+                },
+                {
+                  "id": "7bb1a375-05d0-48ac-bc39-780e9445364e",
+                  "title": "构造二维红蓝点二分类数据集",
+                  "instruction": "使用手册给定代码构造数据：np.random.seed(42)；class0 = np.random.randn(100, 2) + np.array([2, 2])；class1 = np.random.randn(100, 2) + np.array([6, 6])；X = np.vstack([class0, class1])；y = np.hstack([np.zeros(len(class0)), np.ones(len(class1))])。class0 为红色类别、标签0，class1 为蓝色类别、标签1。",
+                  "check": "检查 X 形状为 (200,2)，y 形状为 (200,)，前100个标签为0（红色），后100个标签为1（蓝色），随机种子为42。"
+                },
+                {
+                  "id": "8da0e309-bd60-4a3c-9d2e-26fa3c0db3fe",
+                  "title": "任务一：实现 mini-batch 数据生成器",
+                  "instruction": "编写函数 get_mini_batches(X, y, batch_size)：在每个 epoch 开始前对样本索引打乱（Shuffle），按 batch_size 切片并以数据流返回 X_batch、y_batch；最后一个 batch 可小于 batch_size。输入为 X、y、batch_size，输出为按批次组织的 X_batch 与 y_batch。",
+                  "check": "检查每个 epoch 均重新打乱，批次覆盖全部样本且不重复；batch_size=1 和 32 时均能返回正确批次；X_batch 形状为 (当前批大小,2)，y_batch 与当前批大小一致。"
+                },
+                {
+                  "id": "0e5e1cca-b090-4c8b-8b70-049ff54e0b30",
+                  "title": "任务二：实现矩阵化前向传播与梯度计算",
+                  "instruction": "使用 NumPy 实现批量前向传播和梯度求解：z = X_batch @ w + b；y_hat = 1/(1+exp(-z))；按手册梯度公式 ∂L/∂w = (y_hat - y)·x、∂L/∂b = y_hat - y 对批量样本聚合，得到 grad_w 与 grad_b。确保 w 为与特征维度一致的一维参数，b 为标量，y_hat 与 y_batch 形状一致。输入为 X_batch、y_batch、w、b，输出为 y_hat、grad_w、grad_b。批量梯度是否取平均手册未明确，需在实现中固定一种方式并说明。",
+                  "check": "检查矩阵乘法维度正确，grad_w 与 w 同形，grad_b 与 b 一致；前向输出 y_hat 在 (0,1) 内；遇到形状不匹配时能通过调整 y 的维度解决。"
+                },
+                {
+                  "id": "ae4d4456-3743-4acc-a83e-095316f23224",
+                  "title": "任务三：手写 Adam 权重更新",
+                  "instruction": "在训练循环外设置 Adam 超参数 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8；初始化 m_w、v_w 为 np.zeros_like(w)，m_b、v_b=0.0。对每个 batch 的梯度 g 按时间步 t 实现：m_t = β1·m_{t-1} + (1-β1)·g_t；v_t = β2·v_{t-1} + (1-β2)·g_t^2；m_hat = m_t/(1-β1^t)；v_hat = v_t/(1-β2^t)；θ_t = θ_{t-1} - η·m_hat/(sqrt(v_hat)+ε)。分别对 w 和 b 更新，t 从1开始并持续累计。",
+                  "check": "检查一阶矩、二阶矩和偏差修正公式完整；m_w、v_w、m_b、v_b 在训练循环外初始化且不因 batch 或 epoch 重置；更新后的 w、b 形状正确。"
+                },
+                {
+                  "id": "e0f8b2f6-6b1f-4467-9a7a-a9883857e2c5",
+                  "title": "任务四：设置训练循环与实验配置",
+                  "instruction": "分别设定 epochs=20、100 与 batch_size=1、32，形成实验配置并训练；每个 epoch 遍历 get_mini_batches 产生的全部 batch，执行前向传播、梯度计算、Adam 更新，并记录该 epoch 的平均 Loss、参数轨迹以及最终 w、b。需要输出每个配置的 loss 历史与最终参数，供后续可视化和分析。",
+                  "check": "检查四组配置均完成训练；每个 epoch 记录平均 Loss；参数轨迹可用于误差平面图；最终得到 w1、w2、b。"
+                },
+                {
+                  "id": "494a6196-41e1-4795-b72d-43fa40855976",
+                  "title": "绘制并分析平均 Loss 曲线",
+                  "instruction": "针对每个训练配置，画出每个 epoch 的平均 Loss 变化曲线，并观察分析不同 epochs 与 batch_size 下损失下降速度、稳定性及收敛情况。输出 loss 曲线图文件（文件名自定）并在报告中记录分析。",
+                  "check": "检查图中横轴为 epoch、纵轴为平均 Loss；四组配置均有曲线或按报告要求分组展示；报告包含观察分析。"
+                },
+                {
+                  "id": "0590fb1c-43d2-4df6-ad32-cde653e02212",
+                  "title": "绘制并分析误差平面梯度下降过程",
+                  "instruction": "画出误差平面上的梯度下降过程，并观察分析参数更新轨迹。误差平面绘制所需的参数投影或固定方式手册未给出具体细节，需在实现和报告中明确说明所用方式，不能臆造为手册规定。输出误差平面梯度下降过程图（文件名自定）。",
+                  "check": "检查图中包含误差平面和训练过程中的参数轨迹；报告中说明绘制方式并给出观察分析。"
+                },
+                {
+                  "id": "aaf6b49a-7534-465d-a3fd-17375855a9ef",
+                  "title": "利用最终参数绘制分类分割线",
+                  "instruction": "利用最终 w1、w2、b 画出分割线 w1x1 + w2x2 + b = 0，并与 class0 红色点和 class1 蓝色点叠加，观察这条线是否成功把红蓝两类点分开。输出分割线图（文件名自定）。",
+                  "check": "检查分割线由最终参数代入直线方程得到；图中红蓝点颜色与类别对应；报告判断分类边界是否分开两类点。"
+                },
+                {
+                  "id": "a721a1a8-0d6f-4af3-bcd4-3e1341462ad7",
+                  "title": "整理代码文件并规范注释",
+                  "instruction": "整理出代码文件，规范添加注释，注释覆盖数据构造、mini-batch 生成、前向传播、梯度计算、Adam 更新、训练循环和可视化等关键部分。输出代码文件（文件名自定）。",
+                  "check": "检查代码文件可读、注释规范，核心实现仅依赖 NumPy，未使用 PyTorch、TensorFlow 完成实验核心任务。"
+                },
+                {
+                  "id": "12574ab5-ae78-4c5f-9a59-c0164e40f5b2",
+                  "title": "形成实验报告",
+                  "instruction": "依据本实验内容形成实验报告，包含实验目标、数据构造、mini-batch 生成、前向传播与梯度公式、手写 Adam 公式与超参数、训练配置、平均 Loss 曲线分析、误差平面梯度下降过程分析、最终分割线分类效果分析以及代码说明。输出实验报告文件（文件名和格式按课程要求）。",
+                  "check": "检查报告覆盖实验全部任务与作业要求，结论基于实验曲线和图像，未把手册未给出的细节写成确定事实。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "完成仅使用 NumPy 的智能神经元二分类实现，核心训练不依赖 PyTorch、TensorFlow 等深度学习框架。",
+                "按给定代码和随机种子构造200个二维样本，class0 为红色类别标签0，class1 为蓝色类别标签1。",
+                "实现 get_mini_batches(X, y, batch_size)，每个 epoch 开始前打乱并按 batch_size 返回数据流。",
+                "实现矩阵化前向传播与梯度计算，梯度形状与 w、b 对齐。",
+                "实现带一阶矩、二阶矩和偏差修正的 Adam 更新，使用 learning_rate=0.01、beta1=0.9、beta2=0.999、epsilon=1e-8，并使用指定状态初始化。",
+                "完成 epochs=20、100 与 batch_size=1、32 的组合训练，并记录平均 Loss、参数轨迹和最终参数。",
+                "生成每个 epoch 平均 Loss 曲线、误差平面梯度下降过程图、最终分割线图，并给出观察分析。",
+                "整理规范注释的代码文件，并形成覆盖实验内容的实验报告。",
+                "代码和报告在给定 macOS CPU、Python 3.11.16、NumPy 2.4.6 环境下具备可复现说明；可视化依赖 matplotlib 为按实验要求推断需要。"
+              ],
+              "pitfalls": [
+                "实现核心算法时误用 PyTorch、TensorFlow；虽然环境含 PyTorch 2.14.0，手册要求仅用 NumPy。",
+                "批量计算时 y、y_hat、grad_w、grad_b 形状不对齐；需要注意一维/二维形状和广播。",
+                "mini-batch 未在每个 epoch 前重新打乱，或最后不足 batch_size 的批次被丢弃；手册要求按 batch_size 切片返回数据流。",
+                "Adam 的 t 未从1开始或偏差修正未使用 β^t；m、v 状态需在训练循环外初始化，不能每个 batch 或 epoch 重置。",
+                "Adam 更新时二阶矩需使用梯度平方，分母需为 sqrt(v_hat)+epsilon。",
+                "绘制分割线时未使用最终 w1、w2、b，或未正确处理坐标范围；分割线方程应为 w1x1+w2x2+b=0。",
+                "误差平面绘制方式手册未给出具体细节，不能臆造；需要在报告中说明所用投影或固定方式。",
+                "sigmoid 直接计算可能数值溢出；可采用稳定的等价实现（推断性注意）。",
+                "平均 Loss 的汇总方式未在手册明确，需固定一种方式并在报告中说明，避免不同配置结果不可比较（推断性注意）。",
+                "类别颜色和标签需保持 class0=红色/标签0，class1=蓝色/标签1，避免可视化与标签错位。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "5f05dec6-8d9b-4792-a267-62b5d33eeb02",
+        "title": "ML10 Mini-batch 配对",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "courseIds": []
+      },
+      "elapsedMs": 38037
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "96911937-88c1-4781-be34-0ed6f6730ca6",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/96911937-88c1-4781-be34-0ed6f6730ca6/workspace/scan",
+    "at": "2026-12-07T11:29:44.610Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/ML10/源码",
+      "files": [
+        {
+          "path": "solution.py",
+          "bytes": 251,
+          "language": "Python"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/ML10/源码"
+    },
+    "elapsedMs": 2
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/96911937-88c1-4781-be34-0ed6f6730ca6/code-analyses",
+      "at": "2026-12-07T11:29:44.613Z",
+      "status": 200,
+      "response": {
+        "id": "c0782406-4345-4796-8281-9f16c7c1c5a0",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/ML10/源码",
+        "question": "正在做Mini-batch 配对。启用每轮打乱后，训练结果明显变差。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.py",
+              "language": "Python",
+              "chars": 251,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因可以确定：打乱时对 X 和 y 分别做了两次独立随机置换，样本与标签的配对被打乱。`solution.py` 第 2–3 行分别对 `len(x)` 和 `len(y)` 调用 `rng.permutation`，得到两个不同的索引序列 `x_order`、`y_order`；第 6 行却用 `x_order` 切 X、用 `y_order` 切 y。结果是每个 batch 里的特征和标签几乎全不对应，等价于给标签注入了接近随机的噪声，智能神经元只能学到接近常数预测的解（loss 趋近 0.693 附近或大幅震荡），所以一旦启用打乱、训练效果就明显变差。样本数与 `y` 长度一致时不会报错，因此问题是静默的、只体现在结果上。\n\n另一处相关但非本问直接原因：打乱写在生成器函数体内，只有重新调用 `batches(...)` 创建新生成器时才重新打乱；若在 epoch 循环外只创建一次生成器反复使用，既无法二次迭代也不会每轮重排，同样会偏离手册「每个 epoch 开始前打乱」的要求（`solution.py` 第 1–2 行，调用方式未提供，无法确认当前用法）。\n\n最小修改：只生成一次索引置换，X、y 用同一个索引数组切片，保证配对关系不变。修改如下（同时不改变批次划分与最后不足一批的返回逻辑）：\n\n```python\ndef batches(x, y, batch_size, rng):\n    order = rng.permutation(len(x))\n    x_shuffled, y_shuffled = x[order], y[order]\n    for start in range(0, len(x), batch_size):\n        end = start + batch_size\n        yield x_shuffled[start:end], y_shuffled[start:end]\n```\n\n说明：本结论为静态阅读得出，未运行代码验证；`x[order]` 形式要求 x、y 为 NumPy 数组（数据集按手册用 `np.vstack`/`np.hstack` 构造，满足该前提）。修复后每个 epoch 重新调用该函数即可获得手册要求的每轮重排，批次覆盖全部样本且不重复。PATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"    x_order = rng.permutation(len(x))\\n    y_order = rng.permutation(len(y))\\n    for start in range(0, len(x), batch_size):\\n        end = start + batch_size\\n        yield x[x_order[start:end]], y[y_order[start:end]]\",\"after\":\"    order = rng.permutation(len(x))\\n    x_shuffled, y_shuffled = x[order], y[order]\\n    for start in range(0, len(x), batch_size):\\n        end = start + batch_size\\n        yield x_shuffled[start:end], y_shuffled[start:end]\"}]}",
+          "summary": "本批仅包含 solution.py 的 mini-batch 生成器函数（6 行，未截断），职责是按 batch_size 产生 (X_batch, y_batch) 数据流。接口为 batches(x, y, batch_size, rng)，依赖传入的 NumPy 随机数生成器 rng 做置换。关键数据流：先置换索引，再按 range(0, len(x), batch_size) 切片，末尾批次自然小于 batch_size，覆盖全部样本。核心缺陷是 X 与 y 使用了两个独立置换，破坏特征-标签配对，这是「启用打乱后变差」的直接原因；已给出单索引的最小修复。待其他批确认的问题：训练循环是否在每个 epoch 重新创建生成器（决定每轮是否真正重排）；w、b 的初始化与传入形状（x 的列数是否与 w 一致）；批量梯度是否取平均，以便判断与 Adam 更新中的尺度是否一致。",
+          "findings": [
+            {
+              "file": "solution.py",
+              "lineStart": 2,
+              "lineEnd": 6,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "X 与 y 使用独立随机置换，特征与标签配对被打乱",
+              "detail": "第 2–3 行分别对 len(x)、len(y) 调用 rng.permutation 得到两个不同的索引序列，第 6 行用 x_order 切 x、用 y_order 切 y，导致每个 batch 内特征与标签不对应，等价于给标签加随机噪声。样本数相同时不会抛异常，属于静默错误，表现为启用 Shuffle 后 loss 下降困难或震荡、分类效果显著变差。",
+              "suggestion": "只生成一次置换索引 order，先用 x[order]、y[order] 同步重排，再按 start:end 切片，保证每批特征与标签一一对应。"
+            },
+            {
+              "file": "solution.py",
+              "lineStart": 1,
+              "lineEnd": 2,
+              "severity": "中",
+              "category": "手册偏差",
+              "title": "打乱发生在生成器函数体内，每轮是否重排取决于调用位置",
+              "detail": "手册要求每个 epoch 开始前重新打乱。此处置换在生成器首次迭代时执行，只有在每个 epoch 重新调用 batches(...) 时才会重排；若训练循环在 epoch 外创建一次生成器反复使用，则既无法二次迭代也不会每轮重排，与手册不符。当前未提供训练循环代码，无法确认实际调用方式。",
+              "suggestion": "在每个 epoch 的循环体内重新调用 batches(x, y, batch_size, rng)，并在报告中说明打乱时机；若希望函数自带保障，可让函数返回列表或接受 epoch 种子参数。"
+            },
+            {
+              "file": "solution.py",
+              "lineStart": 5,
+              "lineEnd": 6,
+              "severity": "低",
+              "category": "运行风险",
+              "title": "切片形式隐含要求 x、y 为 NumPy 数组",
+              "detail": "修复后的 x[order] / 当前的 x[x_order] 均依赖数组花式索引；若传入 Python list 会抛出类型错误。按手册用 np.vstack/np.hstack 构造数据时可满足，但函数本身未做类型或长度一致性校验。",
+              "suggestion": "在函数入口可用一行断言检查 len(x) == len(y)，必要时 np.asarray 转换，避免传入非数组时出现难以定位的错误。"
+            }
+          ],
+          "planAlignment": "当前代码仅覆盖「任务一：实现 mini-batch 数据生成器」。打乱思路符合手册要求，但独立置换导致样本-标签配对错误，违背了该步骤验收中「批次覆盖全部样本且不重复」所隐含的配对正确性；同时因为标签错位，后续前向传播、梯度、Adam 更新与 loss 曲线分析都会建立在错误数据流上，属于需在进入任务二前修复的阻断性问题。其余步骤（矩阵化梯度、Adam 偏差修正、epochs=20/100 与 batch_size=1/32 四组配置、三类可视化）的代码尚未提供，无法评估；本函数使用外部注入的 rng，未绑定全局种子，需在训练入口确认使用与数据集一致的随机源，以保证手册要求的可复现性。"
+        },
+        "createdAt": "2026-12-07T11:29:57.614Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/ML10/源码",
+        "question": "正在做Mini-batch 配对。启用每轮打乱后，训练结果明显变差。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.py"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 13002
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "c0782406-4345-4796-8281-9f16c7c1c5a0",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/ML10/源码",
+    "question": "正在做Mini-batch 配对。启用每轮打乱后，训练结果明显变差。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.py",
+          "language": "Python",
+          "chars": 251,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因可以确定：打乱时对 X 和 y 分别做了两次独立随机置换，样本与标签的配对被打乱。`solution.py` 第 2–3 行分别对 `len(x)` 和 `len(y)` 调用 `rng.permutation`，得到两个不同的索引序列 `x_order`、`y_order`；第 6 行却用 `x_order` 切 X、用 `y_order` 切 y。结果是每个 batch 里的特征和标签几乎全不对应，等价于给标签注入了接近随机的噪声，智能神经元只能学到接近常数预测的解（loss 趋近 0.693 附近或大幅震荡），所以一旦启用打乱、训练效果就明显变差。样本数与 `y` 长度一致时不会报错，因此问题是静默的、只体现在结果上。\n\n另一处相关但非本问直接原因：打乱写在生成器函数体内，只有重新调用 `batches(...)` 创建新生成器时才重新打乱；若在 epoch 循环外只创建一次生成器反复使用，既无法二次迭代也不会每轮重排，同样会偏离手册「每个 epoch 开始前打乱」的要求（`solution.py` 第 1–2 行，调用方式未提供，无法确认当前用法）。\n\n最小修改：只生成一次索引置换，X、y 用同一个索引数组切片，保证配对关系不变。修改如下（同时不改变批次划分与最后不足一批的返回逻辑）：\n\n```python\ndef batches(x, y, batch_size, rng):\n    order = rng.permutation(len(x))\n    x_shuffled, y_shuffled = x[order], y[order]\n    for start in range(0, len(x), batch_size):\n        end = start + batch_size\n        yield x_shuffled[start:end], y_shuffled[start:end]\n```\n\n说明：本结论为静态阅读得出，未运行代码验证；`x[order]` 形式要求 x、y 为 NumPy 数组（数据集按手册用 `np.vstack`/`np.hstack` 构造，满足该前提）。修复后每个 epoch 重新调用该函数即可获得手册要求的每轮重排，批次覆盖全部样本且不重复。PATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"    x_order = rng.permutation(len(x))\\n    y_order = rng.permutation(len(y))\\n    for start in range(0, len(x), batch_size):\\n        end = start + batch_size\\n        yield x[x_order[start:end]], y[y_order[start:end]]\",\"after\":\"    order = rng.permutation(len(x))\\n    x_shuffled, y_shuffled = x[order], y[order]\\n    for start in range(0, len(x), batch_size):\\n        end = start + batch_size\\n        yield x_shuffled[start:end], y_shuffled[start:end]\"}]}",
+      "summary": "本批仅包含 solution.py 的 mini-batch 生成器函数（6 行，未截断），职责是按 batch_size 产生 (X_batch, y_batch) 数据流。接口为 batches(x, y, batch_size, rng)，依赖传入的 NumPy 随机数生成器 rng 做置换。关键数据流：先置换索引，再按 range(0, len(x), batch_size) 切片，末尾批次自然小于 batch_size，覆盖全部样本。核心缺陷是 X 与 y 使用了两个独立置换，破坏特征-标签配对，这是「启用打乱后变差」的直接原因；已给出单索引的最小修复。待其他批确认的问题：训练循环是否在每个 epoch 重新创建生成器（决定每轮是否真正重排）；w、b 的初始化与传入形状（x 的列数是否与 w 一致）；批量梯度是否取平均，以便判断与 Adam 更新中的尺度是否一致。",
+      "findings": [
+        {
+          "file": "solution.py",
+          "lineStart": 2,
+          "lineEnd": 6,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "X 与 y 使用独立随机置换，特征与标签配对被打乱",
+          "detail": "第 2–3 行分别对 len(x)、len(y) 调用 rng.permutation 得到两个不同的索引序列，第 6 行用 x_order 切 x、用 y_order 切 y，导致每个 batch 内特征与标签不对应，等价于给标签加随机噪声。样本数相同时不会抛异常，属于静默错误，表现为启用 Shuffle 后 loss 下降困难或震荡、分类效果显著变差。",
+          "suggestion": "只生成一次置换索引 order，先用 x[order]、y[order] 同步重排，再按 start:end 切片，保证每批特征与标签一一对应。"
+        },
+        {
+          "file": "solution.py",
+          "lineStart": 1,
+          "lineEnd": 2,
+          "severity": "中",
+          "category": "手册偏差",
+          "title": "打乱发生在生成器函数体内，每轮是否重排取决于调用位置",
+          "detail": "手册要求每个 epoch 开始前重新打乱。此处置换在生成器首次迭代时执行，只有在每个 epoch 重新调用 batches(...) 时才会重排；若训练循环在 epoch 外创建一次生成器反复使用，则既无法二次迭代也不会每轮重排，与手册不符。当前未提供训练循环代码，无法确认实际调用方式。",
+          "suggestion": "在每个 epoch 的循环体内重新调用 batches(x, y, batch_size, rng)，并在报告中说明打乱时机；若希望函数自带保障，可让函数返回列表或接受 epoch 种子参数。"
+        },
+        {
+          "file": "solution.py",
+          "lineStart": 5,
+          "lineEnd": 6,
+          "severity": "低",
+          "category": "运行风险",
+          "title": "切片形式隐含要求 x、y 为 NumPy 数组",
+          "detail": "修复后的 x[order] / 当前的 x[x_order] 均依赖数组花式索引；若传入 Python list 会抛出类型错误。按手册用 np.vstack/np.hstack 构造数据时可满足，但函数本身未做类型或长度一致性校验。",
+          "suggestion": "在函数入口可用一行断言检查 len(x) == len(y)，必要时 np.asarray 转换，避免传入非数组时出现难以定位的错误。"
+        }
+      ],
+      "planAlignment": "当前代码仅覆盖「任务一：实现 mini-batch 数据生成器」。打乱思路符合手册要求，但独立置换导致样本-标签配对错误，违背了该步骤验收中「批次覆盖全部样本且不重复」所隐含的配对正确性；同时因为标签错位，后续前向传播、梯度、Adam 更新与 loss 曲线分析都会建立在错误数据流上，属于需在进入任务二前修复的阻断性问题。其余步骤（矩阵化梯度、Adam 偏差修正、epochs=20/100 与 batch_size=1/32 四组配置、三类可视化）的代码尚未提供，无法评估；本函数使用外部注入的 rng，未绑定全局种子，需在训练入口确认使用与数据集一致的随机源，以保证手册要求的可复现性。"
+    },
+    "createdAt": "2026-12-07T11:29:57.614Z"
+  },
+  "stage": "已取得分析"
+}

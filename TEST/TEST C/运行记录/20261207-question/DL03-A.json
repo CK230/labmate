@@ -1,0 +1,57 @@
+{
+  "id": "DL03-A",
+  "type": "手册细节",
+  "domain": "深度学习",
+  "payload": {
+    "kind": "question",
+    "question": "翻译部分的 cmn.txt 前两列分别是什么、哪列是模型输入？初步翻译展示和固定测试集的展示分别至少几组？测试集按什么级别算 BLEU？"
+  },
+  "order": [
+    "rag",
+    "noRag"
+  ],
+  "result": {
+    "rag": [
+      {
+        "status": 200,
+        "answer": "cmn.txt 通常以 Tab 分隔：第 1 列是英文句子，第 2 列是中文句子，后面还可能带来源/许可信息。翻译方向是中文→英文，因此模型输入是中文，即第 2 列；英文是目标/参考。依据『翻译：读取平行语料并展示样例、统计句长』，读取时只用前两列。初步翻译展示至少 5 组“中文原句/英文参考/模型翻译”对照；固定测试集展示至少 10 组翻译案例。测试集 BLEU 按语料级（corpus-level）计算，并在固定测试集上用 Greedy Decoding 的结果评估，可用 SacreBLEU 或其他标准 BLEU 实现。",
+        "elapsedMs": 3545
+      }
+    ],
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "按当前翻译实验方案，cmn.txt 每行通常为 Tab 分隔，读取时仅使用前两列：第 1 列为英文句子，第 2 列为中文句子；翻译方向是中文→英文，因此模型输入是第 2 列中文句子。初步 Greedy Decoding 展示至少 5 组“中文原句/英文参考/模型翻译”对照；固定测试集展示至少 10 组翻译案例并做错误分析。测试集 BLEU 按语料级（corpus-level）计算，使用 SacreBLEU 或其他标准 BLEU 实现。实际 cmn.txt 的列格式需以你本地文件核验为准。",
+        "elapsedMs": 2736
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "4b7e901043777409724140dd472707c941aaae1e3b9030f35de7623d055f5608",
+        "evidence": [
+          "解压后读取 cmn.txt；通常每行以 Tab 分隔，包含英文句子、中文句子及来源/许可信息。仅使用前两列，并确认翻译方向为中文 → 英文。",
+          "展示至少 10 组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象。",
+          "提交实验报告：模型结构与关键参数、Loss 曲线、BLEU 对比表、至少 10 组翻译案例及分析。",
+          "完成翻译模型训练、Greedy Decoding 推理，并通过 BLEU 和翻译实例分析模型表现。",
+          "展示至少 5 组“中文原句 / 英文参考 / 模型翻译”对照。"
+        ],
+        "userChars": 10380,
+        "modelReturned": true,
+        "modelElapsedMs": 3526
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "4b7e901043777409724140dd472707c941aaae1e3b9030f35de7623d055f5608",
+        "evidence": [],
+        "userChars": 10130,
+        "modelReturned": true,
+        "modelElapsedMs": 2736
+      }
+    ]
+  }
+}

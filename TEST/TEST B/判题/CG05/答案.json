@@ -1,0 +1,6 @@
+{
+  "file": "solution.hpp",
+  "lineStart": 9,
+  "lineEnd": 9,
+  "cause": "只有按位与非零才表明两端共享同一窗口外侧，按位或误拒所有含外点的线段。"
+}

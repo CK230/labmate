@@ -1,0 +1,332 @@
+[
+  {
+    "path": "LabMate-方案测评.xlsx",
+    "bytes": 45409,
+    "sha256": "7c8095e3f7d18659f678416ee8ac10abd83e6fd9f16ea5e36483a62be43a125d"
+  },
+  {
+    "path": "README.md",
+    "bytes": 3316,
+    "sha256": "0439b73614b99f2a9076f81bf6245a4aab133ec6eb4935e9b1078df6fec926a5"
+  },
+  {
+    "path": "全部实验得分对比.png",
+    "bytes": 500126,
+    "sha256": "e08ca60e11536fa9bb7f87edc77ea9c62440425d63e6e1d9200863ed61ba4bba"
+  },
+  {
+    "path": "原始记录/feedback.json",
+    "bytes": 3836,
+    "sha256": "85e1cd9220aa0391f9a52e047eb20cbc855cef001814d880f9ff6a330ec0af36"
+  },
+  {
+    "path": "原始记录/formal.txt",
+    "bytes": 15989,
+    "sha256": "c6d3fbc0dd6f1368bee510df4d59ea8ee4d5341a75101c5a39bf30afdc537e71"
+  },
+  {
+    "path": "原始记录/historical-cg02.json",
+    "bytes": 7019,
+    "sha256": "bfd319c9d8a619594245d2c17449bd328380635b490006ae47a26680536b2a31"
+  },
+  {
+    "path": "原始记录/labmate-evaluation.sqlite",
+    "bytes": 3846144,
+    "sha256": "0d9e8561be1743fc42bc1bd77dde3d3630260e664f6e276665a8ef3cf12bd8c1"
+  },
+  {
+    "path": "原始记录/manuals.json",
+    "bytes": 176836,
+    "sha256": "637c1f517596b15fc201d2640e1ba68902de18c695ef1cec88eee1728d61ba96"
+  },
+  {
+    "path": "原始记录/pilot.txt",
+    "bytes": 2981,
+    "sha256": "b16b485cd2ad2c5f5b6365acc1294213f2dceb5c36a77c5e0a4b5ca48542fd7c"
+  },
+  {
+    "path": "原始记录/rubrics.json",
+    "bytes": 43615,
+    "sha256": "b9ad47f14523336a74e09e9f74f9c4dc8c850c174d1889e47d4825a0b17c90bd"
+  },
+  {
+    "path": "原始记录/runs/CG02.json",
+    "bytes": 95766,
+    "sha256": "e2aa93873c53bec815fc2c77877a1ffd4aaaefcdfe2e1b3c023f278bb6e1e014"
+  },
+  {
+    "path": "原始记录/runs/CG03.json",
+    "bytes": 100024,
+    "sha256": "c7e62aa041cfa5a680129647a291ee802b7e69e2c6a8abe0d743080495ce27dd"
+  },
+  {
+    "path": "原始记录/runs/CG04.json",
+    "bytes": 114969,
+    "sha256": "4dfd62cf86eb32faf0981c65627d43d3d2d9deb5ab7993d208eba41e22a86dc4"
+  },
+  {
+    "path": "原始记录/runs/CG05.json",
+    "bytes": 116949,
+    "sha256": "9f3972179a1dac6734a64289fa7f7ec2dd7d8f3f53661418f7f060d135be2e5b"
+  },
+  {
+    "path": "原始记录/runs/CG06.json",
+    "bytes": 116251,
+    "sha256": "0033ff5c0caec2c27617eac36e727c7104f8355e3c8cc85444eb8070c87a1065"
+  },
+  {
+    "path": "原始记录/runs/CG07.json",
+    "bytes": 137134,
+    "sha256": "620e182a8e8349ac42bb960773bb0223815bf5bfa08798755bb0cd078a61c427"
+  },
+  {
+    "path": "原始记录/runs/CG08.json",
+    "bytes": 138825,
+    "sha256": "985cf2c2b41355d1bb576c0d98032026a9704994bf35f2ac0eae2096f365f5b2"
+  },
+  {
+    "path": "原始记录/runs/DL01.json",
+    "bytes": 125537,
+    "sha256": "f040f5aa77846c4e567e9fd1515bbd88e1b1832a064df072929827971202ba9a"
+  },
+  {
+    "path": "原始记录/runs/DL02.json",
+    "bytes": 85362,
+    "sha256": "4ad731240eb52a432af3710c732ae786f3bfc9c93d22a4740e63e3dc0fc1d3a7"
+  },
+  {
+    "path": "原始记录/runs/DL03.json",
+    "bytes": 131801,
+    "sha256": "43dea3b842c4f9b0dccffb502ee7642c345dfee64b13f089042e9c5e69a9a5a5"
+  },
+  {
+    "path": "原始记录/runs/DL04.json",
+    "bytes": 101601,
+    "sha256": "f03b70b3d60492441139768babda3f6692eb6f947bc49bf007bf8e04e9761dca"
+  },
+  {
+    "path": "原始记录/runs/ML01.json",
+    "bytes": 97434,
+    "sha256": "f5ff1d7d1793eb886ff92bb63124be8e66323b517928005967fea1b2b1cf8498"
+  },
+  {
+    "path": "原始记录/runs/ML03.json",
+    "bytes": 79265,
+    "sha256": "6d8594d5ea5391e7552fb4e31f07c8c7e11ca86b69e22b0907e62847e7a3624a"
+  },
+  {
+    "path": "原始记录/runs/ML04.json",
+    "bytes": 91491,
+    "sha256": "5c15adbd51f8bc12fd5e7bfb38a39ed9f4015f60c475a8f12b085eecde9b44e8"
+  },
+  {
+    "path": "原始记录/runs/ML06.json",
+    "bytes": 88739,
+    "sha256": "53c48495b6810b75cddc8dad68c2655e6c52a0eac22ba08b3d6d1c84d265a14c"
+  },
+  {
+    "path": "原始记录/runs/ML10.json",
+    "bytes": 84963,
+    "sha256": "7d050a14ce2502b582f655e09b8a4449bc38cb2a7e4d4d1e35e2b36c3022ed90"
+  },
+  {
+    "path": "原始记录/runs/ML11.json",
+    "bytes": 88130,
+    "sha256": "6f59ff940ff2fb7b32979a1f8146c809f8afb0b948082b3c69ed4ceb53bcbd51"
+  },
+  {
+    "path": "原始记录/runs/ML12.json",
+    "bytes": 104868,
+    "sha256": "cff276e889fb31f812daaa689f2a797c7fb1e2c4677c2622466b9b31e3f3bf18"
+  },
+  {
+    "path": "原始记录/scores.json",
+    "bytes": 52393,
+    "sha256": "c48b1ee2ea26a9d3e1bd349856f5dab51dff2cd07d7e0feea150acfd8d585989"
+  },
+  {
+    "path": "原始记录/style-final.json",
+    "bytes": 2676,
+    "sha256": "01d639da8ab762e1f9b09797b116f69045d5c81c190afe3fb14e9995a195e498"
+  },
+  {
+    "path": "原始记录/workbook.log",
+    "bytes": 1337,
+    "sha256": "bab74bbac04c4ce42be508c608e921b3d5df2a1964a5a478e2d9752a7882cfc5"
+  },
+  {
+    "path": "实验手册/CNN_实验课作业.docx",
+    "bytes": 28872,
+    "sha256": "602d0390648f64855a53f914cfecdb8f0f5aac32a24b214720146be9d2cecdb4"
+  },
+  {
+    "path": "实验手册/实验五_直线裁剪算法.pdf",
+    "bytes": 719587,
+    "sha256": "cb75f9b3a97100c43512b6271a0667284449870cd749c7ad47ec9cb6cb6002c2"
+  },
+  {
+    "path": "实验手册/机器学习上机实验01：数据集构建与近邻分类初探.pdf",
+    "bytes": 244014,
+    "sha256": "397a6ae279efb1ca15dc72d2b9d6b26bbec831e5be9210f5d44e1339449db223"
+  },
+  {
+    "path": "实验手册/机器学习上机实验03：概率密度估计与高斯混合模型.pdf",
+    "bytes": 318696,
+    "sha256": "067b62bf6e05417b6acaa9eddad33162562a3979bc3225f0a05e104c2f070017"
+  },
+  {
+    "path": "实验手册/机器学习上机实验04：线性回归-1.pdf",
+    "bytes": 289301,
+    "sha256": "08b71d7f7f5badf1d7a1f267790483f4e4b7585a7c8739fd55fda78652541875"
+  },
+  {
+    "path": "实验手册/机器学习上机实验06：线性回归-3.pdf",
+    "bytes": 248282,
+    "sha256": "2dacf67e232aded427272668b5875b92dbd7b4340620021a64f135fceaecfccd"
+  },
+  {
+    "path": "实验手册/机器学习上机实验10：梯度下降-2.pdf",
+    "bytes": 275435,
+    "sha256": "41a6f2a7dddbb533c9532a163b4665263022713bdb3752130679a41690210b80"
+  },
+  {
+    "path": "实验手册/机器学习上机实验11：神经网络-1.pdf",
+    "bytes": 307756,
+    "sha256": "a4432ca118ad080509851dc2949bb1038b5fe5bcdedc0b00198d44a822045977"
+  },
+  {
+    "path": "实验手册/机器学习上机实验12：神经网络-2.pdf",
+    "bytes": 415592,
+    "sha256": "fa2d3f14eeb205b968c5daa9b48499c1a8fa6e8bbcfaf96b344160f59f43318f"
+  },
+  {
+    "path": "实验手册/深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+    "bytes": 33802,
+    "sha256": "69b29f8d4116db9d2823504436e7f1ab37ea79786f8c9c0af926bbc2e4bf4036"
+  },
+  {
+    "path": "实验手册/深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+    "bytes": 32399,
+    "sha256": "b2f327b076cefcab1ace82697b265c57b7fb58cea9463534b1d1e48f1ccbc731"
+  },
+  {
+    "path": "实验手册/深度学习实验_Transformer_文本情感分类.docx",
+    "bytes": 34151,
+    "sha256": "7d88425576901d093cccef61f4664322860701fd84a9c545f96229955b00816e"
+  },
+  {
+    "path": "实验手册/计算机图形学实验七_二维图形几何变换.pdf",
+    "bytes": 223265,
+    "sha256": "a70bd439c0aed35cf8da7e8fffb2ee0b6430658293adaa7c17bf849612c551ad"
+  },
+  {
+    "path": "实验手册/计算机图形学实验三_多边形扫描转换与填充.pdf",
+    "bytes": 357267,
+    "sha256": "bb9b6e51023731e86a1e1de42a1873c1a707c81df75f67e0abd3385ff380b1cd"
+  },
+  {
+    "path": "实验手册/计算机图形学实验二_中点法_Bresenham画直线.docx",
+    "bytes": 76552,
+    "sha256": "a22edd625a9c7523690e1d826788f1b4290fada747689b61ce8d1c494d4a8cb6"
+  },
+  {
+    "path": "实验手册/计算机图形学实验八_三维图形几何变换.pdf",
+    "bytes": 369791,
+    "sha256": "8df6f232311846599fa73d862a2bb785db21e413f007e93ca6c1fe8bf858c68e"
+  },
+  {
+    "path": "实验手册/计算机图形学实验六_Z-Buffer消隐算法.pdf",
+    "bytes": 313103,
+    "sha256": "dc51dca322b3f9eaca2f606e60fd779bb4c3d2c774fa6132b52e42ba65aaff4b"
+  },
+  {
+    "path": "实验手册/计算机图形学实验四_光栅图形反走样.pdf",
+    "bytes": 440965,
+    "sha256": "5d427224b0d6170b20237220e6e2ccb263c8c92ec24f5d5454da5f690a2f017b"
+  },
+  {
+    "path": "最终统计.json",
+    "bytes": 4453,
+    "sha256": "76dad383a21a7e581caf5887e3dbe8cf5936520190ef74e8b04fedb18b3629c2"
+  },
+  {
+    "path": "最终评测报告.pdf",
+    "bytes": 6547,
+    "sha256": "0d61c7a225a5583bff20907d79de14a1cb5857c6960c81a0f9802fdd9440f73f"
+  },
+  {
+    "path": "正式评测结果.png",
+    "bytes": 132487,
+    "sha256": "507ddf7be259efefeaf2866f8cb2d771fcfd4883a92d126f9f8ca5e5a71dc0f9"
+  },
+  {
+    "path": "测评样本覆盖.png",
+    "bytes": 93323,
+    "sha256": "2ddec3a429ee1ffc698e84c224818f6ccd22afc1b20818179b0600c626825416"
+  },
+  {
+    "path": "测评记录.json",
+    "bytes": 2115398,
+    "sha256": "eefec8ed203fffce85a725d7af6ae902bc4072ce089d16b8f7fcd7fff49aa3a7"
+  },
+  {
+    "path": "脚本/complete-scores.mjs",
+    "bytes": 2562,
+    "sha256": "c88173f7e9510f5fd562c50db2b53fc4257151a7b3d629c11726b1641e5280fe"
+  },
+  {
+    "path": "脚本/coverage.py",
+    "bytes": 2863,
+    "sha256": "cfbc99bb4c97a85b5037c7c88f263849db292d1b877c55fc4fe0823d0ba8fd88"
+  },
+  {
+    "path": "脚本/lock.mjs",
+    "bytes": 1639,
+    "sha256": "c5861ea38447206381d249ba2c2e6831148735237d74f894bedc5e38cb7ca5f2"
+  },
+  {
+    "path": "脚本/partial-scores.mjs",
+    "bytes": 2987,
+    "sha256": "bb3f9b2710651f743fbb0628f6ae3ed933701f6728c11b3e1ab6a90a6174686e"
+  },
+  {
+    "path": "脚本/redesign.py",
+    "bytes": 6261,
+    "sha256": "d693f5f60912cf0c7fb9f25b6cc28f342e740a2804f81f0b5ab8e8ee2a9216e3"
+  },
+  {
+    "path": "脚本/report.py",
+    "bytes": 4766,
+    "sha256": "efedbe68e2a78399302910d2d59fc403c83a42b7c8496d59ddeb8ebc57baa145"
+  },
+  {
+    "path": "脚本/results.py",
+    "bytes": 3944,
+    "sha256": "c663c757f15143b8a86a5e15f7b36fd3c493f80d49827b73111fe4a6c7ee19ce"
+  },
+  {
+    "path": "脚本/run.mjs",
+    "bytes": 7021,
+    "sha256": "f8e5920773b3d082df7a370ad1bc676b4856c6addfdcc2956cd6682018b825ac"
+  },
+  {
+    "path": "脚本/workbook.mjs",
+    "bytes": 21035,
+    "sha256": "1f25cdd6f21830c6edcd61afa839a6f6e02c7736caa01ab0fab6c4c0d6f45511"
+  },
+  {
+    "path": "评测图表.pdf",
+    "bytes": 134106,
+    "sha256": "00ea9a5194e36804acedc367bd344e3aba95b8e7f19106bd6ec941045355bda8"
+  },
+  {
+    "path": "评测结果总览.png",
+    "bytes": 427460,
+    "sha256": "0bd058648941831d2f2ae8d096ccf55d0c13f7754a8fef8bf1d3e54466324033"
+  },
+  {
+    "path": "逐实验得分.csv",
+    "bytes": 1412,
+    "sha256": "d3f985a7ffc9a4e971b0d0b58b5b31cc58583a573a85442be866cdb7893fb9aa"
+  }
+]

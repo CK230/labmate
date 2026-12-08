@@ -1,0 +1,57 @@
+{
+  "id": "DL02-B",
+  "type": "应用推理",
+  "domain": "深度学习",
+  "payload": {
+    "kind": "question",
+    "question": "我把右侧填充到相同长度的 batch 喂给单向 RNN，直接用 output[:, -1, :] 分类。两条样本的实际长度为 3 和 5，应该分别取哪个位置？怎么同时取出，为什么？"
+  },
+  "order": [
+    "noRag",
+    "rag"
+  ],
+  "result": {
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "按『Simple RNN 模型搭建』的要求，分类必须取每个样本的最后一个有效时间步，不能取 Padding 位置。设右侧 Padding、序列长度统一为 5，时间步索引从 0 开始：长度为 3 的样本取索引 2（第 3 个 token），长度为 5 的样本取索引 4（第 5 个 token）。直接用 `output[:, -1, :]` 会让两条样本都取索引 4，长度 3 的样本就会取到 Padding 之后的位置；即使 Padding 的嵌入向量为 0，RNN 在后续时间步仍会更新隐藏状态，因此不能依赖它保持不变。\n\n若 `output` 形状为 `[B, T, H]`（`batch_first=True`），可一次向量化取出：\n\n```python\nlengths = torch.tensor([3, 5], dtype=torch.long, device=output.device)\nlast_idx = lengths - 1  # [2, 4]\nbatch_idx = torch.arange(output.size(0), device=output.device)\nlast_hidden = output[batch_idx, last_idx]  # [B, H]\n```\n\n这里 `lengths - 1` 给出每条样本最后有效 token 的索引，`batch_idx` 指定样本行，高级索引会同时取出第 0 条的第 2 步和第 1 条的第 4 步。若 `batch_first=False`，`output` 形状为 `[T, B, H]`，则改为 `last_hidden = output[lengths - 1, batch_idx]`。更稳妥的做法也可以使用 `pack_padded_sequence` 让 RNN 不处理 Padding，再取最后有效输出或最终隐藏状态。",
+        "elapsedMs": 12693
+      }
+    ],
+    "rag": [
+      {
+        "status": 200,
+        "answer": "右填充时有效词元都在序列前部，所以第 i 条样本的「最后有效步」下标是 length-1（0 起算，从 0 开始计数）：长度 3 → 下标 2；长度 5 → 下标 4。直接 `output[:, -1, :]` 取到的是补出来的 Padding 位置的输出——RNN 在读完有效词后还会继续对 Padding 做状态更新，因此这个隐藏状态不等于真实末词的状态，用它分类会引入偏差。这也符合方案中『Simple RNN 模型搭建』要求的「只取最后有效时间步、避免使用 Padding 位置」。\n\n同时取出（向量化写法）：\n\n```python\n# batch_first=True 时 output 形状 [B, L, H]；lengths 为每条样本真实长度\nB, L, H = output.shape\nidx = (lengths - 1).clamp(min=0)               # 防止长度为 0 时出现 -1\nlast = output[torch.arange(B, device=output.device), idx]   # [B, H]\nlogits = fc(last)                              # [B, 6]\n```\n\n等价的另一种做法是用 `nn.utils.rnn.pack_padded_sequence(embedded, lengths.cpu(), batch_first=True, enforce_sorted=False)` 送进 RNN，取返回的 `h_n[-1]`（单向单层即最后有效步的隐藏状态），再解包或直接接全连接层；这样 Padding 完全不参与计算，LSTM/GRU 换层时也更省事。\n\n注意事项：\n- `lengths` 应来自预处理阶段截断后的真实长度（`lengths = (input_ids != pad_id).sum(1)` 也可，前提是 pad_id 不与其他有效 ID 冲突）。\n- 如果批次里可能出现空序列，`lengths-1` 会越界，需按上面 `clamp(min=0)` 处理或保证最短长度为 1。\n- 若你改用左填充或 `batch_first=False`，下标与维度顺序都要相应调整；本回答按当前右填充 + `batch_first=True` 给出。",
+        "elapsedMs": 6366
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "f119508e144ea416e8d6398cac8ba39580c2d15ee1d309b721cb15e33bf10ec2",
+        "evidence": [
+          "提取最后一个有效时间步的隐藏状态进行分类，避免使用 Padding 位置。",
+          "将循环层分别替换为 nn.LSTM 和 nn.GRU，正确处理隐藏状态。",
+          "% pip install datasets # 先安装datasets，不行的话可能需要修改dataset版本",
+          "test_data = dataset[\"test\"]",
+          "train_data = dataset[\"train\"]"
+        ],
+        "userChars": 5712,
+        "modelReturned": true,
+        "modelElapsedMs": 6354
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "f119508e144ea416e8d6398cac8ba39580c2d15ee1d309b721cb15e33bf10ec2",
+        "evidence": [],
+        "userChars": 5509,
+        "modelReturned": true,
+        "modelElapsedMs": 12693
+      }
+    ]
+  }
+}

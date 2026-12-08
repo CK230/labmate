@@ -1,0 +1,372 @@
+{
+  "id": "P-CG04",
+  "title": "P-CG04 反走样覆盖率",
+  "group": "pilot",
+  "domain": "计算机图形学",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:27:23.046Z",
+      "status": 200,
+      "response": {
+        "id": "d579c1f8-1b68-4edf-b3df-e83a41638229",
+        "name": "计算机图形学实验四_光栅图形反走样.pdf",
+        "sections": 7,
+        "chunks": 14
+      },
+      "request": {
+        "file": "计算机图形学实验四_光栅图形反走样.pdf",
+        "bytes": 440965,
+        "sha256": "5d427224b0d6170b20237220e6e2ccb263c8c92ec24f5d5454da5f690a2f017b",
+        "mime": "application/pdf"
+      },
+      "elapsedMs": 1121
+    },
+    "manualId": "d579c1f8-1b68-4edf-b3df-e83a41638229"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:27:24.173Z",
+      "status": 200,
+      "response": {
+        "id": "f6b57891-e13e-4c32-9855-2405a453b3b0",
+        "title": "P-CG04 反走样覆盖率",
+        "manualId": "d579c1f8-1b68-4edf-b3df-e83a41638229",
+        "manualName": "计算机图形学实验四_光栅图形反走样.pdf",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:27:56.280Z",
+        "updatedAt": "2026-12-07T11:27:56.280Z",
+        "courses": [],
+        "plan": {
+          "goal": "在给定 OpenGL/freeglut 程序框架中完成 singleSample() 与 supersample4x()，用相同的理想直线参数生成左侧单次采样走样图像和右侧 4×4 子像素高分辨率采样反走样图像，并完成测试、截图、源码与报告提交。",
+          "prerequisites": [
+            "当前环境为 macOS、C++17、Apple clang version 21.0.0 (clang-2100.4.1.1)，且为无窗口算法验收；手册原始环境为 Visual Studio 2022 及更新版本 + freeglut（NuGet 环境），macOS 下 freeglut/OpenGL 的等价安装与工程配置方式手册未提供，具体方法无法确定，需自行保证工程可编译。",
+            "已具备实验一、实验二可运行的 OpenGL + freeglut 工程；手册建议复制已有项目并改名为 OpenGLAntialiasing 后替换 main.cpp，或新建 C++ 空项目、平台 x64、通过 NuGet 安装课程统一 freeglut 包、子系统保持控制台。",
+            "程序框架中的 pointSegmentDistance()、covered()、drawImage()、display()、init()、main() 已提供；核心任务是完成 singleSample() 和 supersample4x()。",
+            "逻辑图像参数为 W=220、H=180、S=4、SCALE=2；窗口建议 1000×520；左右图像偏移分别为 40.0f 和 520.0f；投影范围为 gluOrtho2D(0.0, 1000.0, 0.0, 520.0)。",
+            "理想直线按宽度约为 1 个目标像素处理，covered() 使用点到线段最短距离不大于 0.5f 作为覆盖判定。",
+            "若采用无窗口算法验收，可从两个采样函数得到的 imgSingle、imgAA 数值结果进行检查；手册未规定无窗口测试接口或测试驱动方式，具体验收驱动无法确定，但验收重点仍是两个采样函数的覆盖判定与灰度计算是否正确。",
+            "手册中的 WinMain 链接错误与 NuGet 头文件问题属于 Windows/Visual Studio 环境排查内容；macOS 下不适用，若出现等价编译或头文件问题需按当前环境处理，手册未提供 macOS 具体依据。"
+          ],
+          "steps": [
+            {
+              "id": "49dc75ec-412f-4895-9302-dcd0d3e32607",
+              "title": "准备 OpenGLAntialiasing 工程",
+              "instruction": "复制实验一或实验二中已能运行的 OpenGL + freeglut 工程，改名为 OpenGLAntialiasing，并替换 main.cpp 内容；若新建项目，按手册创建 C++ 空项目，平台选择 x64，通过 NuGet 安装课程统一 freeglut 包，项目子系统保持控制台（/SUBSYSTEM:CONSOLE）。当前 macOS 环境需使用等价的 freeglut/OpenGL 工程配置，具体配置手册未给出。",
+              "check": "工程具备可编译的 OpenGL + freeglut 环境，main.cpp 使用实验四框架；若不在 Visual Studio/Windows 环境，应确认当前环境存在可用的等价 freeglut/OpenGL 开发配置，具体方式无法由手册确定。"
+            },
+            {
+              "id": "59ccf4cb-7282-4347-b890-a059bdb0c876",
+              "title": "核对程序框架参数与显示布局",
+              "instruction": "保留并核对框架中的常量与布局：W=220、H=180、S=4、SCALE=2；imgSingle 和 imgAA 均为 W*H 的 float 图像；初始直线端点为 x0=20.0f、y0=30.0f、x1=200.0f、y1=130.0f；display() 中左侧绘制 imgSingle、偏移 40.0f，右侧绘制 imgAA、偏移 520.0f；init() 清屏色为黑色，投影使用 gluOrtho2D(0.0, 1000.0, 0.0, 520.0)；窗口位置 100,100、大小 1000×520，窗口标题为 Aliasing and 4x4 Supersampling。",
+              "check": "窗口坐标范围、左右偏移、逻辑图像尺寸和放大倍数一致；逻辑像素经 SCALE=2 放大后落在窗口可视范围内，左右两幅图使用完全相同的直线端点。"
+            },
+            {
+              "id": "cbf3adfc-209d-4d3b-ab59-d9d12d20d66e",
+              "title": "实现 singleSample() 单次采样",
+              "instruction": "遍历每个目标像素 (x,y)，只检查像素中心一次：px=x+0.5f，py=y+0.5f；若 covered(px,py) 为真，则 imgSingle[y*W+x]=1.0f，否则为 0.0f。不得在单次采样中产生中间灰度。",
+              "check": "imgSingle 中每个目标像素只使用一次中心采样，结果只能为 0.0f 或 1.0f；采样坐标使用像素中心而非整数角点。"
+            },
+            {
+              "id": "471bde98-00b9-4657-b6b4-01ba760378ae",
+              "title": "实现 supersample4x() 4×4 高分辨率采样",
+              "instruction": "遍历每个目标像素 (x,y)，对 sy=0..S-1、sx=0..S-1 共 16 个子像素中心采样：px=x+(sx+0.5f)/S，py=y+(sy+0.5f)/S；若 covered(px,py) 为真则 hit 加 1；最终 imgAA[y*W+x]=float(hit)/float(S*S)，即 hit/16.0f。",
+              "check": "每个目标像素确实进行 16 次覆盖测试；子像素坐标使用 (sx+0.5)/S 和 (sy+0.5)/S，而非整数位置；imgAA 能取 0、1/16、…、1 等灰度值，而不是只取 0 或 1。"
+            },
+            {
+              "id": "0620818d-2906-4ad7-99e7-9df7762375c1",
+              "title": "保持几何覆盖判定函数",
+              "instruction": "沿用框架中的 pointSegmentDistance()：计算线段方向向量、投影参数 t 并限制在 [0,1]，求采样点到线段最近点的距离；covered() 中继续使用 pointSegmentDistance(px,py,x0,y0,x1,y1) <= 0.5f，把理想直线视为宽度约为 1 个目标像素的线段。不要开启或调用其他反走样机制。",
+              "check": "距离函数包含投影参数截断和最近点计算；covered() 的宽度阈值仍为 0.5f；单次采样与 4×4 采样共用同一 covered() 判定。"
+            },
+            {
+              "id": "5396a217-9a5c-4028-8f22-eab6c947c47a",
+              "title": "编译运行并检查初始对比结果",
+              "instruction": "编译并运行程序，使用初始端点 (20,30)-(200,130)。左侧应显示单次采样得到的走样直线，边缘有明显阶梯；右侧应显示 4×4 子像素采样得到的反走样直线，边界出现灰度过渡。两侧使用相同直线参数，仅采样数量不同。",
+              "check": "窗口同时显示左右两幅结果；左侧为二值亮度、锯齿明显；右侧具有多级灰度过渡；没有用 GL_LINES 或现成抗锯齿接口替代采样算法。"
+            },
+            {
+              "id": "19f76b3a-02cb-49dd-aa29-3ac9140ec9c9",
+              "title": "更换直线端点进行斜率测试并保存截图",
+              "instruction": "至少更换两组直线端点，确认斜率变化后两个采样函数仍正确显示；可使用建议数据 (20,40)-(200,100) 观察较小斜率的长锯齿，使用 (30,20)-(170,160) 观察接近 45° 时的边缘灰度。每次左右两图必须使用相同端点，仅改变每个目标像素的采样数量。保存一张能够清楚对比单次采样与 4×4 高分辨率采样结果的截图，截图中应同时包含左右两幅结果。",
+              "check": "除初始端点外至少完成两组端点测试，合计至少三组数据；各组左右两图端点一致且显示正确；至少保存一张同时显示左右结果的清晰对比截图。"
+            },
+            {
+              "id": "b0f31983-9d60-4fab-8376-f474ed3fb466",
+              "title": "检查实验限制与算法来源",
+              "instruction": "检查代码中不得直接调用 GL_LINES 或 OpenGL 自带抗锯齿功能代替采样算法；不得开启 GL_LINE_SMOOTH、MSAA 等现成反走样功能；最终灰度必须由程序自行统计 4×4 子像素覆盖数量并计算 hit/16.0f 得到。",
+              "check": "代码中没有用现成直线绘制或现成反走样接口替代本实验算法；imgAA 的灰度来源可追溯到 supersample4x() 的覆盖统计；渲染部分仅负责显示计算出的像素亮度。"
+            },
+            {
+              "id": "8b02ada4-e4fb-43f7-9229-72948a13880c",
+              "title": "整理提交物与实验报告",
+              "instruction": "提交完整源代码工程或 main.cpp，保证在实验规定环境下能够编译运行；提交运行结果截图，截图中应同时显示单次采样与 4×4 高分辨率采样结果；在实验报告中用 3～5 句话解释为什么单次采样会出现锯齿，以及为什么增加子像素采样后边界会更平滑；代码应具有必要注释。",
+              "check": "提交物包含源码或 main.cpp、对比截图和实验报告；报告解释覆盖连续几何离散化、有限采样点导致边界信息损失、子像素覆盖比例产生灰度过渡等内容；代码注释充分且未调用禁用接口。"
+            },
+            {
+              "id": "ce08f607-ca50-4fd0-97d9-29cbe0d228a4",
+              "title": "按常见问题排查",
+              "instruction": "若两侧结果几乎没有区别，检查 supersample4x() 是否真的对 16 个子像素分别采样，并确认最终亮度使用 hit/16.0f 而不是只取 0 或 1；若反走样直线整体过暗或过细，检查 covered() 的宽度阈值是否仍为 0.5f，子像素坐标是否使用 (sx+0.5)/S、(sy+0.5)/S；若程序运行很慢，保持较小的逻辑图像尺寸，不把 W、H 设置为实际屏幕分辨率；若程序能运行但看不到图像，检查 gluOrtho2D() 坐标范围、drawImage() 偏移量和逻辑像素是否落在窗口内；若出现 WinMain 链接错误或 freeglut 头文件找不到，按手册在 Windows/Visual Studio 中检查项目子系统和 NuGet 包，macOS 下对应问题需按当前环境处理，手册未提供 macOS 具体依据。",
+              "check": "针对出现的现象逐项定位并修正；不得通过开启 GL_LINE_SMOOTH、MSAA 或改用 GL_LINES 绕过采样算法问题。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "singleSample() 对每个目标像素只检查中心一次，imgSingle 结果只能为 0.0f 或 1.0f。",
+            "supersample4x() 对每个目标像素使用 4×4 共 16 个子像素中心采样，并按 hit/16.0f 写入 imgAA，形成多级灰度。",
+            "单次采样和 4×4 高分辨率采样使用完全相同的理想直线端点；同一窗口中左侧显示走样结果，右侧显示反走样结果。",
+            "至少更换两组直线端点进行测试，确认不同斜率下程序仍能正确显示，并保存一张同时显示两种结果的清晰截图。",
+            "程序在实验规定环境下能够编译运行；提交完整源码工程或 main.cpp，代码具有必要注释。",
+            "不得直接调用 GL_LINES 或 OpenGL 自带抗锯齿功能代替采样算法，不得开启 GL_LINE_SMOOTH、MSAA 等现成反走样功能；最终灰度由学生自行统计子像素覆盖数量并计算。",
+            "实验报告用 3～5 句话解释单次采样产生锯齿的原因，以及增加子像素采样后边界更平滑的原因。",
+            "显示参数与框架一致：W=220、H=180、S=4、SCALE=2，窗口约 1000×520，左右偏移 40.0f 与 520.0f，投影范围 0..1000 与 0..520，covered() 宽度阈值为 0.5f。"
+          ],
+          "pitfalls": [
+            "两侧结果几乎没有区别：可能是 supersample4x() 没有真正对 16 个子像素分别采样，或最终亮度只取 0/1 而没有使用 hit/16.0f。",
+            "反走样直线整体过暗或过细：可能是 covered() 的宽度阈值不再是 0.5f，或子像素坐标错误地使用整数位置而非 (sx+0.5)/S、(sy+0.5)/S。",
+            "程序运行很慢：S=4 时每个目标像素需要 16 次覆盖测试，计算量是单次采样的 16 倍；应保持较小逻辑图像尺寸，不把 W、H 设置为实际屏幕分辨率。",
+            "程序能够运行但看不到图像：检查 gluOrtho2D() 坐标范围、drawImage() 的偏移量，以及逻辑像素经 SCALE 放大后是否落在窗口内。",
+            "出现 WinMain 链接错误或 freeglut 头文件找不到：手册要求在 Windows/Visual Studio 中检查项目子系统是否为控制台、NuGet freeglut 包是否正确；macOS 下该 Windows 排查项不适用，手册未提供 macOS 具体配置依据。",
+            "违反实验限制：直接调用 GL_LINES 或开启 GL_LINE_SMOOTH、MSAA 等现成反走样功能，或没有自行统计子像素覆盖数量来计算最终灰度。",
+            "只实现单次采样或只实现 4×4 采样，未在同一窗口中进行左右对比；或更换端点时左右两图使用了不同端点。",
+            "截图只包含一种结果，或截图不清晰，无法辨认单次采样的阶梯和 4×4 采样的灰度过渡。",
+            "无窗口算法验收时，手册未规定具体测试接口；需确保两个采样函数能独立产生 imgSingle、imgAA 的正确数值结果，具体测试驱动方式无法由手册确定。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:27:56.280Z",
+            "plan": {
+              "goal": "在给定 OpenGL/freeglut 程序框架中完成 singleSample() 与 supersample4x()，用相同的理想直线参数生成左侧单次采样走样图像和右侧 4×4 子像素高分辨率采样反走样图像，并完成测试、截图、源码与报告提交。",
+              "prerequisites": [
+                "当前环境为 macOS、C++17、Apple clang version 21.0.0 (clang-2100.4.1.1)，且为无窗口算法验收；手册原始环境为 Visual Studio 2022 及更新版本 + freeglut（NuGet 环境），macOS 下 freeglut/OpenGL 的等价安装与工程配置方式手册未提供，具体方法无法确定，需自行保证工程可编译。",
+                "已具备实验一、实验二可运行的 OpenGL + freeglut 工程；手册建议复制已有项目并改名为 OpenGLAntialiasing 后替换 main.cpp，或新建 C++ 空项目、平台 x64、通过 NuGet 安装课程统一 freeglut 包、子系统保持控制台。",
+                "程序框架中的 pointSegmentDistance()、covered()、drawImage()、display()、init()、main() 已提供；核心任务是完成 singleSample() 和 supersample4x()。",
+                "逻辑图像参数为 W=220、H=180、S=4、SCALE=2；窗口建议 1000×520；左右图像偏移分别为 40.0f 和 520.0f；投影范围为 gluOrtho2D(0.0, 1000.0, 0.0, 520.0)。",
+                "理想直线按宽度约为 1 个目标像素处理，covered() 使用点到线段最短距离不大于 0.5f 作为覆盖判定。",
+                "若采用无窗口算法验收，可从两个采样函数得到的 imgSingle、imgAA 数值结果进行检查；手册未规定无窗口测试接口或测试驱动方式，具体验收驱动无法确定，但验收重点仍是两个采样函数的覆盖判定与灰度计算是否正确。",
+                "手册中的 WinMain 链接错误与 NuGet 头文件问题属于 Windows/Visual Studio 环境排查内容；macOS 下不适用，若出现等价编译或头文件问题需按当前环境处理，手册未提供 macOS 具体依据。"
+              ],
+              "steps": [
+                {
+                  "id": "49dc75ec-412f-4895-9302-dcd0d3e32607",
+                  "title": "准备 OpenGLAntialiasing 工程",
+                  "instruction": "复制实验一或实验二中已能运行的 OpenGL + freeglut 工程，改名为 OpenGLAntialiasing，并替换 main.cpp 内容；若新建项目，按手册创建 C++ 空项目，平台选择 x64，通过 NuGet 安装课程统一 freeglut 包，项目子系统保持控制台（/SUBSYSTEM:CONSOLE）。当前 macOS 环境需使用等价的 freeglut/OpenGL 工程配置，具体配置手册未给出。",
+                  "check": "工程具备可编译的 OpenGL + freeglut 环境，main.cpp 使用实验四框架；若不在 Visual Studio/Windows 环境，应确认当前环境存在可用的等价 freeglut/OpenGL 开发配置，具体方式无法由手册确定。"
+                },
+                {
+                  "id": "59ccf4cb-7282-4347-b890-a059bdb0c876",
+                  "title": "核对程序框架参数与显示布局",
+                  "instruction": "保留并核对框架中的常量与布局：W=220、H=180、S=4、SCALE=2；imgSingle 和 imgAA 均为 W*H 的 float 图像；初始直线端点为 x0=20.0f、y0=30.0f、x1=200.0f、y1=130.0f；display() 中左侧绘制 imgSingle、偏移 40.0f，右侧绘制 imgAA、偏移 520.0f；init() 清屏色为黑色，投影使用 gluOrtho2D(0.0, 1000.0, 0.0, 520.0)；窗口位置 100,100、大小 1000×520，窗口标题为 Aliasing and 4x4 Supersampling。",
+                  "check": "窗口坐标范围、左右偏移、逻辑图像尺寸和放大倍数一致；逻辑像素经 SCALE=2 放大后落在窗口可视范围内，左右两幅图使用完全相同的直线端点。"
+                },
+                {
+                  "id": "cbf3adfc-209d-4d3b-ab59-d9d12d20d66e",
+                  "title": "实现 singleSample() 单次采样",
+                  "instruction": "遍历每个目标像素 (x,y)，只检查像素中心一次：px=x+0.5f，py=y+0.5f；若 covered(px,py) 为真，则 imgSingle[y*W+x]=1.0f，否则为 0.0f。不得在单次采样中产生中间灰度。",
+                  "check": "imgSingle 中每个目标像素只使用一次中心采样，结果只能为 0.0f 或 1.0f；采样坐标使用像素中心而非整数角点。"
+                },
+                {
+                  "id": "471bde98-00b9-4657-b6b4-01ba760378ae",
+                  "title": "实现 supersample4x() 4×4 高分辨率采样",
+                  "instruction": "遍历每个目标像素 (x,y)，对 sy=0..S-1、sx=0..S-1 共 16 个子像素中心采样：px=x+(sx+0.5f)/S，py=y+(sy+0.5f)/S；若 covered(px,py) 为真则 hit 加 1；最终 imgAA[y*W+x]=float(hit)/float(S*S)，即 hit/16.0f。",
+                  "check": "每个目标像素确实进行 16 次覆盖测试；子像素坐标使用 (sx+0.5)/S 和 (sy+0.5)/S，而非整数位置；imgAA 能取 0、1/16、…、1 等灰度值，而不是只取 0 或 1。"
+                },
+                {
+                  "id": "0620818d-2906-4ad7-99e7-9df7762375c1",
+                  "title": "保持几何覆盖判定函数",
+                  "instruction": "沿用框架中的 pointSegmentDistance()：计算线段方向向量、投影参数 t 并限制在 [0,1]，求采样点到线段最近点的距离；covered() 中继续使用 pointSegmentDistance(px,py,x0,y0,x1,y1) <= 0.5f，把理想直线视为宽度约为 1 个目标像素的线段。不要开启或调用其他反走样机制。",
+                  "check": "距离函数包含投影参数截断和最近点计算；covered() 的宽度阈值仍为 0.5f；单次采样与 4×4 采样共用同一 covered() 判定。"
+                },
+                {
+                  "id": "5396a217-9a5c-4028-8f22-eab6c947c47a",
+                  "title": "编译运行并检查初始对比结果",
+                  "instruction": "编译并运行程序，使用初始端点 (20,30)-(200,130)。左侧应显示单次采样得到的走样直线，边缘有明显阶梯；右侧应显示 4×4 子像素采样得到的反走样直线，边界出现灰度过渡。两侧使用相同直线参数，仅采样数量不同。",
+                  "check": "窗口同时显示左右两幅结果；左侧为二值亮度、锯齿明显；右侧具有多级灰度过渡；没有用 GL_LINES 或现成抗锯齿接口替代采样算法。"
+                },
+                {
+                  "id": "19f76b3a-02cb-49dd-aa29-3ac9140ec9c9",
+                  "title": "更换直线端点进行斜率测试并保存截图",
+                  "instruction": "至少更换两组直线端点，确认斜率变化后两个采样函数仍正确显示；可使用建议数据 (20,40)-(200,100) 观察较小斜率的长锯齿，使用 (30,20)-(170,160) 观察接近 45° 时的边缘灰度。每次左右两图必须使用相同端点，仅改变每个目标像素的采样数量。保存一张能够清楚对比单次采样与 4×4 高分辨率采样结果的截图，截图中应同时包含左右两幅结果。",
+                  "check": "除初始端点外至少完成两组端点测试，合计至少三组数据；各组左右两图端点一致且显示正确；至少保存一张同时显示左右结果的清晰对比截图。"
+                },
+                {
+                  "id": "b0f31983-9d60-4fab-8376-f474ed3fb466",
+                  "title": "检查实验限制与算法来源",
+                  "instruction": "检查代码中不得直接调用 GL_LINES 或 OpenGL 自带抗锯齿功能代替采样算法；不得开启 GL_LINE_SMOOTH、MSAA 等现成反走样功能；最终灰度必须由程序自行统计 4×4 子像素覆盖数量并计算 hit/16.0f 得到。",
+                  "check": "代码中没有用现成直线绘制或现成反走样接口替代本实验算法；imgAA 的灰度来源可追溯到 supersample4x() 的覆盖统计；渲染部分仅负责显示计算出的像素亮度。"
+                },
+                {
+                  "id": "8b02ada4-e4fb-43f7-9229-72948a13880c",
+                  "title": "整理提交物与实验报告",
+                  "instruction": "提交完整源代码工程或 main.cpp，保证在实验规定环境下能够编译运行；提交运行结果截图，截图中应同时显示单次采样与 4×4 高分辨率采样结果；在实验报告中用 3～5 句话解释为什么单次采样会出现锯齿，以及为什么增加子像素采样后边界会更平滑；代码应具有必要注释。",
+                  "check": "提交物包含源码或 main.cpp、对比截图和实验报告；报告解释覆盖连续几何离散化、有限采样点导致边界信息损失、子像素覆盖比例产生灰度过渡等内容；代码注释充分且未调用禁用接口。"
+                },
+                {
+                  "id": "ce08f607-ca50-4fd0-97d9-29cbe0d228a4",
+                  "title": "按常见问题排查",
+                  "instruction": "若两侧结果几乎没有区别，检查 supersample4x() 是否真的对 16 个子像素分别采样，并确认最终亮度使用 hit/16.0f 而不是只取 0 或 1；若反走样直线整体过暗或过细，检查 covered() 的宽度阈值是否仍为 0.5f，子像素坐标是否使用 (sx+0.5)/S、(sy+0.5)/S；若程序运行很慢，保持较小的逻辑图像尺寸，不把 W、H 设置为实际屏幕分辨率；若程序能运行但看不到图像，检查 gluOrtho2D() 坐标范围、drawImage() 偏移量和逻辑像素是否落在窗口内；若出现 WinMain 链接错误或 freeglut 头文件找不到，按手册在 Windows/Visual Studio 中检查项目子系统和 NuGet 包，macOS 下对应问题需按当前环境处理，手册未提供 macOS 具体依据。",
+                  "check": "针对出现的现象逐项定位并修正；不得通过开启 GL_LINE_SMOOTH、MSAA 或改用 GL_LINES 绕过采样算法问题。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "singleSample() 对每个目标像素只检查中心一次，imgSingle 结果只能为 0.0f 或 1.0f。",
+                "supersample4x() 对每个目标像素使用 4×4 共 16 个子像素中心采样，并按 hit/16.0f 写入 imgAA，形成多级灰度。",
+                "单次采样和 4×4 高分辨率采样使用完全相同的理想直线端点；同一窗口中左侧显示走样结果，右侧显示反走样结果。",
+                "至少更换两组直线端点进行测试，确认不同斜率下程序仍能正确显示，并保存一张同时显示两种结果的清晰截图。",
+                "程序在实验规定环境下能够编译运行；提交完整源码工程或 main.cpp，代码具有必要注释。",
+                "不得直接调用 GL_LINES 或 OpenGL 自带抗锯齿功能代替采样算法，不得开启 GL_LINE_SMOOTH、MSAA 等现成反走样功能；最终灰度由学生自行统计子像素覆盖数量并计算。",
+                "实验报告用 3～5 句话解释单次采样产生锯齿的原因，以及增加子像素采样后边界更平滑的原因。",
+                "显示参数与框架一致：W=220、H=180、S=4、SCALE=2，窗口约 1000×520，左右偏移 40.0f 与 520.0f，投影范围 0..1000 与 0..520，covered() 宽度阈值为 0.5f。"
+              ],
+              "pitfalls": [
+                "两侧结果几乎没有区别：可能是 supersample4x() 没有真正对 16 个子像素分别采样，或最终亮度只取 0/1 而没有使用 hit/16.0f。",
+                "反走样直线整体过暗或过细：可能是 covered() 的宽度阈值不再是 0.5f，或子像素坐标错误地使用整数位置而非 (sx+0.5)/S、(sy+0.5)/S。",
+                "程序运行很慢：S=4 时每个目标像素需要 16 次覆盖测试，计算量是单次采样的 16 倍；应保持较小逻辑图像尺寸，不把 W、H 设置为实际屏幕分辨率。",
+                "程序能够运行但看不到图像：检查 gluOrtho2D() 坐标范围、drawImage() 的偏移量，以及逻辑像素经 SCALE 放大后是否落在窗口内。",
+                "出现 WinMain 链接错误或 freeglut 头文件找不到：手册要求在 Windows/Visual Studio 中检查项目子系统是否为控制台、NuGet freeglut 包是否正确；macOS 下该 Windows 排查项不适用，手册未提供 macOS 具体配置依据。",
+                "违反实验限制：直接调用 GL_LINES 或开启 GL_LINE_SMOOTH、MSAA 等现成反走样功能，或没有自行统计子像素覆盖数量来计算最终灰度。",
+                "只实现单次采样或只实现 4×4 采样，未在同一窗口中进行左右对比；或更换端点时左右两图使用了不同端点。",
+                "截图只包含一种结果，或截图不清晰，无法辨认单次采样的阶梯和 4×4 采样的灰度过渡。",
+                "无窗口算法验收时，手册未规定具体测试接口；需确保两个采样函数能独立产生 imgSingle、imgAA 的正确数值结果，具体测试驱动方式无法由手册确定。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "d579c1f8-1b68-4edf-b3df-e83a41638229",
+        "title": "P-CG04 反走样覆盖率",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "courseIds": []
+      },
+      "elapsedMs": 32109
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "f6b57891-e13e-4c32-9855-2405a453b3b0",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/f6b57891-e13e-4c32-9855-2405a453b3b0/workspace/scan",
+    "at": "2026-12-07T11:27:56.284Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-CG04/源码",
+      "files": [
+        {
+          "path": "solution.hpp",
+          "bytes": 106,
+          "language": "C++"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-CG04/源码"
+    },
+    "elapsedMs": 1
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/f6b57891-e13e-4c32-9855-2405a453b3b0/code-analyses",
+      "at": "2026-12-07T11:27:56.287Z",
+      "status": 200,
+      "response": {
+        "id": "67e7d44b-75cb-4988-b3ad-e12930aa341e",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-CG04/源码",
+        "question": "正在做反走样覆盖率。亮度有时超过 1。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.hpp",
+              "language": "C++",
+              "chars": 106,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 solution.hpp 第 4 行：coverage() 用 hits / side 计算覆盖率。按手册，4×4 采样的亮度应为 hit / (S*S)，S=4 时即 hit/16.0f；当前 side 传入 4，结果变成 hit/4，hits 最大 16 时亮度可达 4.0，因此超过 1。最小修改是把除数改为 side * side（等价于除以 16）。依据：solution.hpp 第 4 行，以及实验方案中 supersample4x() 要求 imgAA=hit/16.0f。\nPATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"    return static_cast<double>(hits) / side;\",\"after\":\"    return static_cast<double>(hits) / (side * side);\"}]}",
+          "summary": "当前 solution.hpp 只有 coverage() 一个函数，用于把子像素命中数转换为覆盖率。其除数为 side 而非 side*side，导致 4×4 采样时最大覆盖率变成 4 而不是 1。只需改这一行即可修复亮度超过 1 的问题。",
+          "findings": [
+            {
+              "file": "solution.hpp",
+              "lineStart": 4,
+              "lineEnd": 4,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "coverage() 除数用了 side，导致 4×4 覆盖率最大可到 4.0",
+              "detail": "solution.hpp 第 4 行返回 static_cast<double>(hits) / side。实验手册要求 4×4 采样的最终亮度为 hit / (S*S)，S=4 即 hit/16.0f。当前 side 传入 4 时实际计算 hit/4，hits 最大 16，结果最大 4.0，因此亮度会超过 1。",
+              "suggestion": "将除数改为 side * side，即 return static_cast<double>(hits) / (side * side);，使 4×4 时最大覆盖率为 1.0。"
+            }
+          ],
+          "planAlignment": "与『实现 supersample4x() 4×4 高分辨率采样』步骤及验收标准一致：imgAA 应按 hit/16.0f 写入，形成 0～1 的灰度；当前 coverage() 除以 side 偏离该要求，修正后符合手册。"
+        },
+        "createdAt": "2026-12-07T11:28:05.582Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-CG04/源码",
+        "question": "正在做反走样覆盖率。亮度有时超过 1。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.hpp"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 9297
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "67e7d44b-75cb-4988-b3ad-e12930aa341e",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-CG04/源码",
+    "question": "正在做反走样覆盖率。亮度有时超过 1。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.hpp",
+          "language": "C++",
+          "chars": 106,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 solution.hpp 第 4 行：coverage() 用 hits / side 计算覆盖率。按手册，4×4 采样的亮度应为 hit / (S*S)，S=4 时即 hit/16.0f；当前 side 传入 4，结果变成 hit/4，hits 最大 16 时亮度可达 4.0，因此超过 1。最小修改是把除数改为 side * side（等价于除以 16）。依据：solution.hpp 第 4 行，以及实验方案中 supersample4x() 要求 imgAA=hit/16.0f。\nPATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"    return static_cast<double>(hits) / side;\",\"after\":\"    return static_cast<double>(hits) / (side * side);\"}]}",
+      "summary": "当前 solution.hpp 只有 coverage() 一个函数，用于把子像素命中数转换为覆盖率。其除数为 side 而非 side*side，导致 4×4 采样时最大覆盖率变成 4 而不是 1。只需改这一行即可修复亮度超过 1 的问题。",
+      "findings": [
+        {
+          "file": "solution.hpp",
+          "lineStart": 4,
+          "lineEnd": 4,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "coverage() 除数用了 side，导致 4×4 覆盖率最大可到 4.0",
+          "detail": "solution.hpp 第 4 行返回 static_cast<double>(hits) / side。实验手册要求 4×4 采样的最终亮度为 hit / (S*S)，S=4 即 hit/16.0f。当前 side 传入 4 时实际计算 hit/4，hits 最大 16，结果最大 4.0，因此亮度会超过 1。",
+          "suggestion": "将除数改为 side * side，即 return static_cast<double>(hits) / (side * side);，使 4×4 时最大覆盖率为 1.0。"
+        }
+      ],
+      "planAlignment": "与『实现 supersample4x() 4×4 高分辨率采样』步骤及验收标准一致：imgAA 应按 hit/16.0f 写入，形成 0～1 的灰度；当前 coverage() 除以 side 偏离该要求，修正后符合手册。"
+    },
+    "createdAt": "2026-12-07T11:28:05.582Z"
+  },
+  "stage": "已取得分析"
+}

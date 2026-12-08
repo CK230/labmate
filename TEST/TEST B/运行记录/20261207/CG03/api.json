@@ -1,0 +1,368 @@
+{
+  "id": "CG03",
+  "title": "CG03 多边形扫描线填充",
+  "group": "formal",
+  "domain": "计算机图形学",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:30:39.425Z",
+      "status": 200,
+      "response": {
+        "id": "085dcc24-3d13-4973-9911-1a3ed1352475",
+        "name": "计算机图形学实验三_多边形扫描转换与填充.pdf",
+        "sections": 6,
+        "chunks": 10
+      },
+      "request": {
+        "file": "计算机图形学实验三_多边形扫描转换与填充.pdf",
+        "bytes": 357267,
+        "sha256": "bb9b6e51023731e86a1e1de42a1873c1a707c81df75f67e0abd3385ff380b1cd",
+        "mime": "application/pdf"
+      },
+      "elapsedMs": 206
+    },
+    "manualId": "085dcc24-3d13-4973-9911-1a3ed1352475"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:30:39.632Z",
+      "status": 200,
+      "response": {
+        "id": "bc03e576-a1b1-41bc-9afd-73f5ea4cc74b",
+        "title": "CG03 多边形扫描线填充",
+        "manualId": "085dcc24-3d13-4973-9911-1a3ed1352475",
+        "manualName": "计算机图形学实验三_多边形扫描转换与填充.pdf",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:31:16.931Z",
+        "updatedAt": "2026-12-07T11:31:16.931Z",
+        "courses": [],
+        "plan": {
+          "goal": "实现基础 X-扫描线多边形填充算法：对给定凹六边形自动计算扫描范围，逐条扫描线完成求交、排序、配对和逐像素填色，正确处理扫描线经过顶点时的半开区间规则，并保留 OpenGL 轮廓显示与提交要求。",
+          "prerequisites": [
+            "若按手册原环境执行：需要 Visual Studio 2022 及更新版本和 freeglut（NuGet）环境，项目子系统保持为控制台（/SUBSYSTEM:CONSOLE）。",
+            "若实验二项目已经能正常运行，可复制该项目并改名为 OpenGLPolygonFill，然后替换 main.cpp；若新建项目，应创建 C++ 空项目，平台建议 x64，并通过 NuGet 安装课程统一使用的 freeglut 包。",
+            "当前输入环境为 macOS、C++17、Apple clang 21.0.0、无窗口算法验收。手册未提供 macOS 下 freeglut 配置和无窗口测试框架的依据，窗口显示与截图能否按原手册执行无法确定，需要按课程实际环境确认。",
+            "输入多边形数据为固定顶点序列，不依赖外部数据文件；主要输入文件为 main.cpp 或完整源代码工程，输出为可编译程序及运行截图（按手册原环境要求）。"
+          ],
+          "steps": [
+            {
+              "id": "8edc8e4a-e9e1-4f82-bad4-5ab7e6c82ce9",
+              "title": "准备项目与编译环境",
+              "instruction": "按手册要求复制实验二项目并改名为 OpenGLPolygonFill，替换 main.cpp；或创建 C++ 空项目，平台选择 x64，通过 NuGet 安装课程统一使用的 freeglut 包，并保持控制台子系统。当前 macOS 环境下应确保使用 C++17 编译器进行算法部分编译；freeglut 窗口环境是否可用需另行确认。",
+              "check": "项目名称或工程结构符合要求；main.cpp 可被加入工程；若使用原手册环境，控制台子系统和 freeglut 包配置正确。当前 macOS 下只确认 C++17 编译条件，不声称 freeglut 窗口已验证。"
+            },
+            {
+              "id": "6442979d-180e-41c2-90ac-e5a76e4fc7c1",
+              "title": "定义点结构、多边形数据与显示辅助函数",
+              "instruction": "定义 Point 结构，包含 int x 和 int y。定义多边形顶点序列 P1(120,120)、P2(240,80)、P3(480,160)、P4(480,360)、P5(240,240)、P6(120,320)，并按 P1→P2→P3→P4→P5→P6→P1 的顺序连接。实现 drawSpan(y, xLeft, xRight)，使用 GL_POINTS 逐点绘制水平填充区间；实现 drawPolygonOutline，使用 GL_LINE_LOOP 绘制轮廓。轮廓只用于观察，不能代替内部扫描线填充。",
+              "check": "多边形顶点坐标和连接顺序正确；drawSpan 使用 GL_POINTS；drawPolygonOutline 使用 GL_LINE_LOOP；明确内部填充必须由扫描线算法完成。"
+            },
+            {
+              "id": "1dcc73b8-8ea8-4d08-a05c-d2ee2332a5e6",
+              "title": "计算整个多边形的扫描范围 ymin 和 ymax",
+              "instruction": "在 fillPolygonScanline() 中完成 TODO 1：遍历多边形所有顶点，计算整个多边形的最小 y 坐标 ymin 和最大 y 坐标 ymax。对给定六边形，应得到 ymin=80、ymax=360。",
+              "check": "扫描范围由程序从顶点自动计算，而不是手工写死；给定多边形的 ymin 为 80，ymax 为 360。"
+            },
+            {
+              "id": "221b1667-bedb-47d9-ad1b-d87011281593",
+              "title": "建立逐扫描线循环",
+              "instruction": "完成 TODO 2：从 y=ymin 开始，逐条处理扫描线，直到 y=ymax-1。每条扫描线清空交点集合 intersections，再进入求交过程。",
+              "check": "循环覆盖 y=80 到 y=359，包含 ymin，不处理 y=ymax；每条扫描线开始前清空交点集合。"
+            },
+            {
+              "id": "99697622-4554-404b-bce1-51f732c66765",
+              "title": "求交：遍历所有边并应用半开区间规则",
+              "instruction": "完成 TODO 3：对每条边 (Pi, Pj) 求交，包括首尾闭合边 P6→P1。若 y1==y2，则为水平边，跳过。对非水平边，令 yminEdge=min(y1,y2)、ymaxEdge=max(y1,y2)，只有满足 yminEdge≤y<ymaxEdge 的扫描线才与该边计算交点。交点公式为 x=x1+(y-y1)*(x2-x1)/(y2-y1)，将交点 x 加入 intersections。",
+              "check": "水平边被跳过；非水平边按边的 yminEdge≤y<ymaxEdge 判断；闭合边参与求交；交点公式使用原边端点；扫描线经过顶点时不会把上下两条边都按普通交点重复计数。"
+            },
+            {
+              "id": "2fbdefa4-cbae-4236-aad2-21bf1373a5e6",
+              "title": "排序交点",
+              "instruction": "完成 TODO 4：对当前扫描线的 intersections 按 x 从小到大排序。手册允许直接使用 std::sort()，实验重点是求交、配对和填色，不要求自行实现排序算法。",
+              "check": "每条扫描线的交点按 x 递增排列；排序在配对之前完成。"
+            },
+            {
+              "id": "456594ae-bc13-4ced-85a9-78831ea55501",
+              "title": "配对交点并计算整数填充区间",
+              "instruction": "完成 TODO 5：排序后按第 1、2 个交点，第 3、4 个交点依次配对。每一对取左侧 xLeft 和右侧 xRight，令 xStart=ceil(xLeft)，xEnd=ceil(xRight)-1，调用 drawSpan(y, xStart, xEnd) 填充该区间。若某对区间无效，应避免越界绘制。不得调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算法。",
+              "check": "交点按相邻顺序两两配对；填充区间使用 ceil 左端点、ceil 右端点减 1；凹多边形扫描线产生四个交点时形成两个填充区间；没有使用现成多边形填充接口。"
+            },
+            {
+              "id": "379acb6f-6137-49ea-8d9a-e3376f84df90",
+              "title": "接入 display、init 和 main 显示框架",
+              "instruction": "按手册框架实现 display()：先清屏，设置填充颜色为 glColor3f(0.2f,0.65f,0.95f)，调用 fillPolygonScanline(polygon)，再设置边界颜色为 glColor3f(1.0f,1.0f,1.0f)，调用 drawPolygonOutline(polygon)，最后 glFlush()。init() 中设置黑色清屏色，投影使用 gluOrtho2D(0.0,800.0,0.0,600.0)，模型视图矩阵复位。main() 中初始化 freeglut，设置 GLUT_SINGLE|GLUT_RGB、窗口位置 100,100、窗口大小 800×600、窗口标题 Polygon Scanline Fill，注册 display 回调并进入主循环。",
+              "check": "显示顺序为先填充内部、后绘制轮廓；投影范围为 0≤x≤800、0≤y≤600；窗口参数符合手册。当前 macOS 无窗口验收下无法确认窗口实际显示结果，不得声称已验证窗口输出。"
+            },
+            {
+              "id": "96c24bbf-7b4f-4899-8fae-92ed3dd48236",
+              "title": "用凹六边形测试并检查边界错误",
+              "instruction": "使用给定凹六边形测试填充结果。重点检查扫描线经过顶点时的半开区间处理，尤其是低端点包含、高端点不包含；检查凹多边形内部是否连续填充，是否出现整行漏填、越界填充或顶点附近明显错误。可结合 GL_LINE_LOOP 轮廓观察填充是否与边界一致。",
+              "check": "凹多边形内部连续填充；没有整行漏填；没有越界填充；顶点附近无明显错误；若某扫描线交点数为奇数或无法正确配对，应检查水平边跳过和 [ymin,ymax) 规则是否实现正确。"
+            },
+            {
+              "id": "8ff4c5ad-989a-4ba6-b856-7cb33195d78c",
+              "title": "保留注释并整理提交物",
+              "instruction": "在 fillPolygonScanline() 中保留必要注释，说明求交、排序、配对和填色四个主要步骤。提交完整源代码工程或 main.cpp，保证在课程规定的 Visual Studio + freeglut 环境下能够编译运行；提交运行结果截图，截图中应同时看到多边形边界和内部填充结果。当前 macOS 无窗口环境下，截图和 freeglut 运行能否完成无法确定，应按课程实际要求处理。",
+              "check": "fillPolygonScanline() 中有求交、排序、配对、填色的说明性注释；提交物包含完整工程或 main.cpp；原手册环境下程序可编译运行；截图同时显示边界和内部填充；未使用现成多边形填充接口替代算法。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "fillPolygonScanline() 能从多边形顶点自动计算 ymin 和 ymax。",
+            "每条扫描线都由程序自行计算与多边形边界的交点，并完成排序和配对。",
+            "采用 [ymin, ymax) 的边有效规则，正确处理扫描线经过顶点的情况。",
+            "凹多边形内部连续填充，不出现整行漏填、越界填充或顶点附近明显错误。",
+            "不得调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算法。",
+            "fillPolygonScanline() 中保留必要注释，能够说明求交、排序、配对和填色四个主要步骤。",
+            "按手册原环境提交完整源代码工程或 main.cpp，并保证在 Visual Studio + freeglut 环境下能够编译运行。",
+            "按手册原环境提交运行结果截图，截图中同时能够看到多边形边界和内部填充结果；当前 macOS 无窗口验收方式无法按手册确定，需按课程实际要求确认。"
+          ],
+          "pitfalls": [
+            "容易遗漏闭合边 P6→P1，导致多边形右侧或某些扫描线交点缺失。",
+            "对非水平边未按每条边自己的 ymin 和 ymax 判断，而误用整个多边形的 ymin 和 ymax。",
+            "未跳过水平边 y1==y2，可能产生错误交点。",
+            "顶点处未使用半开区间规则，可能把同一顶点重复计数，使交点个数变成奇数并导致配对错误。",
+            "求交后未按 x 从小到大排序，直接按边顺序配对会导致填充区间错误。",
+            "配对时未按第 1、2 个交点、第 3、4 个交点依次配对，而是错误地取首尾或其他组合。",
+            "整数填充区间使用不当，例如未使用 ceil(xLeft) 和 ceil(xRight)-1，可能造成边界像素越界或区间偏移。",
+            "使用 GL_LINE_LOOP 画轮廓后误以为已完成内部填充；轮廓不能代替扫描线逐像素填充。",
+            "调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口替代算法，违反实验要求。",
+            "当前 macOS 无窗口环境与手册的 Visual Studio + freeglut 环境不同，freeglut 窗口、截图和图形验收能否执行无法确定；不得声称已运行或已验证窗口结果。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:31:16.931Z",
+            "plan": {
+              "goal": "实现基础 X-扫描线多边形填充算法：对给定凹六边形自动计算扫描范围，逐条扫描线完成求交、排序、配对和逐像素填色，正确处理扫描线经过顶点时的半开区间规则，并保留 OpenGL 轮廓显示与提交要求。",
+              "prerequisites": [
+                "若按手册原环境执行：需要 Visual Studio 2022 及更新版本和 freeglut（NuGet）环境，项目子系统保持为控制台（/SUBSYSTEM:CONSOLE）。",
+                "若实验二项目已经能正常运行，可复制该项目并改名为 OpenGLPolygonFill，然后替换 main.cpp；若新建项目，应创建 C++ 空项目，平台建议 x64，并通过 NuGet 安装课程统一使用的 freeglut 包。",
+                "当前输入环境为 macOS、C++17、Apple clang 21.0.0、无窗口算法验收。手册未提供 macOS 下 freeglut 配置和无窗口测试框架的依据，窗口显示与截图能否按原手册执行无法确定，需要按课程实际环境确认。",
+                "输入多边形数据为固定顶点序列，不依赖外部数据文件；主要输入文件为 main.cpp 或完整源代码工程，输出为可编译程序及运行截图（按手册原环境要求）。"
+              ],
+              "steps": [
+                {
+                  "id": "8edc8e4a-e9e1-4f82-bad4-5ab7e6c82ce9",
+                  "title": "准备项目与编译环境",
+                  "instruction": "按手册要求复制实验二项目并改名为 OpenGLPolygonFill，替换 main.cpp；或创建 C++ 空项目，平台选择 x64，通过 NuGet 安装课程统一使用的 freeglut 包，并保持控制台子系统。当前 macOS 环境下应确保使用 C++17 编译器进行算法部分编译；freeglut 窗口环境是否可用需另行确认。",
+                  "check": "项目名称或工程结构符合要求；main.cpp 可被加入工程；若使用原手册环境，控制台子系统和 freeglut 包配置正确。当前 macOS 下只确认 C++17 编译条件，不声称 freeglut 窗口已验证。"
+                },
+                {
+                  "id": "6442979d-180e-41c2-90ac-e5a76e4fc7c1",
+                  "title": "定义点结构、多边形数据与显示辅助函数",
+                  "instruction": "定义 Point 结构，包含 int x 和 int y。定义多边形顶点序列 P1(120,120)、P2(240,80)、P3(480,160)、P4(480,360)、P5(240,240)、P6(120,320)，并按 P1→P2→P3→P4→P5→P6→P1 的顺序连接。实现 drawSpan(y, xLeft, xRight)，使用 GL_POINTS 逐点绘制水平填充区间；实现 drawPolygonOutline，使用 GL_LINE_LOOP 绘制轮廓。轮廓只用于观察，不能代替内部扫描线填充。",
+                  "check": "多边形顶点坐标和连接顺序正确；drawSpan 使用 GL_POINTS；drawPolygonOutline 使用 GL_LINE_LOOP；明确内部填充必须由扫描线算法完成。"
+                },
+                {
+                  "id": "1dcc73b8-8ea8-4d08-a05c-d2ee2332a5e6",
+                  "title": "计算整个多边形的扫描范围 ymin 和 ymax",
+                  "instruction": "在 fillPolygonScanline() 中完成 TODO 1：遍历多边形所有顶点，计算整个多边形的最小 y 坐标 ymin 和最大 y 坐标 ymax。对给定六边形，应得到 ymin=80、ymax=360。",
+                  "check": "扫描范围由程序从顶点自动计算，而不是手工写死；给定多边形的 ymin 为 80，ymax 为 360。"
+                },
+                {
+                  "id": "221b1667-bedb-47d9-ad1b-d87011281593",
+                  "title": "建立逐扫描线循环",
+                  "instruction": "完成 TODO 2：从 y=ymin 开始，逐条处理扫描线，直到 y=ymax-1。每条扫描线清空交点集合 intersections，再进入求交过程。",
+                  "check": "循环覆盖 y=80 到 y=359，包含 ymin，不处理 y=ymax；每条扫描线开始前清空交点集合。"
+                },
+                {
+                  "id": "99697622-4554-404b-bce1-51f732c66765",
+                  "title": "求交：遍历所有边并应用半开区间规则",
+                  "instruction": "完成 TODO 3：对每条边 (Pi, Pj) 求交，包括首尾闭合边 P6→P1。若 y1==y2，则为水平边，跳过。对非水平边，令 yminEdge=min(y1,y2)、ymaxEdge=max(y1,y2)，只有满足 yminEdge≤y<ymaxEdge 的扫描线才与该边计算交点。交点公式为 x=x1+(y-y1)*(x2-x1)/(y2-y1)，将交点 x 加入 intersections。",
+                  "check": "水平边被跳过；非水平边按边的 yminEdge≤y<ymaxEdge 判断；闭合边参与求交；交点公式使用原边端点；扫描线经过顶点时不会把上下两条边都按普通交点重复计数。"
+                },
+                {
+                  "id": "2fbdefa4-cbae-4236-aad2-21bf1373a5e6",
+                  "title": "排序交点",
+                  "instruction": "完成 TODO 4：对当前扫描线的 intersections 按 x 从小到大排序。手册允许直接使用 std::sort()，实验重点是求交、配对和填色，不要求自行实现排序算法。",
+                  "check": "每条扫描线的交点按 x 递增排列；排序在配对之前完成。"
+                },
+                {
+                  "id": "456594ae-bc13-4ced-85a9-78831ea55501",
+                  "title": "配对交点并计算整数填充区间",
+                  "instruction": "完成 TODO 5：排序后按第 1、2 个交点，第 3、4 个交点依次配对。每一对取左侧 xLeft 和右侧 xRight，令 xStart=ceil(xLeft)，xEnd=ceil(xRight)-1，调用 drawSpan(y, xStart, xEnd) 填充该区间。若某对区间无效，应避免越界绘制。不得调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算法。",
+                  "check": "交点按相邻顺序两两配对；填充区间使用 ceil 左端点、ceil 右端点减 1；凹多边形扫描线产生四个交点时形成两个填充区间；没有使用现成多边形填充接口。"
+                },
+                {
+                  "id": "379acb6f-6137-49ea-8d9a-e3376f84df90",
+                  "title": "接入 display、init 和 main 显示框架",
+                  "instruction": "按手册框架实现 display()：先清屏，设置填充颜色为 glColor3f(0.2f,0.65f,0.95f)，调用 fillPolygonScanline(polygon)，再设置边界颜色为 glColor3f(1.0f,1.0f,1.0f)，调用 drawPolygonOutline(polygon)，最后 glFlush()。init() 中设置黑色清屏色，投影使用 gluOrtho2D(0.0,800.0,0.0,600.0)，模型视图矩阵复位。main() 中初始化 freeglut，设置 GLUT_SINGLE|GLUT_RGB、窗口位置 100,100、窗口大小 800×600、窗口标题 Polygon Scanline Fill，注册 display 回调并进入主循环。",
+                  "check": "显示顺序为先填充内部、后绘制轮廓；投影范围为 0≤x≤800、0≤y≤600；窗口参数符合手册。当前 macOS 无窗口验收下无法确认窗口实际显示结果，不得声称已验证窗口输出。"
+                },
+                {
+                  "id": "96c24bbf-7b4f-4899-8fae-92ed3dd48236",
+                  "title": "用凹六边形测试并检查边界错误",
+                  "instruction": "使用给定凹六边形测试填充结果。重点检查扫描线经过顶点时的半开区间处理，尤其是低端点包含、高端点不包含；检查凹多边形内部是否连续填充，是否出现整行漏填、越界填充或顶点附近明显错误。可结合 GL_LINE_LOOP 轮廓观察填充是否与边界一致。",
+                  "check": "凹多边形内部连续填充；没有整行漏填；没有越界填充；顶点附近无明显错误；若某扫描线交点数为奇数或无法正确配对，应检查水平边跳过和 [ymin,ymax) 规则是否实现正确。"
+                },
+                {
+                  "id": "8ff4c5ad-989a-4ba6-b856-7cb33195d78c",
+                  "title": "保留注释并整理提交物",
+                  "instruction": "在 fillPolygonScanline() 中保留必要注释，说明求交、排序、配对和填色四个主要步骤。提交完整源代码工程或 main.cpp，保证在课程规定的 Visual Studio + freeglut 环境下能够编译运行；提交运行结果截图，截图中应同时看到多边形边界和内部填充结果。当前 macOS 无窗口环境下，截图和 freeglut 运行能否完成无法确定，应按课程实际要求处理。",
+                  "check": "fillPolygonScanline() 中有求交、排序、配对、填色的说明性注释；提交物包含完整工程或 main.cpp；原手册环境下程序可编译运行；截图同时显示边界和内部填充；未使用现成多边形填充接口替代算法。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "fillPolygonScanline() 能从多边形顶点自动计算 ymin 和 ymax。",
+                "每条扫描线都由程序自行计算与多边形边界的交点，并完成排序和配对。",
+                "采用 [ymin, ymax) 的边有效规则，正确处理扫描线经过顶点的情况。",
+                "凹多边形内部连续填充，不出现整行漏填、越界填充或顶点附近明显错误。",
+                "不得调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口代替扫描线算法。",
+                "fillPolygonScanline() 中保留必要注释，能够说明求交、排序、配对和填色四个主要步骤。",
+                "按手册原环境提交完整源代码工程或 main.cpp，并保证在 Visual Studio + freeglut 环境下能够编译运行。",
+                "按手册原环境提交运行结果截图，截图中同时能够看到多边形边界和内部填充结果；当前 macOS 无窗口验收方式无法按手册确定，需按课程实际要求确认。"
+              ],
+              "pitfalls": [
+                "容易遗漏闭合边 P6→P1，导致多边形右侧或某些扫描线交点缺失。",
+                "对非水平边未按每条边自己的 ymin 和 ymax 判断，而误用整个多边形的 ymin 和 ymax。",
+                "未跳过水平边 y1==y2，可能产生错误交点。",
+                "顶点处未使用半开区间规则，可能把同一顶点重复计数，使交点个数变成奇数并导致配对错误。",
+                "求交后未按 x 从小到大排序，直接按边顺序配对会导致填充区间错误。",
+                "配对时未按第 1、2 个交点、第 3、4 个交点依次配对，而是错误地取首尾或其他组合。",
+                "整数填充区间使用不当，例如未使用 ceil(xLeft) 和 ceil(xRight)-1，可能造成边界像素越界或区间偏移。",
+                "使用 GL_LINE_LOOP 画轮廓后误以为已完成内部填充；轮廓不能代替扫描线逐像素填充。",
+                "调用 GL_POLYGON、GL_TRIANGLES 或其他现成多边形填充接口替代算法，违反实验要求。",
+                "当前 macOS 无窗口环境与手册的 Visual Studio + freeglut 环境不同，freeglut 窗口、截图和图形验收能否执行无法确定；不得声称已运行或已验证窗口结果。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "085dcc24-3d13-4973-9911-1a3ed1352475",
+        "title": "CG03 多边形扫描线填充",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "courseIds": []
+      },
+      "elapsedMs": 37302
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "bc03e576-a1b1-41bc-9afd-73f5ea4cc74b",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/bc03e576-a1b1-41bc-9afd-73f5ea4cc74b/workspace/scan",
+    "at": "2026-12-07T11:31:16.935Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG03/源码",
+      "files": [
+        {
+          "path": "solution.hpp",
+          "bytes": 922,
+          "language": "C++"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG03/源码"
+    },
+    "elapsedMs": 2
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/bc03e576-a1b1-41bc-9afd-73f5ea4cc74b/code-analyses",
+      "at": "2026-12-07T11:31:16.938Z",
+      "status": 200,
+      "response": {
+        "id": "92b66152-1f7b-4917-8c3e-d62cc95953ec",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG03/源码",
+        "question": "正在做多边形扫描线填充。扫描线经过顶点的某些位置时，填充多出一行。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.hpp",
+              "language": "C++",
+              "chars": 922,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 `solution.hpp:15`：边有效区间被写成了包含上端点的闭区间。该行只跳过 `y > b.second`，所以 `y == b.second` 时仍会对边求交；而手册要求每条边按 `[yminEdge, ymaxEdge)` 判断。扫描线正好经过顶点时，作为上端点的边与相邻边可能同时产生交点，造成交点重复、奇偶配对错位，从而在顶点所在行或相邻行出现多余填充。第 19-23 行的排序和两两配对方向基本正确，`x < hits[i+1]` 与 `ceil(右交点)-1` 的整数右端效果一致。最小修改是把第 15 行的 `y > b.second` 改为 `y >= b.second`。当前只看到单条扫描线函数，外层扫描循环和 OpenGL 显示代码未提供，无法确认完整工程；但该行是所选代码中与顶点半开区间规则直接冲突的根因。\nPATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"        if (a.second == b.second || y < a.second || y > b.second) continue;\",\"after\":\"        if (a.second == b.second || y < a.second || y >= b.second) continue;\"}]}",
+          "summary": "本批只分析 solution.hpp，函数负责单条扫描线的求交、排序、配对和返回像素。主要问题是边有效区间包含上端点，违反 [ymin,ymax) 规则，导致经过顶点时交点重复或配对错位。排序和右端填充基本正确；未提供外层扫描循环和 OpenGL 显示代码，无法确认完整填充与窗口结果。",
+          "findings": [
+            {
+              "file": "solution.hpp",
+              "lineStart": 15,
+              "lineEnd": 15,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "边有效区间包含上端点，违反半开区间规则",
+              "detail": "第 15 行在 `y == b.second` 时不会跳过该边，使边的有效范围变成 `[yminEdge, ymaxEdge]`，而手册要求 `[yminEdge, ymaxEdge)`。扫描线经过顶点时，上端点边与相邻边可能同时计数，交点重复后排序配对会错位，造成顶点行或相邻行填充异常。",
+              "suggestion": "将第 15 行条件改为 `if (a.second == b.second || y < a.second || y >= b.second) continue;`，排除上端点，保留水平边跳过逻辑。"
+            }
+          ],
+          "planAlignment": "与手册的求交、排序、配对、填色流程基本一致，但当前所选文件未满足 [ymin,ymax) 半开区间验收标准；该文件只覆盖单条扫描线计算，未包含完整扫描循环与 OpenGL 显示，不能据此确认整个工程完成。"
+        },
+        "createdAt": "2026-12-07T11:31:53.533Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG03/源码",
+        "question": "正在做多边形扫描线填充。扫描线经过顶点的某些位置时，填充多出一行。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.hpp"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 36596
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "92b66152-1f7b-4917-8c3e-d62cc95953ec",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG03/源码",
+    "question": "正在做多边形扫描线填充。扫描线经过顶点的某些位置时，填充多出一行。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.hpp",
+          "language": "C++",
+          "chars": 922,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 `solution.hpp:15`：边有效区间被写成了包含上端点的闭区间。该行只跳过 `y > b.second`，所以 `y == b.second` 时仍会对边求交；而手册要求每条边按 `[yminEdge, ymaxEdge)` 判断。扫描线正好经过顶点时，作为上端点的边与相邻边可能同时产生交点，造成交点重复、奇偶配对错位，从而在顶点所在行或相邻行出现多余填充。第 19-23 行的排序和两两配对方向基本正确，`x < hits[i+1]` 与 `ceil(右交点)-1` 的整数右端效果一致。最小修改是把第 15 行的 `y > b.second` 改为 `y >= b.second`。当前只看到单条扫描线函数，外层扫描循环和 OpenGL 显示代码未提供，无法确认完整工程；但该行是所选代码中与顶点半开区间规则直接冲突的根因。\nPATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"        if (a.second == b.second || y < a.second || y > b.second) continue;\",\"after\":\"        if (a.second == b.second || y < a.second || y >= b.second) continue;\"}]}",
+      "summary": "本批只分析 solution.hpp，函数负责单条扫描线的求交、排序、配对和返回像素。主要问题是边有效区间包含上端点，违反 [ymin,ymax) 规则，导致经过顶点时交点重复或配对错位。排序和右端填充基本正确；未提供外层扫描循环和 OpenGL 显示代码，无法确认完整填充与窗口结果。",
+      "findings": [
+        {
+          "file": "solution.hpp",
+          "lineStart": 15,
+          "lineEnd": 15,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "边有效区间包含上端点，违反半开区间规则",
+          "detail": "第 15 行在 `y == b.second` 时不会跳过该边，使边的有效范围变成 `[yminEdge, ymaxEdge]`，而手册要求 `[yminEdge, ymaxEdge)`。扫描线经过顶点时，上端点边与相邻边可能同时计数，交点重复后排序配对会错位，造成顶点行或相邻行填充异常。",
+          "suggestion": "将第 15 行条件改为 `if (a.second == b.second || y < a.second || y >= b.second) continue;`，排除上端点，保留水平边跳过逻辑。"
+        }
+      ],
+      "planAlignment": "与手册的求交、排序、配对、填色流程基本一致，但当前所选文件未满足 [ymin,ymax) 半开区间验收标准；该文件只覆盖单条扫描线计算，未包含完整扫描循环与 OpenGL 显示，不能据此确认整个工程完成。"
+    },
+    "createdAt": "2026-12-07T11:31:53.533Z"
+  },
+  "stage": "已取得分析"
+}

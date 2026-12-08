@@ -1,5 +1,36 @@
+# macOS metadata
+.DS_Store
+._*
+.AppleDouble/
+.LSOverride
+__MACOSX/
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+
+# Windows metadata and Office lock files
+Thumbs.db
+Desktop.ini
+~$*
+
+# Dependencies, build output, and caches
 node_modules/
 dist/
-data/
+.vite/
+coverage/
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Local configuration and application data
 .env
+.env.*
+!.env.example
+/data/
+/TEST/DATA/
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
 *.log

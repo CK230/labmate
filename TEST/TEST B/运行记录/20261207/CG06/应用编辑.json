@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.hpp",
+      "before": "    if (depth < pixels[index].depth) pixels[index] = {depth, color};",
+      "after": "    if (depth > pixels[index].depth) pixels[index] = {depth, color};"
+    }
+  ]
+}

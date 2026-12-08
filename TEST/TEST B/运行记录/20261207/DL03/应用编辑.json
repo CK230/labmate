@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "    decoder_input = full[:, :-1]\n    labels = full[:, :-1]",
+      "after": "    decoder_input = full[:, :-1]\n    labels = full[:, 1:]"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 7,
+  "lineEnd": 7,
+  "cause": "detach 将损失从计算图分离，梯度回不到参数。"
+}

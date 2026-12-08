@@ -1,0 +1,396 @@
+{
+  "id": "CG02",
+  "title": "CG02 Bresenham 画线",
+  "group": "formal",
+  "domain": "计算机图形学",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:30:34.448Z",
+      "status": 200,
+      "response": {
+        "id": "ce241fe8-fd75-4015-be13-56bd57b4cebd",
+        "name": "计算机图形学实验二_中点法_Bresenham画直线.docx",
+        "sections": 141,
+        "chunks": 141
+      },
+      "request": {
+        "file": "计算机图形学实验二_中点法_Bresenham画直线.docx",
+        "bytes": 76552,
+        "sha256": "a22edd625a9c7523690e1d826788f1b4290fada747689b61ce8d1c494d4a8cb6",
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      "elapsedMs": 244
+    },
+    "manualId": "ce241fe8-fd75-4015-be13-56bd57b4cebd"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:30:34.693Z",
+      "status": 200,
+      "response": {
+        "id": "6bc4b95e-c99f-489c-a6be-1c62122cdc30",
+        "title": "CG02 Bresenham 画线",
+        "manualId": "ce241fe8-fd75-4015-be13-56bd57b4cebd",
+        "manualName": "计算机图形学实验二_中点法_Bresenham画直线.docx",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:31:09.905Z",
+        "updatedAt": "2026-12-07T11:31:09.905Z",
+        "courses": [],
+        "plan": {
+          "goal": "在给定 macOS、C++17、Apple clang 21.0.0 的无窗口算法验收环境中，按手册完成中点画线算法和 Bresenham 画线算法的逐像素直线绘制；核心验收聚焦算法函数与像素序列，图形窗口/截图任务按手册在 freeglut 图形环境可用时执行；完成至少 3 组斜率的测试，并在同一窗口中区分两种算法结果，提交可编译源代码和截图（图形环境可用时）。",
+          "prerequisites": [
+            "给定验收环境：macOS，C++17，Apple clang version 21.0.0（clang-2100.4.1.1），无窗口算法验收。",
+            "手册图形演示路径需要实验一已配置好的 Visual Studio + freeglut 环境；若实验一项目可正常运行，建议复制该项目并改名为 OpenGLLine，然后替换 main.cpp 内容，无须重新安装或重新配置 OpenGL。",
+            "若按手册新建图形项目：创建 C++ 空项目，平台建议选择 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，项目子系统保持为控制台（/SUBSYSTEM:CONSOLE）。",
+            "具备 C++ 基础、OpenGL 基本环境概念，理解窗口由离散像素组成，直线像素位置需要自行计算。",
+            "本实验只围绕直线展开，不要求画圆，也不引入复杂交互。",
+            "不得直接调用 GL_LINES 或其他现成画线接口替代算法；最终直线必须由 GL_POINTS 逐像素生成。",
+            "手册未提供 macOS 无窗口验收的具体工程模板；无窗口验收时以算法函数、端点参数和像素序列核对为主，不得声称已运行代码或已验证运行结果。"
+          ],
+          "steps": [
+            {
+              "id": "3baf42d5-7694-451d-ad3b-96228f01978f",
+              "title": "准备项目与图形环境",
+              "instruction": "按手册沿用实验一的 Visual Studio + freeglut 环境。若实验一项目正常，复制并改名为 OpenGLLine，替换 main.cpp；若新建项目，创建 C++ 空项目，平台建议 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，并保持项目子系统为控制台（/SUBSYSTEM:CONSOLE）。在给定 macOS 无窗口验收环境中，准备可编译 C++17 的工程或测试入口，重点承载 midpointLine() 和 bresenhamLine() 两个算法函数。",
+              "check": "图形环境路径下项目已具备 freeglut 且子系统为控制台；无窗口验收路径下工程可按 C++17 组织算法函数和测试入口。未实际运行时不得声称编译或运行成功。"
+            },
+            {
+              "id": "8b6308b6-32e5-4ec4-bc1d-123519fdb475",
+              "title": "建立窗口与坐标范围",
+              "instruction": "图形环境可用时，使用 800×600 的窗口，建立二维正交坐标系 x∈[0,800]、y∈[0,600]，坐标原点位于窗口左下角；设置 gluOrtho2D(0.0, 800.0, 0.0, 600.0)，并可用 glPointSize(3.0f) 增大点的大小以便观察离散像素。无窗口验收时，将上述坐标范围和点大小作为算法测试的坐标假设记录。",
+              "check": "坐标范围参数为 x∈[0,800]、y∈[0,600]，原点在左下角；测试点位于窗口范围内；图形环境可用时点大小已适当增大。"
+            },
+            {
+              "id": "f783abc4-a0dd-44f4-b0e7-f822ee2a0585",
+              "title": "实现逐像素绘制函数 putPixel()",
+              "instruction": "按手册实现 void putPixel(int x, int y)：在 glBegin(GL_POINTS) 与 glEnd() 之间调用 glVertex2i(x, y)。该函数只负责显示一个整数坐标像素；中点法和 Bresenham 算法都通过调用 putPixel() 完成显示。",
+              "check": "putPixel() 使用 GL_POINTS 和 glVertex2i 绘制单个像素；算法负责选点、OpenGL 负责显示点的关系清晰；未使用 GL_LINES。"
+            },
+            {
+              "id": "ecde9e13-ae6d-4559-b7d9-473fe0e6cb01",
+              "title": "完成任务 1：实现中点画线算法 midpointLine()",
+              "instruction": "只处理基本范围 x0<x1 且 0≤k≤1。计算 dx=x1-x0、dy=y1-y0；初始判别参数 d=2*dy-dx；从 (x0,y0) 开始逐点绘制。循环中每次令 x=x+1：若 d<0，选择 E，即 y 不变，并更新 d←d+2*dy；若 d≥0，选择 NE，即 y←y+1，并更新 d←d+2*(dy-dx)。每一步调用 putPixel() 绘制当前像素，直到 x 到达 x1，并确保包含起点和终点。",
+              "check": "判别参数初值为 d0=2Δy-Δx；d<0 时选 E 且 d 增加 2Δy；d≥0 时选 NE 且 d 增加 2(Δy-Δx)；x 从 x0 逐步增加到 x1；绘制终点；未调用 GL_LINES 或现成画线接口。"
+            },
+            {
+              "id": "ac129722-a6f8-4d14-bed9-2eb4349c1395",
+              "title": "完成任务 2：实现 Bresenham 画线算法 bresenhamLine()",
+              "instruction": "只处理基本范围 x0<x1 且 0≤k≤1。计算 dx=x1-x0、dy=y1-y0；初始判别参数 p=2*dy-dx；从 (x0,y0) 开始逐点绘制。循环中每次令 x=x+1：若 p<0，选择 E，即 y 不变，并更新 p←p+2*dy；若 p≥0，选择 NE，即 y←y+1，并更新 p←p+2*(dy-dx)。每一步调用 putPixel() 绘制当前像素，直到 x 到达 x1，并确保包含起点和终点。全过程使用整数加减和比较运算。",
+              "check": "判别参数初值为 p0=2Δy-Δx；p<0 时选 E 且 p 增加 2Δy；p≥0 时选 NE 且 p 增加 2(Δy-Δx)；循环终止条件正确；未调用 GL_LINES 或现成画线接口。"
+            },
+            {
+              "id": "1537d38b-2ba4-4228-bcbe-00ccdc266664",
+              "title": "集成显示函数 display() 与 init()",
+              "instruction": "按手册组织程序框架：display() 中清除颜色缓冲，设置 glPointSize(3.0f)；用白色 glColor3f(1.0f,1.0f,1.0f) 调用 midpointLine(80,100,350,220)；用红色 glColor3f(1.0f,0.2f,0.2f) 调用 bresenhamLine(80,330,350,450)；最后调用 glFlush()。init() 中设置黑背景 glClearColor(0.0f,0.0f,0.0f,1.0f)，投影矩阵使用 gluOrtho2D(0.0,800.0,0.0,600.0)，模型视图矩阵保持单位矩阵。main() 使用 freeglut 创建窗口并进入主循环。",
+              "check": "display() 在同一窗口中分别调用中点法和 Bresenham 算法，并使用不同颜色或不同位置区分；init() 坐标范围正确；程序框架与手册一致；未使用 GL_LINES。"
+            },
+            {
+              "id": "9eaf2248-6cdc-4d99-b857-4497461c7a31",
+              "title": "完成任务 3：至少测试 3 条不同斜率的直线",
+              "instruction": "修改端点坐标，至少测试 3 条不同斜率的直线，并观察两种算法生成的像素结果。建议测试数据包括：(80,100) 到 (350,220)，0<k<1，用于基本测试；(80,100) 到 (350,100)，k=0，用于水平线测试；(80,100) 到 (350,300)，0<k<1，用于较大斜率测试。分别用中点法和 Bresenham 算法绘制这些直线；无窗口验收时记录每条直线由算法产生的像素坐标序列。",
+              "check": "至少完成 3 组端点测试，覆盖 k=0 和 0<k<1；两条算法均使用测试数据绘制；水平线 y 坐标保持不变；较大斜率测试仍在 0≤k≤1 基本要求范围内；测试记录可核对像素序列或屏幕结果。"
+            },
+            {
+              "id": "a82afb76-2fc9-40ed-bd24-c076bf77de61",
+              "title": "完成任务 4：在同一窗口中区分显示两种算法结果",
+              "instruction": "按手册在同一窗口中分别显示中点法与 Bresenham 算法的结果，使用不同颜色或不同位置进行区分。可保留 display() 中白色中点法直线和红色 Bresenham 直线；也可修改端点后保持两种算法结果同屏可辨认。最终直线必须由 GL_POINTS 逐像素生成。",
+              "check": "同一窗口中可辨认中点法结果和 Bresenham 结果；使用不同颜色或不同位置区分；两条直线均由自行实现的算法逐像素绘制；未使用 GL_LINES 或其他现成画线接口。"
+            },
+            {
+              "id": "61233d4c-3218-4e28-86d8-3bdfd371211c",
+              "title": "检查范围限制、扩展内容与代码注释",
+              "instruction": "检查基本要求：中点法和 Bresenham 算法均只要求正确处理 x0<x1 且 0≤k≤1 的直线。负斜率、|k|>1、端点逆序等情况作为选做内容，不作为基本完成要求；若实现扩展，需交换主变化方向等处理。本实验不要求实现画圆算法。为代码添加必要注释，说明判别参数、像素选择和更新过程。",
+              "check": "基本任务只依赖 x0<x1 且 0≤k≤1；未将负斜率、|k|>1、端点逆序作为基本验收条件；未实现画圆；代码具有必要注释；未直接调用 OpenGL 现成直线绘制接口替代算法。"
+            },
+            {
+              "id": "d6631cca-3d58-4d27-86e3-4c6db1bf4c9e",
+              "title": "提交源代码与运行结果材料",
+              "instruction": "按手册提交完整源代码工程或 main.cpp，保证在实验规定环境下能够编译运行；提交运行结果截图，截图中应能够辨认中点法和 Bresenham 算法绘制的直线。无窗口验收环境中，提交算法源码及测试数据对应的像素序列记录；若无法生成图形截图，应明确说明受环境限制、无法按手册完成截图，不得伪造运行结果。",
+              "check": "提交内容包含完整源代码工程或 main.cpp；代码具有必要注释且未使用 GL_LINES 替代算法；图形环境可用时提交可辨认两种算法直线的截图；无窗口验收时提交像素序列记录并明确说明截图限制；不声称未实际执行的运行或验证结果。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "midpointLine() 使用中点判别方法实现，判别参数初值为 d0=2Δy-Δx，按 d<0 选 E、d≥0 选 NE 的规则更新，并绘制从起点到终点的像素。",
+            "bresenhamLine() 使用整数增量方法实现，判别参数初值为 p0=2Δy-Δx，按 p<0 选 E、p≥0 选 NE 的规则更新，并绘制从起点到终点的像素。",
+            "两种算法均通过 putPixel() 使用 GL_POINTS 逐像素显示，不得直接调用 GL_LINES 或其他现成画线接口代替算法。",
+            "完成基本范围 x0<x1 且 0≤k≤1 的直线绘制；负斜率、|k|>1、端点逆序为选做内容，不作为基本验收要求。",
+            "至少测试 3 条不同斜率的直线，覆盖建议数据：(80,100)-(350,220)、(80,100)-(350,100)、(80,100)-(350,300)，并观察或记录两种算法结果。",
+            "在同一窗口中分别显示中点法与 Bresenham 算法结果，使用不同颜色或不同位置区分，截图中应能辨认两种算法绘制的直线（图形环境可用时）。",
+            "提交完整源代码工程或 main.cpp，代码具有必要注释，并保证在实验规定环境下能够编译运行；无窗口验收时提交算法源码与像素序列测试记录，不声称未实际执行的运行结果。",
+            "图形环境可用时提交运行结果截图；若当前 macOS 无窗口验收环境无法生成截图，应明确标记为受环境限制、无法确定，不得伪造截图或验证结论。",
+            "本实验只完成直线绘制，不要求实现画圆算法，也不引入复杂交互。"
+          ],
+          "pitfalls": [
+            "不得使用 glBegin(GL_LINES) 或其他现成画线接口替代中点法和 Bresenham 算法；最终直线必须由 GL_POINTS 逐像素生成。",
+            "基本要求只处理 x0<x1 且 0≤k≤1；负斜率、|k|>1、端点逆序属于扩展内容，若不处理不应作为基本失败项，若处理需交换主变化方向。",
+            "循环终止条件错误会导致直线只有一个点或很短；应确保 x 从 x0 逐步增加到 x1，并包含起点和终点。",
+            "判别参数更新公式易混淆：中点法和 Bresenham 均需在 d 或 p 小于 0 时选 E，否则选 NE；更新量分别为 2Δy 和 2(Δy-Δx)。",
+            "程序能运行但看不到直线时，检查 gluOrtho2D() 的坐标范围以及测试点是否位于窗口范围内。",
+            "斜率较大时结果不正确，通常是因为超出了 0≤k≤1 的基本范围；|k|>1 需要扩展处理。",
+            "出现 WinMain 链接错误时，通常不是 OpenGL 或 freeglut 安装失败，而是项目被设置成 Windows 子系统；应将项目属性中的子系统改为控制台（/SUBSYSTEM:CONSOLE）。",
+            "freeglut 相关头文件或库找不到时，确认实验一的 NuGet 包已成功安装，并在当前项目中恢复或重新安装相同的 NuGet 包。",
+            "无窗口验收环境中，手册未提供 macOS 专用 freeglut 配置和截图流程；不得声称已运行代码或已验证运行结果，截图要求应说明受环境限制。",
+            "不要在本实验中实现画圆或引入复杂交互；实验范围仅围绕直线光栅化算法。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:31:09.905Z",
+            "plan": {
+              "goal": "在给定 macOS、C++17、Apple clang 21.0.0 的无窗口算法验收环境中，按手册完成中点画线算法和 Bresenham 画线算法的逐像素直线绘制；核心验收聚焦算法函数与像素序列，图形窗口/截图任务按手册在 freeglut 图形环境可用时执行；完成至少 3 组斜率的测试，并在同一窗口中区分两种算法结果，提交可编译源代码和截图（图形环境可用时）。",
+              "prerequisites": [
+                "给定验收环境：macOS，C++17，Apple clang version 21.0.0（clang-2100.4.1.1），无窗口算法验收。",
+                "手册图形演示路径需要实验一已配置好的 Visual Studio + freeglut 环境；若实验一项目可正常运行，建议复制该项目并改名为 OpenGLLine，然后替换 main.cpp 内容，无须重新安装或重新配置 OpenGL。",
+                "若按手册新建图形项目：创建 C++ 空项目，平台建议选择 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，项目子系统保持为控制台（/SUBSYSTEM:CONSOLE）。",
+                "具备 C++ 基础、OpenGL 基本环境概念，理解窗口由离散像素组成，直线像素位置需要自行计算。",
+                "本实验只围绕直线展开，不要求画圆，也不引入复杂交互。",
+                "不得直接调用 GL_LINES 或其他现成画线接口替代算法；最终直线必须由 GL_POINTS 逐像素生成。",
+                "手册未提供 macOS 无窗口验收的具体工程模板；无窗口验收时以算法函数、端点参数和像素序列核对为主，不得声称已运行代码或已验证运行结果。"
+              ],
+              "steps": [
+                {
+                  "id": "3baf42d5-7694-451d-ad3b-96228f01978f",
+                  "title": "准备项目与图形环境",
+                  "instruction": "按手册沿用实验一的 Visual Studio + freeglut 环境。若实验一项目正常，复制并改名为 OpenGLLine，替换 main.cpp；若新建项目，创建 C++ 空项目，平台建议 x64，通过 NuGet 安装实验一统一使用的 freeglut 包，并保持项目子系统为控制台（/SUBSYSTEM:CONSOLE）。在给定 macOS 无窗口验收环境中，准备可编译 C++17 的工程或测试入口，重点承载 midpointLine() 和 bresenhamLine() 两个算法函数。",
+                  "check": "图形环境路径下项目已具备 freeglut 且子系统为控制台；无窗口验收路径下工程可按 C++17 组织算法函数和测试入口。未实际运行时不得声称编译或运行成功。"
+                },
+                {
+                  "id": "8b6308b6-32e5-4ec4-bc1d-123519fdb475",
+                  "title": "建立窗口与坐标范围",
+                  "instruction": "图形环境可用时，使用 800×600 的窗口，建立二维正交坐标系 x∈[0,800]、y∈[0,600]，坐标原点位于窗口左下角；设置 gluOrtho2D(0.0, 800.0, 0.0, 600.0)，并可用 glPointSize(3.0f) 增大点的大小以便观察离散像素。无窗口验收时，将上述坐标范围和点大小作为算法测试的坐标假设记录。",
+                  "check": "坐标范围参数为 x∈[0,800]、y∈[0,600]，原点在左下角；测试点位于窗口范围内；图形环境可用时点大小已适当增大。"
+                },
+                {
+                  "id": "f783abc4-a0dd-44f4-b0e7-f822ee2a0585",
+                  "title": "实现逐像素绘制函数 putPixel()",
+                  "instruction": "按手册实现 void putPixel(int x, int y)：在 glBegin(GL_POINTS) 与 glEnd() 之间调用 glVertex2i(x, y)。该函数只负责显示一个整数坐标像素；中点法和 Bresenham 算法都通过调用 putPixel() 完成显示。",
+                  "check": "putPixel() 使用 GL_POINTS 和 glVertex2i 绘制单个像素；算法负责选点、OpenGL 负责显示点的关系清晰；未使用 GL_LINES。"
+                },
+                {
+                  "id": "ecde9e13-ae6d-4559-b7d9-473fe0e6cb01",
+                  "title": "完成任务 1：实现中点画线算法 midpointLine()",
+                  "instruction": "只处理基本范围 x0<x1 且 0≤k≤1。计算 dx=x1-x0、dy=y1-y0；初始判别参数 d=2*dy-dx；从 (x0,y0) 开始逐点绘制。循环中每次令 x=x+1：若 d<0，选择 E，即 y 不变，并更新 d←d+2*dy；若 d≥0，选择 NE，即 y←y+1，并更新 d←d+2*(dy-dx)。每一步调用 putPixel() 绘制当前像素，直到 x 到达 x1，并确保包含起点和终点。",
+                  "check": "判别参数初值为 d0=2Δy-Δx；d<0 时选 E 且 d 增加 2Δy；d≥0 时选 NE 且 d 增加 2(Δy-Δx)；x 从 x0 逐步增加到 x1；绘制终点；未调用 GL_LINES 或现成画线接口。"
+                },
+                {
+                  "id": "ac129722-a6f8-4d14-bed9-2eb4349c1395",
+                  "title": "完成任务 2：实现 Bresenham 画线算法 bresenhamLine()",
+                  "instruction": "只处理基本范围 x0<x1 且 0≤k≤1。计算 dx=x1-x0、dy=y1-y0；初始判别参数 p=2*dy-dx；从 (x0,y0) 开始逐点绘制。循环中每次令 x=x+1：若 p<0，选择 E，即 y 不变，并更新 p←p+2*dy；若 p≥0，选择 NE，即 y←y+1，并更新 p←p+2*(dy-dx)。每一步调用 putPixel() 绘制当前像素，直到 x 到达 x1，并确保包含起点和终点。全过程使用整数加减和比较运算。",
+                  "check": "判别参数初值为 p0=2Δy-Δx；p<0 时选 E 且 p 增加 2Δy；p≥0 时选 NE 且 p 增加 2(Δy-Δx)；循环终止条件正确；未调用 GL_LINES 或现成画线接口。"
+                },
+                {
+                  "id": "1537d38b-2ba4-4228-bcbe-00ccdc266664",
+                  "title": "集成显示函数 display() 与 init()",
+                  "instruction": "按手册组织程序框架：display() 中清除颜色缓冲，设置 glPointSize(3.0f)；用白色 glColor3f(1.0f,1.0f,1.0f) 调用 midpointLine(80,100,350,220)；用红色 glColor3f(1.0f,0.2f,0.2f) 调用 bresenhamLine(80,330,350,450)；最后调用 glFlush()。init() 中设置黑背景 glClearColor(0.0f,0.0f,0.0f,1.0f)，投影矩阵使用 gluOrtho2D(0.0,800.0,0.0,600.0)，模型视图矩阵保持单位矩阵。main() 使用 freeglut 创建窗口并进入主循环。",
+                  "check": "display() 在同一窗口中分别调用中点法和 Bresenham 算法，并使用不同颜色或不同位置区分；init() 坐标范围正确；程序框架与手册一致；未使用 GL_LINES。"
+                },
+                {
+                  "id": "9eaf2248-6cdc-4d99-b857-4497461c7a31",
+                  "title": "完成任务 3：至少测试 3 条不同斜率的直线",
+                  "instruction": "修改端点坐标，至少测试 3 条不同斜率的直线，并观察两种算法生成的像素结果。建议测试数据包括：(80,100) 到 (350,220)，0<k<1，用于基本测试；(80,100) 到 (350,100)，k=0，用于水平线测试；(80,100) 到 (350,300)，0<k<1，用于较大斜率测试。分别用中点法和 Bresenham 算法绘制这些直线；无窗口验收时记录每条直线由算法产生的像素坐标序列。",
+                  "check": "至少完成 3 组端点测试，覆盖 k=0 和 0<k<1；两条算法均使用测试数据绘制；水平线 y 坐标保持不变；较大斜率测试仍在 0≤k≤1 基本要求范围内；测试记录可核对像素序列或屏幕结果。"
+                },
+                {
+                  "id": "a82afb76-2fc9-40ed-bd24-c076bf77de61",
+                  "title": "完成任务 4：在同一窗口中区分显示两种算法结果",
+                  "instruction": "按手册在同一窗口中分别显示中点法与 Bresenham 算法的结果，使用不同颜色或不同位置进行区分。可保留 display() 中白色中点法直线和红色 Bresenham 直线；也可修改端点后保持两种算法结果同屏可辨认。最终直线必须由 GL_POINTS 逐像素生成。",
+                  "check": "同一窗口中可辨认中点法结果和 Bresenham 结果；使用不同颜色或不同位置区分；两条直线均由自行实现的算法逐像素绘制；未使用 GL_LINES 或其他现成画线接口。"
+                },
+                {
+                  "id": "61233d4c-3218-4e28-86d8-3bdfd371211c",
+                  "title": "检查范围限制、扩展内容与代码注释",
+                  "instruction": "检查基本要求：中点法和 Bresenham 算法均只要求正确处理 x0<x1 且 0≤k≤1 的直线。负斜率、|k|>1、端点逆序等情况作为选做内容，不作为基本完成要求；若实现扩展，需交换主变化方向等处理。本实验不要求实现画圆算法。为代码添加必要注释，说明判别参数、像素选择和更新过程。",
+                  "check": "基本任务只依赖 x0<x1 且 0≤k≤1；未将负斜率、|k|>1、端点逆序作为基本验收条件；未实现画圆；代码具有必要注释；未直接调用 OpenGL 现成直线绘制接口替代算法。"
+                },
+                {
+                  "id": "d6631cca-3d58-4d27-86e3-4c6db1bf4c9e",
+                  "title": "提交源代码与运行结果材料",
+                  "instruction": "按手册提交完整源代码工程或 main.cpp，保证在实验规定环境下能够编译运行；提交运行结果截图，截图中应能够辨认中点法和 Bresenham 算法绘制的直线。无窗口验收环境中，提交算法源码及测试数据对应的像素序列记录；若无法生成图形截图，应明确说明受环境限制、无法按手册完成截图，不得伪造运行结果。",
+                  "check": "提交内容包含完整源代码工程或 main.cpp；代码具有必要注释且未使用 GL_LINES 替代算法；图形环境可用时提交可辨认两种算法直线的截图；无窗口验收时提交像素序列记录并明确说明截图限制；不声称未实际执行的运行或验证结果。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "midpointLine() 使用中点判别方法实现，判别参数初值为 d0=2Δy-Δx，按 d<0 选 E、d≥0 选 NE 的规则更新，并绘制从起点到终点的像素。",
+                "bresenhamLine() 使用整数增量方法实现，判别参数初值为 p0=2Δy-Δx，按 p<0 选 E、p≥0 选 NE 的规则更新，并绘制从起点到终点的像素。",
+                "两种算法均通过 putPixel() 使用 GL_POINTS 逐像素显示，不得直接调用 GL_LINES 或其他现成画线接口代替算法。",
+                "完成基本范围 x0<x1 且 0≤k≤1 的直线绘制；负斜率、|k|>1、端点逆序为选做内容，不作为基本验收要求。",
+                "至少测试 3 条不同斜率的直线，覆盖建议数据：(80,100)-(350,220)、(80,100)-(350,100)、(80,100)-(350,300)，并观察或记录两种算法结果。",
+                "在同一窗口中分别显示中点法与 Bresenham 算法结果，使用不同颜色或不同位置区分，截图中应能辨认两种算法绘制的直线（图形环境可用时）。",
+                "提交完整源代码工程或 main.cpp，代码具有必要注释，并保证在实验规定环境下能够编译运行；无窗口验收时提交算法源码与像素序列测试记录，不声称未实际执行的运行结果。",
+                "图形环境可用时提交运行结果截图；若当前 macOS 无窗口验收环境无法生成截图，应明确标记为受环境限制、无法确定，不得伪造截图或验证结论。",
+                "本实验只完成直线绘制，不要求实现画圆算法，也不引入复杂交互。"
+              ],
+              "pitfalls": [
+                "不得使用 glBegin(GL_LINES) 或其他现成画线接口替代中点法和 Bresenham 算法；最终直线必须由 GL_POINTS 逐像素生成。",
+                "基本要求只处理 x0<x1 且 0≤k≤1；负斜率、|k|>1、端点逆序属于扩展内容，若不处理不应作为基本失败项，若处理需交换主变化方向。",
+                "循环终止条件错误会导致直线只有一个点或很短；应确保 x 从 x0 逐步增加到 x1，并包含起点和终点。",
+                "判别参数更新公式易混淆：中点法和 Bresenham 均需在 d 或 p 小于 0 时选 E，否则选 NE；更新量分别为 2Δy 和 2(Δy-Δx)。",
+                "程序能运行但看不到直线时，检查 gluOrtho2D() 的坐标范围以及测试点是否位于窗口范围内。",
+                "斜率较大时结果不正确，通常是因为超出了 0≤k≤1 的基本范围；|k|>1 需要扩展处理。",
+                "出现 WinMain 链接错误时，通常不是 OpenGL 或 freeglut 安装失败，而是项目被设置成 Windows 子系统；应将项目属性中的子系统改为控制台（/SUBSYSTEM:CONSOLE）。",
+                "freeglut 相关头文件或库找不到时，确认实验一的 NuGet 包已成功安装，并在当前项目中恢复或重新安装相同的 NuGet 包。",
+                "无窗口验收环境中，手册未提供 macOS 专用 freeglut 配置和截图流程；不得声称已运行代码或已验证运行结果，截图要求应说明受环境限制。",
+                "不要在本实验中实现画圆或引入复杂交互；实验范围仅围绕直线光栅化算法。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "ce241fe8-fd75-4015-be13-56bd57b4cebd",
+        "title": "CG02 Bresenham 画线",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "courseIds": []
+      },
+      "elapsedMs": 35215
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "6bc4b95e-c99f-489c-a6be-1c62122cdc30",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/6bc4b95e-c99f-489c-a6be-1c62122cdc30/workspace/scan",
+    "at": "2026-12-07T11:31:09.909Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG02/源码",
+      "files": [
+        {
+          "path": "solution.hpp",
+          "bytes": 513,
+          "language": "C++"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG02/源码"
+    },
+    "elapsedMs": 1
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/6bc4b95e-c99f-489c-a6be-1c62122cdc30/code-analyses",
+      "at": "2026-12-07T11:31:09.912Z",
+      "status": 200,
+      "response": {
+        "id": "25b4a113-21bc-4712-aa08-247d6f652e42",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG02/源码",
+        "question": "正在做Bresenham 画线。实现 Bresenham 后示例无法编译。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.hpp",
+              "language": "C++",
+              "chars": 513,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因是编译错误，不是算法公式本身的问题：第11行声明了变量 `decision`，但第17行却写成了 `decision_value`，因此 Apple clang 报 `use of undeclared identifier 'decision_value'`。最小修改是把第17行的 `decision_value` 改为 `decision`。修改后，当 `decision >= 0` 时，第17行执行 `decision -= 2 * dx`，随后第19行执行 `decision += 2 * dy`，净效果为 `decision += 2 * (dy - dx)`，符合 Bresenham 在 `p >= 0` 时选 NE 的更新规则；当 `decision < 0` 时，只执行第19行的 `decision += 2 * dy`，符合选 E 的规则。该循环从 `x0` 到 `x1`（含端点），在基本范围 `x0 < x1`、`0 <= k <= 1` 下与方案一致。需要说明的是：所选文件只包含返回像素向量的 `bresenham()`，尚未包含 `putPixel()`、`bresenhamLine()`、`midpointLine()` 或图形显示框架，因此这里只能确认该函数的编译根因和更新公式，不能确认整条图形集成链路。 PATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"            decision_value -= 2 * dx;\",\"after\":\"            decision -= 2 * dx;\"}]}",
+          "summary": "所选 `solution.hpp` 中 Bresenham 函数使用 `decision` 作为判别参数，但 NE 分支误写为未声明的 `decision_value`，导致编译失败。将第17行改为 `decision -= 2 * dx;` 即可修复；结合第19行的 `decision += 2 * dy;`，判别参数更新符合手册公式。当前文件仅为一个返回像素序列的算法函数，未提供图形显示和两种算法的完整集成。",
+          "findings": [
+            {
+              "file": "solution.hpp",
+              "lineStart": 17,
+              "lineEnd": 17,
+              "severity": "高",
+              "category": "语法错误",
+              "title": "使用了未声明的 decision_value",
+              "detail": "第11行声明的是 `decision`，第17行却写成 `decision_value`，与编译器错误日志一致。该行位于 `decision >= 0` 分支；若只把变量名改为 `decision`，则第17行 `decision -= 2 * dx` 与第19行 `decision += 2 * dy` 合并相当于 `decision += 2 * (dy - dx)`，正好对应 Bresenham 在 `p >= 0` 时选 NE 的更新规则。",
+              "suggestion": "将第17行的 `decision_value` 改为 `decision`，即改为 `decision -= 2 * dx;`，不要改动第19行的无条件 `decision += 2 * dy;`。"
+            },
+            {
+              "file": "solution.hpp",
+              "lineStart": 7,
+              "lineEnd": 7,
+              "severity": "中",
+              "category": "手册偏差",
+              "title": "当前函数不是手册要求的 bresenhamLine/putPixel 集成形式",
+              "detail": "所选文件定义的是返回 `std::vector<Pixel>` 的 `bresenham()`，没有调用 `putPixel()`，也没有出现 `GL_POINTS`。这与手册中通过 `bresenhamLine()` 调用 `putPixel()` 逐像素显示的集成接口不同。该函数可作为无窗口验收下的像素序列辅助函数，但图形演示部分仍需按方案补齐。当前文件也未见 `midpointLine()`、`display()`、`init()`，无法从本文件确认这些部分。",
+              "suggestion": "保留修正后的算法函数用于生成像素序列，并另按方案提供 `bresenhamLine()`/`putPixel()` 集成；不要用 `GL_LINES` 替代算法。"
+            }
+          ],
+          "planAlignment": "修正第17行拼写后，Bresenham 的初始判别参数 `2*dy-dx`、`decision < 0` 选 E 并更新 `2*dy`、`decision >= 0` 选 NE 并更新 `2*(dy-dx)`，以及循环包含起点和终点，均与方案中“完成任务 2”的算法要求一致。当前所选文件只提供算法像素序列，尚未确认 `putPixel()`、`display()`/`init()`、至少 3 组斜率测试和同屏区分两种算法的实现；在无窗口验收环境中只能核对算法源码和像素序列，不能声称已运行或已验证截图结果。"
+        },
+        "createdAt": "2026-12-07T11:31:28.747Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG02/源码",
+        "question": "正在做Bresenham 画线。实现 Bresenham 后示例无法编译。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.hpp"
+        ],
+        "errorLog": "src/solution.hpp:17:13: error: use of undeclared identifier 'decision_value'\n   17 |             decision_value -= 2 * dx;\n      |             ^~~~~~~~~~~~~~\n1 error generated.\n"
+      },
+      "elapsedMs": 18837
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "25b4a113-21bc-4712-aa08-247d6f652e42",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG02/源码",
+    "question": "正在做Bresenham 画线。实现 Bresenham 后示例无法编译。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.hpp",
+          "language": "C++",
+          "chars": 513,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因是编译错误，不是算法公式本身的问题：第11行声明了变量 `decision`，但第17行却写成了 `decision_value`，因此 Apple clang 报 `use of undeclared identifier 'decision_value'`。最小修改是把第17行的 `decision_value` 改为 `decision`。修改后，当 `decision >= 0` 时，第17行执行 `decision -= 2 * dx`，随后第19行执行 `decision += 2 * dy`，净效果为 `decision += 2 * (dy - dx)`，符合 Bresenham 在 `p >= 0` 时选 NE 的更新规则；当 `decision < 0` 时，只执行第19行的 `decision += 2 * dy`，符合选 E 的规则。该循环从 `x0` 到 `x1`（含端点），在基本范围 `x0 < x1`、`0 <= k <= 1` 下与方案一致。需要说明的是：所选文件只包含返回像素向量的 `bresenham()`，尚未包含 `putPixel()`、`bresenhamLine()`、`midpointLine()` 或图形显示框架，因此这里只能确认该函数的编译根因和更新公式，不能确认整条图形集成链路。 PATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"            decision_value -= 2 * dx;\",\"after\":\"            decision -= 2 * dx;\"}]}",
+      "summary": "所选 `solution.hpp` 中 Bresenham 函数使用 `decision` 作为判别参数，但 NE 分支误写为未声明的 `decision_value`，导致编译失败。将第17行改为 `decision -= 2 * dx;` 即可修复；结合第19行的 `decision += 2 * dy;`，判别参数更新符合手册公式。当前文件仅为一个返回像素序列的算法函数，未提供图形显示和两种算法的完整集成。",
+      "findings": [
+        {
+          "file": "solution.hpp",
+          "lineStart": 17,
+          "lineEnd": 17,
+          "severity": "高",
+          "category": "语法错误",
+          "title": "使用了未声明的 decision_value",
+          "detail": "第11行声明的是 `decision`，第17行却写成 `decision_value`，与编译器错误日志一致。该行位于 `decision >= 0` 分支；若只把变量名改为 `decision`，则第17行 `decision -= 2 * dx` 与第19行 `decision += 2 * dy` 合并相当于 `decision += 2 * (dy - dx)`，正好对应 Bresenham 在 `p >= 0` 时选 NE 的更新规则。",
+          "suggestion": "将第17行的 `decision_value` 改为 `decision`，即改为 `decision -= 2 * dx;`，不要改动第19行的无条件 `decision += 2 * dy;`。"
+        },
+        {
+          "file": "solution.hpp",
+          "lineStart": 7,
+          "lineEnd": 7,
+          "severity": "中",
+          "category": "手册偏差",
+          "title": "当前函数不是手册要求的 bresenhamLine/putPixel 集成形式",
+          "detail": "所选文件定义的是返回 `std::vector<Pixel>` 的 `bresenham()`，没有调用 `putPixel()`，也没有出现 `GL_POINTS`。这与手册中通过 `bresenhamLine()` 调用 `putPixel()` 逐像素显示的集成接口不同。该函数可作为无窗口验收下的像素序列辅助函数，但图形演示部分仍需按方案补齐。当前文件也未见 `midpointLine()`、`display()`、`init()`，无法从本文件确认这些部分。",
+          "suggestion": "保留修正后的算法函数用于生成像素序列，并另按方案提供 `bresenhamLine()`/`putPixel()` 集成；不要用 `GL_LINES` 替代算法。"
+        }
+      ],
+      "planAlignment": "修正第17行拼写后，Bresenham 的初始判别参数 `2*dy-dx`、`decision < 0` 选 E 并更新 `2*dy`、`decision >= 0` 选 NE 并更新 `2*(dy-dx)`，以及循环包含起点和终点，均与方案中“完成任务 2”的算法要求一致。当前所选文件只提供算法像素序列，尚未确认 `putPixel()`、`display()`/`init()`、至少 3 组斜率测试和同屏区分两种算法的实现；在无窗口验收环境中只能核对算法源码和像素序列，不能声称已运行或已验证截图结果。"
+    },
+    "createdAt": "2026-12-07T11:31:28.747Z"
+  },
+  "stage": "已取得分析"
+}

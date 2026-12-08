@@ -1,0 +1,1135 @@
+{
+  "id": "ML12",
+  "file": "机器学习上机实验12：神经网络-2.pdf",
+  "group": "formal",
+  "environment": "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU。",
+  "courses": [],
+  "model": "deepseek-flash",
+  "sha256": "fa2d3f14eeb205b968c5daa9b48499c1a8fa6e8bbcfaf96b344160f59f43318f",
+  "initialCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:27:47.481Z",
+      "ms": 24325,
+      "response": {
+        "id": "bca574cc-2113-4b99-b559-e54a0a0be9ae",
+        "title": "ML12 深层神经网络初始化与残差",
+        "manualId": "c717c4e9-a9cc-4091-a546-c3a30bd774fe",
+        "manualName": "机器学习上机实验12：神经网络-2.pdf",
+        "environment": "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU。",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T10:28:11.804Z",
+        "updatedAt": "2026-12-07T10:28:11.804Z",
+        "courses": [],
+        "plan": {
+          "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+          "prerequisites": [
+            "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+            "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+            "Batch Size 设为 64。",
+            "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+            "具备保存代码、图表和实验报告的目录。"
+          ],
+          "steps": [
+            {
+              "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+              "title": "准备环境与 MNIST 数据子集",
+              "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+              "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+            },
+            {
+              "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+              "title": "实现实验一深层网络结构",
+              "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+              "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+            },
+            {
+              "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+              "title": "实验一方案 A：Normal(0,1) 初始化",
+              "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+              "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+            },
+            {
+              "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+              "title": "实验一方案 B：Xavier 初始化",
+              "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+              "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+            },
+            {
+              "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+              "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+              "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+              "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+            },
+            {
+              "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+              "title": "绘制实验一梯度范数对比图",
+              "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+              "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+            },
+            {
+              "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+              "title": "实现实验二网络 A：普通 MLP",
+              "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+              "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+            },
+            {
+              "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+              "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+              "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+              "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+            },
+            {
+              "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+              "title": "配置实验二优化器",
+              "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+              "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+            },
+            {
+              "id": "01412a0e-f307-41a8-8946-709131a9b01c",
+              "title": "训练普通 MLP 并记录指标",
+              "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+              "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，测试评估使用 1000 张测试图像。"
+            },
+            {
+              "id": "fae4c1da-61ec-422e-97fc-c289d59cb9dc",
+              "title": "训练残差 MLP 并记录指标",
+              "instruction": "在与普通 MLP 相同的数据子集、Batch Size 和优化器设置下训练残差 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+              "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，且与普通 MLP 的实验设置可比。"
+            },
+            {
+              "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+              "title": "绘制图 1：训练 Loss 对比",
+              "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+              "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+            },
+            {
+              "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+              "title": "绘制图 2：测试准确率对比",
+              "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+              "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+            },
+            {
+              "id": "40517793-7684-41e1-8581-9cf327fcc474",
+              "title": "绘制图 3：梯度范数对比",
+              "instruction": "根据普通 MLP 与残差 MLP 的梯度范数记录，绘制两种网络的梯度范数对比图作为图 3 并保存输出；记录和绘图时保持梯度范数计算口径一致。",
+              "check": "图 3 包含普通 MLP 与残差 MLP 的梯度范数对比，可与实验一的初始化梯度范数分析区分。"
+            },
+            {
+              "id": "9a31a148-1670-4477-9555-65bbd92fa9cb",
+              "title": "整理代码与实验报告",
+              "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3。",
+              "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+            "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+            "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+            "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+            "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图。",
+            "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+            "提交规范注释代码文件和依据本实验内容形成的实验报告。"
+          ],
+          "pitfalls": [
+            "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+            "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+            "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+            "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+            "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size 和优化器设置，以保证训练指标可比。",
+            "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+            "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T10:28:11.804Z",
+            "plan": {
+              "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+              "prerequisites": [
+                "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+                "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+                "Batch Size 设为 64。",
+                "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+                "具备保存代码、图表和实验报告的目录。"
+              ],
+              "steps": [
+                {
+                  "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+                  "title": "准备环境与 MNIST 数据子集",
+                  "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+                  "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+                },
+                {
+                  "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+                  "title": "实现实验一深层网络结构",
+                  "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+                  "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+                },
+                {
+                  "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+                  "title": "实验一方案 A：Normal(0,1) 初始化",
+                  "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+                  "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+                },
+                {
+                  "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+                  "title": "实验一方案 B：Xavier 初始化",
+                  "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+                  "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+                },
+                {
+                  "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+                  "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+                  "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+                  "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+                },
+                {
+                  "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+                  "title": "绘制实验一梯度范数对比图",
+                  "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+                  "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+                },
+                {
+                  "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+                  "title": "实现实验二网络 A：普通 MLP",
+                  "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+                  "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+                },
+                {
+                  "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+                  "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+                  "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+                  "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+                },
+                {
+                  "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+                  "title": "配置实验二优化器",
+                  "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+                  "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+                },
+                {
+                  "id": "01412a0e-f307-41a8-8946-709131a9b01c",
+                  "title": "训练普通 MLP 并记录指标",
+                  "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+                  "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，测试评估使用 1000 张测试图像。"
+                },
+                {
+                  "id": "fae4c1da-61ec-422e-97fc-c289d59cb9dc",
+                  "title": "训练残差 MLP 并记录指标",
+                  "instruction": "在与普通 MLP 相同的数据子集、Batch Size 和优化器设置下训练残差 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+                  "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，且与普通 MLP 的实验设置可比。"
+                },
+                {
+                  "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+                  "title": "绘制图 1：训练 Loss 对比",
+                  "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+                  "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+                },
+                {
+                  "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+                  "title": "绘制图 2：测试准确率对比",
+                  "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+                  "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+                },
+                {
+                  "id": "40517793-7684-41e1-8581-9cf327fcc474",
+                  "title": "绘制图 3：梯度范数对比",
+                  "instruction": "根据普通 MLP 与残差 MLP 的梯度范数记录，绘制两种网络的梯度范数对比图作为图 3 并保存输出；记录和绘图时保持梯度范数计算口径一致。",
+                  "check": "图 3 包含普通 MLP 与残差 MLP 的梯度范数对比，可与实验一的初始化梯度范数分析区分。"
+                },
+                {
+                  "id": "9a31a148-1670-4477-9555-65bbd92fa9cb",
+                  "title": "整理代码与实验报告",
+                  "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3。",
+                  "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+                "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+                "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+                "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+                "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图。",
+                "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+                "提交规范注释代码文件和依据本实验内容形成的实验报告。"
+              ],
+              "pitfalls": [
+                "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+                "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+                "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+                "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+                "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size 和优化器设置，以保证训练指标可比。",
+                "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+                "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      }
+    }
+  ],
+  "revisionCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:30:51.859Z",
+      "ms": 50934,
+      "response": {
+        "revisionId": "e3269519-1378-4d58-847f-e7fb5cdbe5f7",
+        "rationale": "手册给出了图 3 的名称，但没有规定实验二梯度范数的记录时刻、聚合方式和层对齐方式；原方案缺少训练中的梯度范数采集步骤，直接绘图容易造成普通 MLP 与残差 MLP 口径不一致。修订为：每个 mini-batch 在 loss.backward() 后、optimizer.step() 前读取 p.grad；按 epoch 对 batch 结果取平均；同时记录全局 L2 梯度范数和按层/块 L2 梯度范数；层索引统一为 0=输入投影、1~20=普通隐藏层/残差块、21=输出层；图 3 用两个子图分别展示全局范数随 epoch 变化和末轮逐层/块对比。训练轮次、随机种子、普通 MLP 隐藏层激活函数和图 3 聚合方式均作为补充设定，在报告中注明，不声称由手册规定。",
+        "plan": {
+          "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+          "prerequisites": [
+            "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+            "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+            "Batch Size 设为 64。",
+            "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+            "具备保存代码、图表和实验报告的目录。",
+            "实验二梯度范数记录口径作为补充设定：每个 mini-batch 在反向传播后、优化器更新前采集，按 epoch 聚合；普通与残差使用相同数据顺序、Batch Size、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch，并在报告中注明。"
+          ],
+          "steps": [
+            {
+              "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+              "title": "准备环境与 MNIST 数据子集",
+              "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+              "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+            },
+            {
+              "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+              "title": "实现实验一深层网络结构",
+              "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+              "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+            },
+            {
+              "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+              "title": "实验一方案 A：Normal(0,1) 初始化",
+              "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+              "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+            },
+            {
+              "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+              "title": "实验一方案 B：Xavier 初始化",
+              "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+              "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+            },
+            {
+              "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+              "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+              "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+              "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+            },
+            {
+              "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+              "title": "绘制实验一梯度范数对比图",
+              "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+              "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+            },
+            {
+              "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+              "title": "实现实验二网络 A：普通 MLP",
+              "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+              "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+            },
+            {
+              "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+              "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+              "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+              "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+            },
+            {
+              "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+              "title": "配置实验二优化器",
+              "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+              "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+            },
+            {
+              "title": "补充定义实验二梯度范数记录与比较口径",
+              "instruction": "在训练普通 MLP 和残差 MLP 前统一约定：每个 mini-batch 完成前向传播和 loss.backward() 后、optimizer.step() 前读取各参数 p.grad，计算全局梯度范数 sqrt(所有参数梯度平方和) 与按层/块梯度范数 sqrt(该层或该块全部参数梯度平方和)；每个 epoch 对 batch 结果取平均。层索引统一为 0=输入 Linear(784,256)，1~20=普通 MLP 隐藏层或残差 MLP 的 Residual Block，21=输出 Linear(256,10)；残差块只统计 F 中 Linear(256,256) 的参数，跳连无参数。普通与残差使用相同数据顺序、Batch Size=64、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch。上述记录时刻、聚合方式、层索引和轮次均为补充设定，报告中注明。",
+              "check": "代码中梯度范数采集发生在 optimizer.step() 之前且未被梯度裁剪或清零影响；普通与残差得到相同层索引范围的 epoch 级全局范数和逐层/块范数记录；训练轮次和随机种子在两者间一致。",
+              "id": "bf490693-ccbd-48d9-b758-f1019e2654d3"
+            },
+            {
+              "id": "0f1f1d18-5fff-4f53-a321-f13a1cc04d68",
+              "title": "训练普通 MLP 并记录指标",
+              "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP；训练轮次与残差 MLP 保持一致，未另定时为 10 个 epoch。每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按统一口径记录全局梯度范数和逐层梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层梯度范数。",
+              "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层梯度范数，测试评估使用 1000 张测试图像，且梯度范数记录时刻与聚合口径符合统一约定。"
+            },
+            {
+              "id": "d6c24f85-efc0-4a86-b850-655affdde01b",
+              "title": "训练残差 MLP 并记录指标",
+              "instruction": "在与普通 MLP 相同的数据子集、Batch Size、优化器、随机种子和训练轮次下训练残差 MLP；每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按同一口径记录全局梯度范数和逐层/块梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层/块梯度范数。",
+              "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层/块梯度范数，且与普通 MLP 的实验设置和梯度范数口径可比。"
+            },
+            {
+              "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+              "title": "绘制图 1：训练 Loss 对比",
+              "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+              "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+            },
+            {
+              "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+              "title": "绘制图 2：测试准确率对比",
+              "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+              "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+            },
+            {
+              "id": "34e725c8-7aac-4430-83e7-48094ed063a6",
+              "title": "绘制图 3：梯度范数对比",
+              "instruction": "根据普通 MLP 与残差 MLP 的 epoch 级梯度范数记录绘制图 3，作为补充比较图：子图(a)以 epoch 为横轴、epoch 内平均全局梯度范数为纵轴，绘制两条曲线；子图(b)以统一 Layer Index（0 输入投影、1~20 隐藏层/残差块、21 输出层）为横轴、最后一轮 epoch 的平均逐层/块梯度范数为纵轴，绘制两条曲线。同一子图内两条曲线使用相同纵轴尺度；若数值跨数量级，使用对数纵轴并在图注说明。保存图 3。",
+              "check": "图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比两个子图，普通 MLP 与残差 MLP 的图例清晰、层索引对齐、范数定义一致，必要时使用对数纵轴。"
+            },
+            {
+              "id": "4bebeaa1-cf5b-40f3-89ee-40a1fc36faa1",
+              "title": "整理代码与实验报告",
+              "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3；报告中说明实验二梯度范数的记录时刻、聚合方式、层索引、训练轮次和随机种子等补充设定。",
+              "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3，并明确标注手册未规定项的补充设定。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+            "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+            "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+            "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+            "实验二梯度范数在每个 mini-batch 的 loss.backward() 后、optimizer.step() 前采集，按 epoch 聚合；普通 MLP 与残差 MLP 使用相同记录点、范数定义、层索引、数据顺序、优化器、随机种子和训练轮次。",
+            "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图；图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比，层索引对齐，必要时使用对数纵轴。",
+            "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+            "提交规范注释代码文件和依据本实验内容形成的实验报告，并说明训练轮次、随机种子、普通 MLP 隐藏层激活函数、图 3 聚合方式等补充设定。"
+          ],
+          "pitfalls": [
+            "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+            "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+            "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+            "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+            "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size、优化器、随机种子和训练轮次，以保证训练指标和梯度范数可比。",
+            "梯度范数必须在 optimizer.step() 之前读取；若在 optimizer.zero_grad() 后读取，会得到空梯度或零梯度，不能反映训练中的梯度。",
+            "梯度范数应直接读取 p.grad 计算，不要使用梯度裁剪后的值，除非报告中明确说明裁剪设置；否则普通与残差的比较口径会改变。",
+            "普通 MLP 与残差 MLP 的梯度范数图不能混用不同聚合口径，例如一个用最后一个 batch、另一个用 epoch 平均，也不能使用不同的层索引定义。",
+            "残差块只统计 F 中 Linear(256,256) 的梯度；跳连本身无参数，避免把块输出或激活值误当作梯度。",
+            "图 3 应同时保留全局梯度范数和逐层/块梯度范数信息；若只画全局范数，会丢失层间差异，需在报告中说明主比较指标。",
+            "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次、图 3 子图设置及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+            "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+          ]
+        }
+      }
+    }
+  ],
+  "upload": {
+    "status": 200,
+    "time": "2026-12-07T10:15:11.774Z",
+    "ms": 1103,
+    "response": {
+      "id": "c717c4e9-a9cc-4091-a546-c3a30bd774fe",
+      "name": "机器学习上机实验12：神经网络-2.pdf",
+      "sections": 4,
+      "chunks": 4
+    }
+  },
+  "experimentId": "bca574cc-2113-4b99-b559-e54a0a0be9ae",
+  "initialRead": {
+    "status": 200,
+    "time": "2026-12-07T10:28:11.807Z",
+    "ms": 1
+  },
+  "v1": {
+    "number": 1,
+    "rationale": "依据实验手册生成初始方案",
+    "createdAt": "2026-12-07T10:28:11.804Z",
+    "plan": {
+      "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+      "prerequisites": [
+        "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+        "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+        "Batch Size 设为 64。",
+        "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+        "具备保存代码、图表和实验报告的目录。"
+      ],
+      "steps": [
+        {
+          "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+          "title": "准备环境与 MNIST 数据子集",
+          "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+          "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+        },
+        {
+          "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+          "title": "实现实验一深层网络结构",
+          "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+          "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+        },
+        {
+          "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+          "title": "实验一方案 A：Normal(0,1) 初始化",
+          "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+          "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+        },
+        {
+          "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+          "title": "实验一方案 B：Xavier 初始化",
+          "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+          "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+        },
+        {
+          "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+          "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+          "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+          "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+        },
+        {
+          "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+          "title": "绘制实验一梯度范数对比图",
+          "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+          "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+        },
+        {
+          "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+          "title": "实现实验二网络 A：普通 MLP",
+          "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+          "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+        },
+        {
+          "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+          "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+          "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+          "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+        },
+        {
+          "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+          "title": "配置实验二优化器",
+          "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+          "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+        },
+        {
+          "id": "01412a0e-f307-41a8-8946-709131a9b01c",
+          "title": "训练普通 MLP 并记录指标",
+          "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+          "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，测试评估使用 1000 张测试图像。"
+        },
+        {
+          "id": "fae4c1da-61ec-422e-97fc-c289d59cb9dc",
+          "title": "训练残差 MLP 并记录指标",
+          "instruction": "在与普通 MLP 相同的数据子集、Batch Size 和优化器设置下训练残差 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+          "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，且与普通 MLP 的实验设置可比。"
+        },
+        {
+          "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+          "title": "绘制图 1：训练 Loss 对比",
+          "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+          "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+        },
+        {
+          "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+          "title": "绘制图 2：测试准确率对比",
+          "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+          "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+        },
+        {
+          "id": "40517793-7684-41e1-8581-9cf327fcc474",
+          "title": "绘制图 3：梯度范数对比",
+          "instruction": "根据普通 MLP 与残差 MLP 的梯度范数记录，绘制两种网络的梯度范数对比图作为图 3 并保存输出；记录和绘图时保持梯度范数计算口径一致。",
+          "check": "图 3 包含普通 MLP 与残差 MLP 的梯度范数对比，可与实验一的初始化梯度范数分析区分。"
+        },
+        {
+          "id": "9a31a148-1670-4477-9555-65bbd92fa9cb",
+          "title": "整理代码与实验报告",
+          "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3。",
+          "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+        "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+        "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+        "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+        "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图。",
+        "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+        "提交规范注释代码文件和依据本实验内容形成的实验报告。"
+      ],
+      "pitfalls": [
+        "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+        "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+        "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+        "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+        "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size 和优化器设置，以保证训练指标可比。",
+        "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+        "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+      ]
+    }
+  },
+  "feedback": {
+    "type": "无卡点细化",
+    "target": "ML12-07",
+    "text": "我准备画普通网络和残差网络的梯度范数图，但不确定应该在训练的哪个时刻记录，也不知道两者如何比较，请补充操作。"
+  },
+  "application": {
+    "status": 200,
+    "time": "2026-12-07T10:31:42.794Z",
+    "ms": 3,
+    "response": {
+      "id": "bca574cc-2113-4b99-b559-e54a0a0be9ae",
+      "title": "ML12 深层神经网络初始化与残差",
+      "manualId": "c717c4e9-a9cc-4091-a546-c3a30bd774fe",
+      "manualName": "机器学习上机实验12：神经网络-2.pdf",
+      "environment": "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU。",
+      "status": "active",
+      "currentVersion": 2,
+      "createdAt": "2026-12-07T10:28:11.804Z",
+      "updatedAt": "2026-12-07T10:31:42.795Z",
+      "courses": [],
+      "plan": {
+        "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+        "prerequisites": [
+          "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+          "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+          "Batch Size 设为 64。",
+          "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+          "具备保存代码、图表和实验报告的目录。",
+          "实验二梯度范数记录口径作为补充设定：每个 mini-batch 在反向传播后、优化器更新前采集，按 epoch 聚合；普通与残差使用相同数据顺序、Batch Size、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch，并在报告中注明。"
+        ],
+        "steps": [
+          {
+            "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+            "title": "准备环境与 MNIST 数据子集",
+            "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+            "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+          },
+          {
+            "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+            "title": "实现实验一深层网络结构",
+            "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+            "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+          },
+          {
+            "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+            "title": "实验一方案 A：Normal(0,1) 初始化",
+            "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+            "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+          },
+          {
+            "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+            "title": "实验一方案 B：Xavier 初始化",
+            "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+            "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+          },
+          {
+            "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+            "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+            "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+            "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+          },
+          {
+            "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+            "title": "绘制实验一梯度范数对比图",
+            "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+            "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+          },
+          {
+            "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+            "title": "实现实验二网络 A：普通 MLP",
+            "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+            "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+          },
+          {
+            "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+            "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+            "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+            "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+          },
+          {
+            "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+            "title": "配置实验二优化器",
+            "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+            "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+          },
+          {
+            "id": "bf490693-ccbd-48d9-b758-f1019e2654d3",
+            "title": "补充定义实验二梯度范数记录与比较口径",
+            "instruction": "在训练普通 MLP 和残差 MLP 前统一约定：每个 mini-batch 完成前向传播和 loss.backward() 后、optimizer.step() 前读取各参数 p.grad，计算全局梯度范数 sqrt(所有参数梯度平方和) 与按层/块梯度范数 sqrt(该层或该块全部参数梯度平方和)；每个 epoch 对 batch 结果取平均。层索引统一为 0=输入 Linear(784,256)，1~20=普通 MLP 隐藏层或残差 MLP 的 Residual Block，21=输出 Linear(256,10)；残差块只统计 F 中 Linear(256,256) 的参数，跳连无参数。普通与残差使用相同数据顺序、Batch Size=64、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch。上述记录时刻、聚合方式、层索引和轮次均为补充设定，报告中注明。",
+            "check": "代码中梯度范数采集发生在 optimizer.step() 之前且未被梯度裁剪或清零影响；普通与残差得到相同层索引范围的 epoch 级全局范数和逐层/块范数记录；训练轮次和随机种子在两者间一致。"
+          },
+          {
+            "id": "0f1f1d18-5fff-4f53-a321-f13a1cc04d68",
+            "title": "训练普通 MLP 并记录指标",
+            "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP；训练轮次与残差 MLP 保持一致，未另定时为 10 个 epoch。每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按统一口径记录全局梯度范数和逐层梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层梯度范数。",
+            "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层梯度范数，测试评估使用 1000 张测试图像，且梯度范数记录时刻与聚合口径符合统一约定。"
+          },
+          {
+            "id": "d6c24f85-efc0-4a86-b850-655affdde01b",
+            "title": "训练残差 MLP 并记录指标",
+            "instruction": "在与普通 MLP 相同的数据子集、Batch Size、优化器、随机种子和训练轮次下训练残差 MLP；每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按同一口径记录全局梯度范数和逐层/块梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层/块梯度范数。",
+            "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层/块梯度范数，且与普通 MLP 的实验设置和梯度范数口径可比。"
+          },
+          {
+            "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+            "title": "绘制图 1：训练 Loss 对比",
+            "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+            "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+          },
+          {
+            "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+            "title": "绘制图 2：测试准确率对比",
+            "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+            "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+          },
+          {
+            "id": "34e725c8-7aac-4430-83e7-48094ed063a6",
+            "title": "绘制图 3：梯度范数对比",
+            "instruction": "根据普通 MLP 与残差 MLP 的 epoch 级梯度范数记录绘制图 3，作为补充比较图：子图(a)以 epoch 为横轴、epoch 内平均全局梯度范数为纵轴，绘制两条曲线；子图(b)以统一 Layer Index（0 输入投影、1~20 隐藏层/残差块、21 输出层）为横轴、最后一轮 epoch 的平均逐层/块梯度范数为纵轴，绘制两条曲线。同一子图内两条曲线使用相同纵轴尺度；若数值跨数量级，使用对数纵轴并在图注说明。保存图 3。",
+            "check": "图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比两个子图，普通 MLP 与残差 MLP 的图例清晰、层索引对齐、范数定义一致，必要时使用对数纵轴。"
+          },
+          {
+            "id": "4bebeaa1-cf5b-40f3-89ee-40a1fc36faa1",
+            "title": "整理代码与实验报告",
+            "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3；报告中说明实验二梯度范数的记录时刻、聚合方式、层索引、训练轮次和随机种子等补充设定。",
+            "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3，并明确标注手册未规定项的补充设定。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+          "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+          "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+          "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+          "实验二梯度范数在每个 mini-batch 的 loss.backward() 后、optimizer.step() 前采集，按 epoch 聚合；普通 MLP 与残差 MLP 使用相同记录点、范数定义、层索引、数据顺序、优化器、随机种子和训练轮次。",
+          "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图；图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比，层索引对齐，必要时使用对数纵轴。",
+          "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+          "提交规范注释代码文件和依据本实验内容形成的实验报告，并说明训练轮次、随机种子、普通 MLP 隐藏层激活函数、图 3 聚合方式等补充设定。"
+        ],
+        "pitfalls": [
+          "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+          "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+          "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+          "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+          "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size、优化器、随机种子和训练轮次，以保证训练指标和梯度范数可比。",
+          "梯度范数必须在 optimizer.step() 之前读取；若在 optimizer.zero_grad() 后读取，会得到空梯度或零梯度，不能反映训练中的梯度。",
+          "梯度范数应直接读取 p.grad 计算，不要使用梯度裁剪后的值，除非报告中明确说明裁剪设置；否则普通与残差的比较口径会改变。",
+          "普通 MLP 与残差 MLP 的梯度范数图不能混用不同聚合口径，例如一个用最后一个 batch、另一个用 epoch 平均，也不能使用不同的层索引定义。",
+          "残差块只统计 F 中 Linear(256,256) 的梯度；跳连本身无参数，避免把块输出或激活值误当作梯度。",
+          "图 3 应同时保留全局梯度范数和逐层/块梯度范数信息；若只画全局范数，会丢失层间差异，需在报告中说明主比较指标。",
+          "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次、图 3 子图设置及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+          "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+        ]
+      },
+      "progress": {},
+      "messages": [],
+      "versions": [
+        {
+          "number": 2,
+          "rationale": "手册给出了图 3 的名称，但没有规定实验二梯度范数的记录时刻、聚合方式和层对齐方式；原方案缺少训练中的梯度范数采集步骤，直接绘图容易造成普通 MLP 与残差 MLP 口径不一致。修订为：每个 mini-batch 在 loss.backward() 后、optimizer.step() 前读取 p.grad；按 epoch 对 batch 结果取平均；同时记录全局 L2 梯度范数和按层/块 L2 梯度范数；层索引统一为 0=输入投影、1~20=普通隐藏层/残差块、21=输出层；图 3 用两个子图分别展示全局范数随 epoch 变化和末轮逐层/块对比。训练轮次、随机种子、普通 MLP 隐藏层激活函数和图 3 聚合方式均作为补充设定，在报告中注明，不声称由手册规定。",
+          "createdAt": "2026-12-07T10:31:42.795Z",
+          "plan": {
+            "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+            "prerequisites": [
+              "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+              "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+              "Batch Size 设为 64。",
+              "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+              "具备保存代码、图表和实验报告的目录。",
+              "实验二梯度范数记录口径作为补充设定：每个 mini-batch 在反向传播后、优化器更新前采集，按 epoch 聚合；普通与残差使用相同数据顺序、Batch Size、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch，并在报告中注明。"
+            ],
+            "steps": [
+              {
+                "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+                "title": "准备环境与 MNIST 数据子集",
+                "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+                "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+              },
+              {
+                "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+                "title": "实现实验一深层网络结构",
+                "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+                "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+              },
+              {
+                "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+                "title": "实验一方案 A：Normal(0,1) 初始化",
+                "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+                "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+              },
+              {
+                "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+                "title": "实验一方案 B：Xavier 初始化",
+                "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+                "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+              },
+              {
+                "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+                "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+                "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+                "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+              },
+              {
+                "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+                "title": "绘制实验一梯度范数对比图",
+                "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+                "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+              },
+              {
+                "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+                "title": "实现实验二网络 A：普通 MLP",
+                "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+                "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+              },
+              {
+                "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+                "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+                "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+                "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+              },
+              {
+                "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+                "title": "配置实验二优化器",
+                "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+                "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+              },
+              {
+                "id": "bf490693-ccbd-48d9-b758-f1019e2654d3",
+                "title": "补充定义实验二梯度范数记录与比较口径",
+                "instruction": "在训练普通 MLP 和残差 MLP 前统一约定：每个 mini-batch 完成前向传播和 loss.backward() 后、optimizer.step() 前读取各参数 p.grad，计算全局梯度范数 sqrt(所有参数梯度平方和) 与按层/块梯度范数 sqrt(该层或该块全部参数梯度平方和)；每个 epoch 对 batch 结果取平均。层索引统一为 0=输入 Linear(784,256)，1~20=普通 MLP 隐藏层或残差 MLP 的 Residual Block，21=输出 Linear(256,10)；残差块只统计 F 中 Linear(256,256) 的参数，跳连无参数。普通与残差使用相同数据顺序、Batch Size=64、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch。上述记录时刻、聚合方式、层索引和轮次均为补充设定，报告中注明。",
+                "check": "代码中梯度范数采集发生在 optimizer.step() 之前且未被梯度裁剪或清零影响；普通与残差得到相同层索引范围的 epoch 级全局范数和逐层/块范数记录；训练轮次和随机种子在两者间一致。"
+              },
+              {
+                "id": "0f1f1d18-5fff-4f53-a321-f13a1cc04d68",
+                "title": "训练普通 MLP 并记录指标",
+                "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP；训练轮次与残差 MLP 保持一致，未另定时为 10 个 epoch。每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按统一口径记录全局梯度范数和逐层梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层梯度范数。",
+                "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层梯度范数，测试评估使用 1000 张测试图像，且梯度范数记录时刻与聚合口径符合统一约定。"
+              },
+              {
+                "id": "d6c24f85-efc0-4a86-b850-655affdde01b",
+                "title": "训练残差 MLP 并记录指标",
+                "instruction": "在与普通 MLP 相同的数据子集、Batch Size、优化器、随机种子和训练轮次下训练残差 MLP；每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按同一口径记录全局梯度范数和逐层/块梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层/块梯度范数。",
+                "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层/块梯度范数，且与普通 MLP 的实验设置和梯度范数口径可比。"
+              },
+              {
+                "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+                "title": "绘制图 1：训练 Loss 对比",
+                "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+                "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+              },
+              {
+                "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+                "title": "绘制图 2：测试准确率对比",
+                "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+                "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+              },
+              {
+                "id": "34e725c8-7aac-4430-83e7-48094ed063a6",
+                "title": "绘制图 3：梯度范数对比",
+                "instruction": "根据普通 MLP 与残差 MLP 的 epoch 级梯度范数记录绘制图 3，作为补充比较图：子图(a)以 epoch 为横轴、epoch 内平均全局梯度范数为纵轴，绘制两条曲线；子图(b)以统一 Layer Index（0 输入投影、1~20 隐藏层/残差块、21 输出层）为横轴、最后一轮 epoch 的平均逐层/块梯度范数为纵轴，绘制两条曲线。同一子图内两条曲线使用相同纵轴尺度；若数值跨数量级，使用对数纵轴并在图注说明。保存图 3。",
+                "check": "图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比两个子图，普通 MLP 与残差 MLP 的图例清晰、层索引对齐、范数定义一致，必要时使用对数纵轴。"
+              },
+              {
+                "id": "4bebeaa1-cf5b-40f3-89ee-40a1fc36faa1",
+                "title": "整理代码与实验报告",
+                "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3；报告中说明实验二梯度范数的记录时刻、聚合方式、层索引、训练轮次和随机种子等补充设定。",
+                "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3，并明确标注手册未规定项的补充设定。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+              "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+              "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+              "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+              "实验二梯度范数在每个 mini-batch 的 loss.backward() 后、optimizer.step() 前采集，按 epoch 聚合；普通 MLP 与残差 MLP 使用相同记录点、范数定义、层索引、数据顺序、优化器、随机种子和训练轮次。",
+              "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图；图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比，层索引对齐，必要时使用对数纵轴。",
+              "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+              "提交规范注释代码文件和依据本实验内容形成的实验报告，并说明训练轮次、随机种子、普通 MLP 隐藏层激活函数、图 3 聚合方式等补充设定。"
+            ],
+            "pitfalls": [
+              "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+              "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+              "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+              "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+              "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size、优化器、随机种子和训练轮次，以保证训练指标和梯度范数可比。",
+              "梯度范数必须在 optimizer.step() 之前读取；若在 optimizer.zero_grad() 后读取，会得到空梯度或零梯度，不能反映训练中的梯度。",
+              "梯度范数应直接读取 p.grad 计算，不要使用梯度裁剪后的值，除非报告中明确说明裁剪设置；否则普通与残差的比较口径会改变。",
+              "普通 MLP 与残差 MLP 的梯度范数图不能混用不同聚合口径，例如一个用最后一个 batch、另一个用 epoch 平均，也不能使用不同的层索引定义。",
+              "残差块只统计 F 中 Linear(256,256) 的梯度；跳连本身无参数，避免把块输出或激活值误当作梯度。",
+              "图 3 应同时保留全局梯度范数和逐层/块梯度范数信息；若只画全局范数，会丢失层间差异，需在报告中说明主比较指标。",
+              "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次、图 3 子图设置及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+              "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+            ]
+          }
+        },
+        {
+          "number": 1,
+          "rationale": "依据实验手册生成初始方案",
+          "createdAt": "2026-12-07T10:28:11.804Z",
+          "plan": {
+            "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+            "prerequisites": [
+              "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+              "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+              "Batch Size 设为 64。",
+              "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+              "具备保存代码、图表和实验报告的目录。"
+            ],
+            "steps": [
+              {
+                "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+                "title": "准备环境与 MNIST 数据子集",
+                "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+                "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+              },
+              {
+                "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+                "title": "实现实验一深层网络结构",
+                "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+                "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+              },
+              {
+                "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+                "title": "实验一方案 A：Normal(0,1) 初始化",
+                "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+                "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+              },
+              {
+                "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+                "title": "实验一方案 B：Xavier 初始化",
+                "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+                "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+              },
+              {
+                "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+                "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+                "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+                "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+              },
+              {
+                "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+                "title": "绘制实验一梯度范数对比图",
+                "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+                "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+              },
+              {
+                "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+                "title": "实现实验二网络 A：普通 MLP",
+                "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+                "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+              },
+              {
+                "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+                "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+                "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+                "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+              },
+              {
+                "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+                "title": "配置实验二优化器",
+                "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+                "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+              },
+              {
+                "id": "01412a0e-f307-41a8-8946-709131a9b01c",
+                "title": "训练普通 MLP 并记录指标",
+                "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+                "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，测试评估使用 1000 张测试图像。"
+              },
+              {
+                "id": "fae4c1da-61ec-422e-97fc-c289d59cb9dc",
+                "title": "训练残差 MLP 并记录指标",
+                "instruction": "在与普通 MLP 相同的数据子集、Batch Size 和优化器设置下训练残差 MLP，记录 Train Loss、Train Accuracy、Test Accuracy。",
+                "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy，且与普通 MLP 的实验设置可比。"
+              },
+              {
+                "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+                "title": "绘制图 1：训练 Loss 对比",
+                "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+                "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+              },
+              {
+                "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+                "title": "绘制图 2：测试准确率对比",
+                "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+                "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+              },
+              {
+                "id": "40517793-7684-41e1-8581-9cf327fcc474",
+                "title": "绘制图 3：梯度范数对比",
+                "instruction": "根据普通 MLP 与残差 MLP 的梯度范数记录，绘制两种网络的梯度范数对比图作为图 3 并保存输出；记录和绘图时保持梯度范数计算口径一致。",
+                "check": "图 3 包含普通 MLP 与残差 MLP 的梯度范数对比，可与实验一的初始化梯度范数分析区分。"
+              },
+              {
+                "id": "9a31a148-1670-4477-9555-65bbd92fa9cb",
+                "title": "整理代码与实验报告",
+                "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3。",
+                "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+              "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+              "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+              "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+              "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图。",
+              "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+              "提交规范注释代码文件和依据本实验内容形成的实验报告。"
+            ],
+            "pitfalls": [
+              "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+              "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+              "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+              "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+              "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size 和优化器设置，以保证训练指标可比。",
+              "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+              "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+            ]
+          }
+        }
+      ],
+      "pending": [],
+      "codeAnalyses": [],
+      "report": null
+    }
+  },
+  "revisionRead": {
+    "status": 200,
+    "time": "2026-12-07T10:31:42.797Z",
+    "ms": 1,
+    "current": 2
+  },
+  "v2": {
+    "number": 2,
+    "rationale": "手册给出了图 3 的名称，但没有规定实验二梯度范数的记录时刻、聚合方式和层对齐方式；原方案缺少训练中的梯度范数采集步骤，直接绘图容易造成普通 MLP 与残差 MLP 口径不一致。修订为：每个 mini-batch 在 loss.backward() 后、optimizer.step() 前读取 p.grad；按 epoch 对 batch 结果取平均；同时记录全局 L2 梯度范数和按层/块 L2 梯度范数；层索引统一为 0=输入投影、1~20=普通隐藏层/残差块、21=输出层；图 3 用两个子图分别展示全局范数随 epoch 变化和末轮逐层/块对比。训练轮次、随机种子、普通 MLP 隐藏层激活函数和图 3 聚合方式均作为补充设定，在报告中注明，不声称由手册规定。",
+    "createdAt": "2026-12-07T10:31:42.795Z",
+    "plan": {
+      "goal": "基于 PyTorch 在 MNIST 子集上研究深层神经网络训练机制：比较 Normal 与 Xavier 初始化对梯度传播的影响，并比较普通 MLP 与残差 MLP 的训练 Loss、测试准确率和梯度范数。",
+      "prerequisites": [
+        "Python 3.10+、PyTorch、torchvision、Matplotlib，CPU 或可用 GPU 环境。",
+        "MNIST 数据集可用；训练集随机抽取 5000 张图像，测试集随机抽取 1000 张图像。",
+        "Batch Size 设为 64。",
+        "实验一网络使用 Tanh 激活函数；实验二残差块使用 ReLU 激活函数。",
+        "具备保存代码、图表和实验报告的目录。",
+        "实验二梯度范数记录口径作为补充设定：每个 mini-batch 在反向传播后、优化器更新前采集，按 epoch 聚合；普通与残差使用相同数据顺序、Batch Size、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch，并在报告中注明。"
+      ],
+      "steps": [
+        {
+          "id": "f8b4955e-642a-402e-a2cc-2cf7df2bcd1f",
+          "title": "准备环境与 MNIST 数据子集",
+          "instruction": "配置 Python 3.10+、PyTorch、torchvision 和 Matplotlib，选择 CPU 或可用 GPU；加载 MNIST，随机抽取 5000 张训练图像和 1000 张测试图像，并按 Batch Size=64 构建数据迭代。",
+          "check": "能够打印训练子集 5000 张、测试子集 1000 张，且数据批次大小为 64。"
+        },
+        {
+          "id": "9ccbaadb-8836-4140-a690-ee022b87f189",
+          "title": "实现实验一深层网络结构",
+          "instruction": "按 784 输入、20 个隐藏层且每层 256 个神经元、10 输出的结构实现深层神经网络，隐藏层使用 Tanh 激活函数；输入维度与 MNIST 图像的 784 维输入匹配。",
+          "check": "网络可完成前向传播，输出维度为批次大小×10，隐藏层结构与 20 层、每层 256 个神经元一致。"
+        },
+        {
+          "id": "f046537a-0324-4302-b1bf-6ae07f4c25ec",
+          "title": "实验一方案 A：Normal(0,1) 初始化",
+          "instruction": "对实验一网络按方案 A 使用 Normal(0,1) 随机初始化参数，作为后续一次前向传播和一次反向传播的初始化方案。",
+          "check": "方案 A 网络参数已初始化，网络能够正常前向传播。"
+        },
+        {
+          "id": "d5c11a2f-73c7-4aee-8e9e-f22cd2ee1b1e",
+          "title": "实验一方案 B：Xavier 初始化",
+          "instruction": "对同一实验一网络结构按方案 B 使用 Xavier 初始化参数；除初始化策略不同外，保持网络结构一致。",
+          "check": "方案 B 使用 Xavier 初始化，且网络结构与方案 A 一致。"
+        },
+        {
+          "id": "f7b9c834-7e1f-4900-b7b0-7f6a06165723",
+          "title": "实验一执行一次前向与反向传播并记录逐层梯度范数",
+          "instruction": "对方案 A 和方案 B 分别执行一次前向传播和一次反向传播，不进行完整训练；反向传播后计算每层梯度范数，并按 Layer Index 保存记录。",
+          "check": "两种初始化方案均得到逐层梯度范数序列，且未进行多轮完整训练。"
+        },
+        {
+          "id": "76ee6341-4c40-4aca-a75d-7536aae2dff9",
+          "title": "绘制实验一梯度范数对比图",
+          "instruction": "以 Layer Index 为横轴、Gradient Norm 为纵轴，绘制 Normal(0,1) 与 Xavier 两种初始化方案的梯度范数变化图并保存输出。",
+          "check": "图中包含方案 A 和方案 B 的梯度范数对比，可观察不同层梯度范数的变化差异。"
+        },
+        {
+          "id": "03b006d9-aef5-40e5-b48e-ea47a00c06eb",
+          "title": "实现实验二网络 A：普通 MLP",
+          "instruction": "按 Input→Linear(784,256)→20 个隐藏层→Output(10) 实现普通 MLP 网络 A；手册未明确普通 MLP 隐藏层激活函数，需在代码和报告中记录实际采用的选择并标记为推断或补充设定。",
+          "check": "网络 A 可前向传播并输出 10 类结果，整体层数与手册结构一致。"
+        },
+        {
+          "id": "80fcc5a0-a821-43fd-b105-292eecebfae9",
+          "title": "实现实验二网络 B：残差 MLP 与 Residual Block",
+          "instruction": "实现 Residual Block：y=F(x)+x，其中 F 为 Linear(256,256)→ReLU；按 Input→Linear(784,256)→20 个 Residual Block→Output(10) 实现残差 MLP 网络 B，确保跳连部分 x 与 F(x) 维度均为 256。",
+          "check": "每个残差块输入输出维度为 256，可堆叠 20 个 Residual Block，网络最终输出 10 类结果。"
+        },
+        {
+          "id": "c46a94c1-3f92-4109-8274-81265e037c5b",
+          "title": "配置实验二优化器",
+          "instruction": "对网络 A 和网络 B 均使用 optimizer = torch.optim.SGD(model.parameters(), lr=0.05, momentum=0.9) 作为训练优化器。",
+          "check": "普通 MLP 与残差 MLP 的训练优化器参数一致，均为 SGD、lr=0.05、momentum=0.9。"
+        },
+        {
+          "id": "bf490693-ccbd-48d9-b758-f1019e2654d3",
+          "title": "补充定义实验二梯度范数记录与比较口径",
+          "instruction": "在训练普通 MLP 和残差 MLP 前统一约定：每个 mini-batch 完成前向传播和 loss.backward() 后、optimizer.step() 前读取各参数 p.grad，计算全局梯度范数 sqrt(所有参数梯度平方和) 与按层/块梯度范数 sqrt(该层或该块全部参数梯度平方和)；每个 epoch 对 batch 结果取平均。层索引统一为 0=输入 Linear(784,256)，1~20=普通 MLP 隐藏层或残差 MLP 的 Residual Block，21=输出 Linear(256,10)；残差块只统计 F 中 Linear(256,256) 的参数，跳连无参数。普通与残差使用相同数据顺序、Batch Size=64、优化器、随机种子和训练轮次；未另定训练轮次时采用 10 个 epoch。上述记录时刻、聚合方式、层索引和轮次均为补充设定，报告中注明。",
+          "check": "代码中梯度范数采集发生在 optimizer.step() 之前且未被梯度裁剪或清零影响；普通与残差得到相同层索引范围的 epoch 级全局范数和逐层/块范数记录；训练轮次和随机种子在两者间一致。"
+        },
+        {
+          "id": "0f1f1d18-5fff-4f53-a321-f13a1cc04d68",
+          "title": "训练普通 MLP 并记录指标",
+          "instruction": "使用随机抽取的 5000 张训练图像、1000 张测试图像和 Batch Size=64 训练普通 MLP；训练轮次与残差 MLP 保持一致，未另定时为 10 个 epoch。每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按统一口径记录全局梯度范数和逐层梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层梯度范数。",
+          "check": "普通 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层梯度范数，测试评估使用 1000 张测试图像，且梯度范数记录时刻与聚合口径符合统一约定。"
+        },
+        {
+          "id": "d6c24f85-efc0-4a86-b850-655affdde01b",
+          "title": "训练残差 MLP 并记录指标",
+          "instruction": "在与普通 MLP 相同的数据子集、Batch Size、优化器、随机种子和训练轮次下训练残差 MLP；每个 mini-batch 在 loss.backward() 后、optimizer.step() 前按同一口径记录全局梯度范数和逐层/块梯度范数，按 epoch 求平均；记录 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数及逐层/块梯度范数。",
+          "check": "残差 MLP 训练记录中包含 Train Loss、Train Accuracy、Test Accuracy、epoch 级全局梯度范数和逐层/块梯度范数，且与普通 MLP 的实验设置和梯度范数口径可比。"
+        },
+        {
+          "id": "d2c07f3d-0348-45e9-b223-8827b5a28e8d",
+          "title": "绘制图 1：训练 Loss 对比",
+          "instruction": "根据普通 MLP 与残差 MLP 的 Train Loss 记录，绘制两种网络的训练 Loss 对比图作为图 1 并保存输出。",
+          "check": "图 1 包含普通 MLP 与残差 MLP 两条训练 Loss 曲线，并有清晰图例区分两者。"
+        },
+        {
+          "id": "c0ea5659-12a6-46c7-9875-a6c90d4d9315",
+          "title": "绘制图 2：测试准确率对比",
+          "instruction": "根据普通 MLP 与残差 MLP 的 Test Accuracy 记录，绘制两种网络的测试准确率对比图作为图 2 并保存输出。",
+          "check": "图 2 包含普通 MLP 与残差 MLP 两条测试准确率曲线，并有清晰图例区分两者。"
+        },
+        {
+          "id": "34e725c8-7aac-4430-83e7-48094ed063a6",
+          "title": "绘制图 3：梯度范数对比",
+          "instruction": "根据普通 MLP 与残差 MLP 的 epoch 级梯度范数记录绘制图 3，作为补充比较图：子图(a)以 epoch 为横轴、epoch 内平均全局梯度范数为纵轴，绘制两条曲线；子图(b)以统一 Layer Index（0 输入投影、1~20 隐藏层/残差块、21 输出层）为横轴、最后一轮 epoch 的平均逐层/块梯度范数为纵轴，绘制两条曲线。同一子图内两条曲线使用相同纵轴尺度；若数值跨数量级，使用对数纵轴并在图注说明。保存图 3。",
+          "check": "图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比两个子图，普通 MLP 与残差 MLP 的图例清晰、层索引对齐、范数定义一致，必要时使用对数纵轴。"
+        },
+        {
+          "id": "4bebeaa1-cf5b-40f3-89ee-40a1fc36faa1",
+          "title": "整理代码与实验报告",
+          "instruction": "整理实验一和实验二的代码文件并规范添加注释；依据实验内容形成实验报告，包含实验一不同初始化下的逐层梯度范数分析，以及实验二 Train Loss、Train Accuracy、Test Accuracy 记录和图 1、图 2、图 3；报告中说明实验二梯度范数的记录时刻、聚合方式、层索引、训练轮次和随机种子等补充设定。",
+          "check": "提交内容包含规范注释的代码文件、实验报告、实验一梯度范数对比图以及图 1、图 2、图 3，并明确标注手册未规定项的补充设定。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "代码可在给定 Python 3.10+、PyTorch、torchvision、Matplotlib 环境中运行，覆盖实验一和实验二全部任务，并规范添加注释。",
+        "实验一实现 784→20 个隐藏层（每层 256）→10 的 Tanh 网络，分别使用 Normal(0,1) 和 Xavier 初始化，完成一次前向传播和一次反向传播，记录并绘制逐层梯度范数。",
+        "实验二实现普通 MLP 和残差 MLP；残差 MLP 包含 20 个 Residual Block，Residual Block 为 y=F(x)+x，F 为 Linear(256,256)→ReLU。",
+        "实验二使用 SGD、lr=0.05、momentum=0.9 分别训练普通 MLP 和残差 MLP，并记录 Train Loss、Train Accuracy、Test Accuracy。",
+        "实验二梯度范数在每个 mini-batch 的 loss.backward() 后、optimizer.step() 前采集，按 epoch 聚合；普通 MLP 与残差 MLP 使用相同记录点、范数定义、层索引、数据顺序、优化器、随机种子和训练轮次。",
+        "提交图 1 普通 MLP 与残差 MLP 训练 Loss 对比图、图 2 测试准确率对比图、图 3 梯度范数对比图；图 3 包含全局梯度范数随 epoch 变化和末轮逐层/块梯度范数对比，层索引对齐，必要时使用对数纵轴。",
+        "数据集使用随机抽取的 5000 张训练图像和 1000 张测试图像，Batch Size=64。",
+        "提交规范注释代码文件和依据本实验内容形成的实验报告，并说明训练轮次、随机种子、普通 MLP 隐藏层激活函数、图 3 聚合方式等补充设定。"
+      ],
+      "pitfalls": [
+        "实验一仅需一次前向传播和一次反向传播，不进行完整训练，避免误做成多轮训练实验。",
+        "实验一网络必须使用 Tanh 激活函数；实验二 Residual Block 中使用 ReLU，注意不要混淆两个实验的激活函数设置。",
+        "Normal(0,1) 初始化可能导致深层网络梯度爆炸或消失，绘图时注意梯度范数数值范围；Xavier 初始化用于对比。",
+        "残差连接要求 x 与 F(x) 维度一致，本实验中间维度为 256；跳连维度不匹配会导致无法相加。",
+        "普通 MLP 与残差 MLP 应使用相同的数据子集、Batch Size、优化器、随机种子和训练轮次，以保证训练指标和梯度范数可比。",
+        "梯度范数必须在 optimizer.step() 之前读取；若在 optimizer.zero_grad() 后读取，会得到空梯度或零梯度，不能反映训练中的梯度。",
+        "梯度范数应直接读取 p.grad 计算，不要使用梯度裁剪后的值，除非报告中明确说明裁剪设置；否则普通与残差的比较口径会改变。",
+        "普通 MLP 与残差 MLP 的梯度范数图不能混用不同聚合口径，例如一个用最后一个 batch、另一个用 epoch 平均，也不能使用不同的层索引定义。",
+        "残差块只统计 F 中 Linear(256,256) 的梯度；跳连本身无参数，避免把块输出或激活值误当作梯度。",
+        "图 3 应同时保留全局梯度范数和逐层/块梯度范数信息；若只画全局范数，会丢失层间差异，需在报告中说明主比较指标。",
+        "手册未规定随机种子、普通 MLP 隐藏层激活函数、训练轮次、图 3 子图设置及输出文件名；这些需在实现或报告中明确说明为补充选择，不能声称由手册规定。",
+        "梯度范数记录和绘图需保持层索引定义与计算方式一致，避免普通 MLP 与残差 MLP 对比口径不一致。"
+      ]
+    }
+  }
+}

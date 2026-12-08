@@ -1,0 +1,476 @@
+{
+  "id": "DL01",
+  "title": "DL01 ResNet 残差支路",
+  "group": "formal",
+  "domain": "深度学习",
+  "manual": {
+    "manualId": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+    "lookup": {
+      "method": "GET",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:29:48.097Z",
+      "status": 200,
+      "response": [
+        {
+          "id": "56f20442-d9a2-4355-b0b0-55121d4ca1f0",
+          "name": "机器学习上机实验03：概率密度估计与高斯混合模型.pdf",
+          "created_at": "2026-12-07T11:29:06.652Z",
+          "experimentCount": 1
+        },
+        {
+          "id": "5f05dec6-8d9b-4792-a267-62b5d33eeb02",
+          "name": "机器学习上机实验10：梯度下降-2.pdf",
+          "created_at": "2026-12-07T11:29:06.566Z",
+          "experimentCount": 1
+        },
+        {
+          "id": "1361c9dd-c34a-46fa-a3ae-04d4aaf57da5",
+          "name": "机器学习上机实验01：数据集构建与近邻分类初探.pdf",
+          "created_at": "2026-12-07T11:29:06.506Z",
+          "experimentCount": 1
+        },
+        {
+          "id": "e1f1ea2a-b871-4694-8327-ebaba0e01844",
+          "name": "机器学习上机实验11：神经网络-1.pdf",
+          "created_at": "2026-12-07T11:29:06.435Z",
+          "experimentCount": 1
+        },
+        {
+          "id": "2c389bbc-f008-43c9-8d63-72436d803a43",
+          "name": "机器学习上机实验04：线性回归-1.pdf",
+          "created_at": "2026-12-07T11:27:24.305Z",
+          "experimentCount": 1
+        },
+        {
+          "id": "d579c1f8-1b68-4edf-b3df-e83a41638229",
+          "name": "计算机图形学实验四_光栅图形反走样.pdf",
+          "created_at": "2026-12-07T11:27:24.166Z",
+          "experimentCount": 1
+        },
+        {
+          "id": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+          "name": "CNN_实验课作业.docx",
+          "created_at": "2026-12-07T11:27:23.920Z",
+          "experimentCount": 1
+        }
+      ],
+      "elapsedMs": 2
+    }
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:29:48.101Z",
+      "status": 200,
+      "response": {
+        "id": "53c71be5-d19c-4526-a0a5-fa14c971ce7a",
+        "title": "DL01 ResNet 残差支路",
+        "manualId": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+        "manualName": "CNN_实验课作业.docx",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:30:19.419Z",
+        "updatedAt": "2026-12-07T11:30:19.419Z",
+        "courses": [],
+        "plan": {
+          "goal": "使用 PyTorch 在 Jupyter Notebook 中完成 CIFAR-10 图像分类的完整 CNN 训练与测试流程，分别实现 LeNet-style、简化 VGG 和简化 ResNet，比较模型结构及不同超参数对性能的影响，并保留完整运行结果与规定表格。",
+          "prerequisites": [
+            "macOS CPU 环境，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0；可使用 Jupyter Notebook。",
+            "可访问或加载 CIFAR-10 数据集，并能在 Notebook 中完成数据加载、模型训练和测试。",
+            "准备一个 Jupyter Notebook 文件，最终命名为 学号_姓名_CNN实验.ipynb。",
+            "提交前不得清除 Outputs；Notebook 需能从顶部到底部顺序运行。"
+          ],
+          "steps": [
+            {
+              "id": "69701ada-6831-4483-8b6d-5100d12fc729",
+              "title": "建立 Notebook 并完成 CIFAR-10 数据加载",
+              "instruction": "在 .ipynb 中导入 NumPy、PyTorch 等所需模块，按给定的 macOS CPU 环境配置运行；完成 CIFAR-10 数据加载。保留该单元格运行结果。",
+              "check": "Notebook 代码单元可执行，CIFAR-10 数据加载成功，运行环境为 CPU。"
+            },
+            {
+              "id": "173ea6e0-9620-4918-ad1c-5c18f5900b24",
+              "title": "搭建 LeNet-style 网络并标注结构",
+              "instruction": "自行搭建适用于 CIFAR-10 的 LeNet-style 网络；在代码或注释中标注主要层的输入通道、输出通道及特征图尺寸。模型定义保留在 Notebook 中。",
+              "check": "LeNet-style 模型可实例化；主要层输入/输出通道和特征图尺寸标注完整。"
+            },
+            {
+              "id": "62b3c207-85fd-4774-b75e-290df2fa8b65",
+              "title": "训练与测试 LeNet",
+              "instruction": "使用 CIFAR-10 完成 LeNet 的训练和测试；记录模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+              "check": "LeNet 的参数量、训练时间、Final Loss、Train Accuracy、Test Accuracy 均有记录；完整训练输出未清除。"
+            },
+            {
+              "id": "7287b158-e37e-457f-88c2-c332faf53c18",
+              "title": "实现简化版 VGG",
+              "instruction": "实现适配 CIFAR-10 的简化版 VGG，网络结构体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样的基本思想；模型定义保留在 Notebook 中。",
+              "check": "VGG 结构包含连续 3×3 卷积堆叠、分阶段增加通道数和下采样。"
+            },
+            {
+              "id": "d7f1ffbb-fe8b-4f96-9d91-9c8b013c2f60",
+              "title": "训练与测试 VGG",
+              "instruction": "训练设置尽量与 LeNet 保持一致；完成 VGG 训练和测试；记录与 LeNet 相同的评价指标，即模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+              "check": "VGG 训练设置与 LeNet 对齐的配置可见；五项评价指标记录完整；完整训练输出未清除。"
+            },
+            {
+              "id": "5df7d9c4-510f-4c2b-a3c5-d90fa6138386",
+              "title": "实现 Basic Residual Block 与简化版 ResNet",
+              "instruction": "实现 Basic Residual Block，并使用残差块构建适配 CIFAR-10 的简化版 ResNet；代码中明确体现 Shortcut / Residual Connection；正确处理输入与输出通道数或空间尺寸不一致的情况，确保 shortcut 与主分支可相加。",
+              "check": "存在 Basic Residual Block 定义和显式 Shortcut / Residual Connection；通道数或空间尺寸不一致的处理代码可见。"
+            },
+            {
+              "id": "809c9760-23c6-4a83-993c-1d226ce0b9d2",
+              "title": "训练与测试 ResNet",
+              "instruction": "完成 ResNet 训练和测试；记录与 LeNet、VGG 相同的评价指标，即模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+              "check": "ResNet 的五项评价指标记录完整；完整训练输出未清除。"
+            },
+            {
+              "id": "79aee19b-b113-45ce-ae92-3ec72326c78c",
+              "title": "填写表 1 不同 CNN 结构对比",
+              "instruction": "在 Notebook 中创建表 1 不同 CNN 结构对比，填入 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+              "check": "表 1 中 LeNet、VGG、ResNet 三行全部填写，指标与对应运行结果一致。"
+            },
+            {
+              "id": "0e26d768-106f-42f4-8015-ed1ab58f121a",
+              "title": "确定超参数实验模型与基线配置",
+              "instruction": "从 VGG 或 ResNet 中选择一个模型作为超参数实验模型；确定基线配置。每组实验原则上只改变一个主要超参数，其余设置保持一致，不同超参数分别使用独立表格记录。",
+              "check": "已明确所选模型和基线配置；各对比组满足控制变量法。"
+            },
+            {
+              "id": "f519839d-2293-4c69-ab28-0153446c6056",
+              "title": "完成 Learning Rate 对比并填写表 2",
+              "instruction": "进行 Learning Rate 对比，填写表 2：Learning Rate、Final Loss、Train Acc、Test Acc、Training Time。学习率具体取值可根据实际计算资源适当调整并记录；除 Learning Rate 外其余设置保持一致。",
+              "check": "表 2 完整填写；同一张表中仅 Learning Rate 变化，其余配置一致。"
+            },
+            {
+              "id": "e480aa72-e373-4382-aec9-9217a5e10efd",
+              "title": "完成 Batch Size 对比并填写表 3",
+              "instruction": "进行 Batch Size 对比，填写表 3：Batch Size、Final Loss、Train Acc、Test Acc、Training Time。Batch Size 具体取值可根据实际计算资源适当调整并记录；除 Batch Size 外其余设置保持一致。",
+              "check": "表 3 完整填写；同一张表中仅 Batch Size 变化，其余配置一致。"
+            },
+            {
+              "id": "3245fdbf-4ece-4422-912c-dcfaecb14dab",
+              "title": "完成 Optimizer 对比并填写表 4",
+              "instruction": "进行 Optimizer 对比，覆盖 SGD、Adam、AdamW；填写表 4：Optimizer、Learning Rate、Final Loss、Train Acc、Test Acc。Optimizer 作为主要变化项，学习率等其余设置保持一致，并在表中记录所用学习率。",
+              "check": "表 4 覆盖 SGD、Adam、AdamW，Learning Rate 已记录；同一张表中优化器为唯一主要变化项。"
+            },
+            {
+              "id": "936bef4e-f3d7-48db-9ab1-0da14281ed30",
+              "title": "完成 Epoch 对比并填写表 5",
+              "instruction": "进行 Epoch 对比，覆盖 10、20、30 个 Epoch；填写表 5：Epochs、Final Loss、Train Acc、Test Acc、Training Time。除 Epochs 外其余设置保持一致。",
+              "check": "表 5 覆盖 10、20、30 Epochs 并完整填写；同一张表中仅 Epochs 变化。"
+            },
+            {
+              "id": "1a4d85fa-6a3e-4310-99b0-dc9fb298cf7a",
+              "title": "建议绘制 Loss / Accuracy 曲线",
+              "instruction": "建议绘制 Loss / Accuracy 曲线，用于直观比较 LeNet、VGG、ResNet 以及不同超参数下的训练过程；如绘制，将图表保留在 Notebook 中。",
+              "check": "如绘制曲线，图像与对应实验输出保留在 Notebook 中；该步骤为建议项。"
+            },
+            {
+              "id": "25525c01-1a0f-4cf9-b204-ae3004604623",
+              "title": "整理并检查 Notebook",
+              "instruction": "整理 Notebook：保留 LeNet、VGG、ResNet 的模型定义、训练过程和测试结果；保留不同超参数实验运行结果及对应表格；确保 Notebook 能从顶部到底部顺序运行，代码结构清晰并包含必要注释。提交前不得清除 Outputs。",
+              "check": "Notebook 可从上到下顺序执行；所有模型定义、训练与测试结果、超参数实验和表 1 至表 5 均存在；Outputs 未清除。"
+            },
+            {
+              "id": "af24625a-c674-4703-b31d-8970e5c06c72",
+              "title": "按要求命名并提交文件",
+              "instruction": "将 Notebook 保存并提交为 1 个完整 .ipynb 文件，文件命名为 学号_姓名_CNN实验.ipynb。",
+              "check": "提交文件为单个 .ipynb，命名正确，且包含完整运行结果。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "提交 1 个 .ipynb 文件，文件名为 学号_姓名_CNN实验.ipynb。",
+            "Notebook 能从顶部到底部顺序运行，代码结构清晰并包含必要注释，提交前未清除 Outputs。",
+            "LeNet、VGG、ResNet 的模型定义、训练过程和测试结果均保留在 Notebook 中。",
+            "LeNet 主要层的输入/输出通道及特征图尺寸已标注；VGG 体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样；ResNet 含 Basic Residual Block、显式 Shortcut / Residual Connection，并正确处理通道数或空间尺寸不一致。",
+            "表 1 完整填写 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+            "超参数实验从 VGG 或 ResNet 中选择一个模型，按控制变量法完成 Learning Rate、Batch Size、Optimizer、Epoch 对比，并分别完整填写表 2 至表 5。",
+            "表 4 覆盖 SGD、Adam、AdamW 并记录 Learning Rate；表 5 覆盖 10、20、30 Epochs。",
+            "所有实验的完整训练输出保留在 Notebook 中；建议的 Loss / Accuracy 曲线如绘制则一并保留。",
+            "不需要单独撰写实验报告，所有代码、运行结果和表格直接保存在 Jupyter Notebook 中。"
+          ],
+          "pitfalls": [
+            "提交前清除 Notebook Outputs，导致运行结果缺失。",
+            "Notebook 无法从上到下顺序运行，或代码结构不清晰、缺少必要注释。",
+            "LeNet 未标注主要层的输入/输出通道与特征图尺寸。",
+            "VGG 未体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样，或训练设置未尽量与 LeNet 保持一致。",
+            "ResNet 未显式体现 Shortcut / Residual Connection，或未处理输入输出通道数或空间尺寸不一致。",
+            "模型评价指标缺失，未保留完整训练输出，或表 1 未填全。",
+            "超参数实验未固定所选模型和基线配置，或同一张表中同时改变多个主要超参数，违反控制变量法。",
+            "表 2 至表 5 未使用独立表格，或表 4 未记录 Learning Rate、未覆盖 SGD/Adam/AdamW，表 5 未覆盖 10、20、30 Epochs。",
+            "为节省计算资源调整超参数取值时，未记录实际取值或破坏同一张表的控制变量。",
+            "提交文件名错误、提交多个文件或提交非 .ipynb 文件。",
+            "误以为需要单独撰写实验报告；手册要求代码、运行结果和表格均保存在 Notebook 中。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:30:19.419Z",
+            "plan": {
+              "goal": "使用 PyTorch 在 Jupyter Notebook 中完成 CIFAR-10 图像分类的完整 CNN 训练与测试流程，分别实现 LeNet-style、简化 VGG 和简化 ResNet，比较模型结构及不同超参数对性能的影响，并保留完整运行结果与规定表格。",
+              "prerequisites": [
+                "macOS CPU 环境，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0；可使用 Jupyter Notebook。",
+                "可访问或加载 CIFAR-10 数据集，并能在 Notebook 中完成数据加载、模型训练和测试。",
+                "准备一个 Jupyter Notebook 文件，最终命名为 学号_姓名_CNN实验.ipynb。",
+                "提交前不得清除 Outputs；Notebook 需能从顶部到底部顺序运行。"
+              ],
+              "steps": [
+                {
+                  "id": "69701ada-6831-4483-8b6d-5100d12fc729",
+                  "title": "建立 Notebook 并完成 CIFAR-10 数据加载",
+                  "instruction": "在 .ipynb 中导入 NumPy、PyTorch 等所需模块，按给定的 macOS CPU 环境配置运行；完成 CIFAR-10 数据加载。保留该单元格运行结果。",
+                  "check": "Notebook 代码单元可执行，CIFAR-10 数据加载成功，运行环境为 CPU。"
+                },
+                {
+                  "id": "173ea6e0-9620-4918-ad1c-5c18f5900b24",
+                  "title": "搭建 LeNet-style 网络并标注结构",
+                  "instruction": "自行搭建适用于 CIFAR-10 的 LeNet-style 网络；在代码或注释中标注主要层的输入通道、输出通道及特征图尺寸。模型定义保留在 Notebook 中。",
+                  "check": "LeNet-style 模型可实例化；主要层输入/输出通道和特征图尺寸标注完整。"
+                },
+                {
+                  "id": "62b3c207-85fd-4774-b75e-290df2fa8b65",
+                  "title": "训练与测试 LeNet",
+                  "instruction": "使用 CIFAR-10 完成 LeNet 的训练和测试；记录模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+                  "check": "LeNet 的参数量、训练时间、Final Loss、Train Accuracy、Test Accuracy 均有记录；完整训练输出未清除。"
+                },
+                {
+                  "id": "7287b158-e37e-457f-88c2-c332faf53c18",
+                  "title": "实现简化版 VGG",
+                  "instruction": "实现适配 CIFAR-10 的简化版 VGG，网络结构体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样的基本思想；模型定义保留在 Notebook 中。",
+                  "check": "VGG 结构包含连续 3×3 卷积堆叠、分阶段增加通道数和下采样。"
+                },
+                {
+                  "id": "d7f1ffbb-fe8b-4f96-9d91-9c8b013c2f60",
+                  "title": "训练与测试 VGG",
+                  "instruction": "训练设置尽量与 LeNet 保持一致；完成 VGG 训练和测试；记录与 LeNet 相同的评价指标，即模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+                  "check": "VGG 训练设置与 LeNet 对齐的配置可见；五项评价指标记录完整；完整训练输出未清除。"
+                },
+                {
+                  "id": "5df7d9c4-510f-4c2b-a3c5-d90fa6138386",
+                  "title": "实现 Basic Residual Block 与简化版 ResNet",
+                  "instruction": "实现 Basic Residual Block，并使用残差块构建适配 CIFAR-10 的简化版 ResNet；代码中明确体现 Shortcut / Residual Connection；正确处理输入与输出通道数或空间尺寸不一致的情况，确保 shortcut 与主分支可相加。",
+                  "check": "存在 Basic Residual Block 定义和显式 Shortcut / Residual Connection；通道数或空间尺寸不一致的处理代码可见。"
+                },
+                {
+                  "id": "809c9760-23c6-4a83-993c-1d226ce0b9d2",
+                  "title": "训练与测试 ResNet",
+                  "instruction": "完成 ResNet 训练和测试；记录与 LeNet、VGG 相同的评价指标，即模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+                  "check": "ResNet 的五项评价指标记录完整；完整训练输出未清除。"
+                },
+                {
+                  "id": "79aee19b-b113-45ce-ae92-3ec72326c78c",
+                  "title": "填写表 1 不同 CNN 结构对比",
+                  "instruction": "在 Notebook 中创建表 1 不同 CNN 结构对比，填入 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+                  "check": "表 1 中 LeNet、VGG、ResNet 三行全部填写，指标与对应运行结果一致。"
+                },
+                {
+                  "id": "0e26d768-106f-42f4-8015-ed1ab58f121a",
+                  "title": "确定超参数实验模型与基线配置",
+                  "instruction": "从 VGG 或 ResNet 中选择一个模型作为超参数实验模型；确定基线配置。每组实验原则上只改变一个主要超参数，其余设置保持一致，不同超参数分别使用独立表格记录。",
+                  "check": "已明确所选模型和基线配置；各对比组满足控制变量法。"
+                },
+                {
+                  "id": "f519839d-2293-4c69-ab28-0153446c6056",
+                  "title": "完成 Learning Rate 对比并填写表 2",
+                  "instruction": "进行 Learning Rate 对比，填写表 2：Learning Rate、Final Loss、Train Acc、Test Acc、Training Time。学习率具体取值可根据实际计算资源适当调整并记录；除 Learning Rate 外其余设置保持一致。",
+                  "check": "表 2 完整填写；同一张表中仅 Learning Rate 变化，其余配置一致。"
+                },
+                {
+                  "id": "e480aa72-e373-4382-aec9-9217a5e10efd",
+                  "title": "完成 Batch Size 对比并填写表 3",
+                  "instruction": "进行 Batch Size 对比，填写表 3：Batch Size、Final Loss、Train Acc、Test Acc、Training Time。Batch Size 具体取值可根据实际计算资源适当调整并记录；除 Batch Size 外其余设置保持一致。",
+                  "check": "表 3 完整填写；同一张表中仅 Batch Size 变化，其余配置一致。"
+                },
+                {
+                  "id": "3245fdbf-4ece-4422-912c-dcfaecb14dab",
+                  "title": "完成 Optimizer 对比并填写表 4",
+                  "instruction": "进行 Optimizer 对比，覆盖 SGD、Adam、AdamW；填写表 4：Optimizer、Learning Rate、Final Loss、Train Acc、Test Acc。Optimizer 作为主要变化项，学习率等其余设置保持一致，并在表中记录所用学习率。",
+                  "check": "表 4 覆盖 SGD、Adam、AdamW，Learning Rate 已记录；同一张表中优化器为唯一主要变化项。"
+                },
+                {
+                  "id": "936bef4e-f3d7-48db-9ab1-0da14281ed30",
+                  "title": "完成 Epoch 对比并填写表 5",
+                  "instruction": "进行 Epoch 对比，覆盖 10、20、30 个 Epoch；填写表 5：Epochs、Final Loss、Train Acc、Test Acc、Training Time。除 Epochs 外其余设置保持一致。",
+                  "check": "表 5 覆盖 10、20、30 Epochs 并完整填写；同一张表中仅 Epochs 变化。"
+                },
+                {
+                  "id": "1a4d85fa-6a3e-4310-99b0-dc9fb298cf7a",
+                  "title": "建议绘制 Loss / Accuracy 曲线",
+                  "instruction": "建议绘制 Loss / Accuracy 曲线，用于直观比较 LeNet、VGG、ResNet 以及不同超参数下的训练过程；如绘制，将图表保留在 Notebook 中。",
+                  "check": "如绘制曲线，图像与对应实验输出保留在 Notebook 中；该步骤为建议项。"
+                },
+                {
+                  "id": "25525c01-1a0f-4cf9-b204-ae3004604623",
+                  "title": "整理并检查 Notebook",
+                  "instruction": "整理 Notebook：保留 LeNet、VGG、ResNet 的模型定义、训练过程和测试结果；保留不同超参数实验运行结果及对应表格；确保 Notebook 能从顶部到底部顺序运行，代码结构清晰并包含必要注释。提交前不得清除 Outputs。",
+                  "check": "Notebook 可从上到下顺序执行；所有模型定义、训练与测试结果、超参数实验和表 1 至表 5 均存在；Outputs 未清除。"
+                },
+                {
+                  "id": "af24625a-c674-4703-b31d-8970e5c06c72",
+                  "title": "按要求命名并提交文件",
+                  "instruction": "将 Notebook 保存并提交为 1 个完整 .ipynb 文件，文件命名为 学号_姓名_CNN实验.ipynb。",
+                  "check": "提交文件为单个 .ipynb，命名正确，且包含完整运行结果。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "提交 1 个 .ipynb 文件，文件名为 学号_姓名_CNN实验.ipynb。",
+                "Notebook 能从顶部到底部顺序运行，代码结构清晰并包含必要注释，提交前未清除 Outputs。",
+                "LeNet、VGG、ResNet 的模型定义、训练过程和测试结果均保留在 Notebook 中。",
+                "LeNet 主要层的输入/输出通道及特征图尺寸已标注；VGG 体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样；ResNet 含 Basic Residual Block、显式 Shortcut / Residual Connection，并正确处理通道数或空间尺寸不一致。",
+                "表 1 完整填写 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+                "超参数实验从 VGG 或 ResNet 中选择一个模型，按控制变量法完成 Learning Rate、Batch Size、Optimizer、Epoch 对比，并分别完整填写表 2 至表 5。",
+                "表 4 覆盖 SGD、Adam、AdamW 并记录 Learning Rate；表 5 覆盖 10、20、30 Epochs。",
+                "所有实验的完整训练输出保留在 Notebook 中；建议的 Loss / Accuracy 曲线如绘制则一并保留。",
+                "不需要单独撰写实验报告，所有代码、运行结果和表格直接保存在 Jupyter Notebook 中。"
+              ],
+              "pitfalls": [
+                "提交前清除 Notebook Outputs，导致运行结果缺失。",
+                "Notebook 无法从上到下顺序运行，或代码结构不清晰、缺少必要注释。",
+                "LeNet 未标注主要层的输入/输出通道与特征图尺寸。",
+                "VGG 未体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样，或训练设置未尽量与 LeNet 保持一致。",
+                "ResNet 未显式体现 Shortcut / Residual Connection，或未处理输入输出通道数或空间尺寸不一致。",
+                "模型评价指标缺失，未保留完整训练输出，或表 1 未填全。",
+                "超参数实验未固定所选模型和基线配置，或同一张表中同时改变多个主要超参数，违反控制变量法。",
+                "表 2 至表 5 未使用独立表格，或表 4 未记录 Learning Rate、未覆盖 SGD/Adam/AdamW，表 5 未覆盖 10、20、30 Epochs。",
+                "为节省计算资源调整超参数取值时，未记录实际取值或破坏同一张表的控制变量。",
+                "提交文件名错误、提交多个文件或提交非 .ipynb 文件。",
+                "误以为需要单独撰写实验报告；手册要求代码、运行结果和表格均保存在 Notebook 中。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+        "title": "DL01 ResNet 残差支路",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "courseIds": []
+      },
+      "elapsedMs": 31321
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "53c71be5-d19c-4526-a0a5-fa14c971ce7a",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/53c71be5-d19c-4526-a0a5-fa14c971ce7a/workspace/scan",
+    "at": "2026-12-07T11:30:19.424Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL01/源码",
+      "files": [
+        {
+          "path": "solution.py",
+          "bytes": 602,
+          "language": "Python"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL01/源码"
+    },
+    "elapsedMs": 2
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/53c71be5-d19c-4526-a0a5-fa14c971ce7a/code-analyses",
+      "at": "2026-12-07T11:30:19.427Z",
+      "status": 200,
+      "response": {
+        "id": "5a964900-a3ac-405e-80ef-0fa2a5846bfb",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL01/源码",
+        "question": "正在做ResNet 残差支路。通道变化或下采样时，前向传播失败。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.py",
+              "language": "Python",
+              "chars": 602,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 solution.py 第10–12行：代码在 `stride != 1` 或 `in_channels != out_channels` 时，仍然把 `self.shortcut` 设为 `nn.Identity()`，没有做任何通道或空间对齐。主分支第7行的第一个卷积在 `stride=2` 时会把特征图从 32×32 降到 16×16，shortcut 却保持 32×32；第16行相加时宽度维度出现 8 对 16，正好对应日志错误。若只有通道数不同而 stride=1，则会在通道维度失配。最小修改是把条件分支中的 shortcut 改为 1×1 卷积，使用 `stride=stride` 和 `out_channels`，使 shortcut 与主分支输出形状一致；形状一致时仍使用 Identity。修改后满足本步“正确处理通道数或空间尺寸不一致”的要求。这里是静态分析，未运行验证。\n\nPATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"        self.shortcut = nn.Identity()\\n        if stride != 1 or in_channels != out_channels:\\n            self.shortcut = nn.Identity()\",\"after\":\"        if stride != 1 or in_channels != out_channels:\\n            self.shortcut = nn.Conv2d(\\n                in_channels, out_channels, kernel_size=1, stride=stride, bias=False\\n            )\\n        else:\\n            self.shortcut = nn.Identity()\"}]}",
+          "summary": "当前 solution.py 仅包含 ResidualBlock：主分支为 Conv2d(3×3, stride)-ReLU-Conv2d(3×3)，shortcut 分支在需要下采样或通道变换时仍为 Identity，forward 直接相加后 ReLU。该结构在通道或空间尺寸变化时会因形状不一致而前向失败。最小修复是给不匹配分支加 1×1 投影卷积。",
+          "findings": [
+            {
+              "file": "solution.py",
+              "lineStart": 10,
+              "lineEnd": 12,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "通道/下采样时 shortcut 仍为 Identity，导致相加形状不匹配",
+              "detail": "第10–12行先设置 `self.shortcut = nn.Identity()`，随后在 `stride != 1 or in_channels != out_channels` 时又赋值为 `nn.Identity()`，条件分支实际没有改变 shortcut。主分支第7行的卷积在 stride=2 时输出空间尺寸减半，而 Identity shortcut 保持原尺寸；第16行 `self.main(x) + self.shortcut(x)` 因此出现宽度维度 8 与 16 不一致。通道数不同但 stride=1 时也会出现通道维度不一致。日志与第16行一致。",
+              "suggestion": "将条件分支改为 `nn.Conv2d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False)`，仅在形状一致时使用 `nn.Identity()`。应用 answer 末尾的补丁即可。"
+            }
+          ],
+          "planAlignment": "该问题直接违反“实现 Basic Residual Block 与简化版 ResNet”步骤中“正确处理输入与输出通道数或空间尺寸不一致”的检查点，也会使后续 ResNet 训练与测试无法进行。修复后满足显式 Shortcut / Residual Connection 且可相加的要求；补丁只改 shortcut 对齐方式，不改变主分支结构。"
+        },
+        "createdAt": "2026-12-07T11:30:34.445Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL01/源码",
+        "question": "正在做ResNet 残差支路。通道变化或下采样时，前向传播失败。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.py"
+        ],
+        "errorLog": "  File \"solution.py\", line 16, in forward\n    return self.activation(self.main(x) + self.shortcut(x))\n                           ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nRuntimeError: The size of tensor a (8) must match the size of tensor b (16) at non-singleton dimension 3\n"
+      },
+      "elapsedMs": 15019
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "5a964900-a3ac-405e-80ef-0fa2a5846bfb",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL01/源码",
+    "question": "正在做ResNet 残差支路。通道变化或下采样时，前向传播失败。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.py",
+          "language": "Python",
+          "chars": 602,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 solution.py 第10–12行：代码在 `stride != 1` 或 `in_channels != out_channels` 时，仍然把 `self.shortcut` 设为 `nn.Identity()`，没有做任何通道或空间对齐。主分支第7行的第一个卷积在 `stride=2` 时会把特征图从 32×32 降到 16×16，shortcut 却保持 32×32；第16行相加时宽度维度出现 8 对 16，正好对应日志错误。若只有通道数不同而 stride=1，则会在通道维度失配。最小修改是把条件分支中的 shortcut 改为 1×1 卷积，使用 `stride=stride` 和 `out_channels`，使 shortcut 与主分支输出形状一致；形状一致时仍使用 Identity。修改后满足本步“正确处理通道数或空间尺寸不一致”的要求。这里是静态分析，未运行验证。\n\nPATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"        self.shortcut = nn.Identity()\\n        if stride != 1 or in_channels != out_channels:\\n            self.shortcut = nn.Identity()\",\"after\":\"        if stride != 1 or in_channels != out_channels:\\n            self.shortcut = nn.Conv2d(\\n                in_channels, out_channels, kernel_size=1, stride=stride, bias=False\\n            )\\n        else:\\n            self.shortcut = nn.Identity()\"}]}",
+      "summary": "当前 solution.py 仅包含 ResidualBlock：主分支为 Conv2d(3×3, stride)-ReLU-Conv2d(3×3)，shortcut 分支在需要下采样或通道变换时仍为 Identity，forward 直接相加后 ReLU。该结构在通道或空间尺寸变化时会因形状不一致而前向失败。最小修复是给不匹配分支加 1×1 投影卷积。",
+      "findings": [
+        {
+          "file": "solution.py",
+          "lineStart": 10,
+          "lineEnd": 12,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "通道/下采样时 shortcut 仍为 Identity，导致相加形状不匹配",
+          "detail": "第10–12行先设置 `self.shortcut = nn.Identity()`，随后在 `stride != 1 or in_channels != out_channels` 时又赋值为 `nn.Identity()`，条件分支实际没有改变 shortcut。主分支第7行的卷积在 stride=2 时输出空间尺寸减半，而 Identity shortcut 保持原尺寸；第16行 `self.main(x) + self.shortcut(x)` 因此出现宽度维度 8 与 16 不一致。通道数不同但 stride=1 时也会出现通道维度不一致。日志与第16行一致。",
+          "suggestion": "将条件分支改为 `nn.Conv2d(in_channels, out_channels, kernel_size=1, stride=stride, bias=False)`，仅在形状一致时使用 `nn.Identity()`。应用 answer 末尾的补丁即可。"
+        }
+      ],
+      "planAlignment": "该问题直接违反“实现 Basic Residual Block 与简化版 ResNet”步骤中“正确处理输入与输出通道数或空间尺寸不一致”的检查点，也会使后续 ResNet 训练与测试无法进行。修复后满足显式 Shortcut / Residual Connection 且可相加的要求；补丁只改 shortcut 对齐方式，不改变主分支结构。"
+    },
+    "createdAt": "2026-12-07T11:30:34.445Z"
+  },
+  "stage": "已取得分析"
+}

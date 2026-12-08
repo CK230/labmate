@@ -1,0 +1,11 @@
+--- a/solution.hpp
++++ b/solution.hpp
+@@ -6,7 +6,7 @@
+         const int code_a = outcode(a);
+         const int code_b = outcode(b);
+         if ((code_a | code_b) == 0) return true;
+-        if ((code_a | code_b) != 0) return false;
++        if ((code_a & code_b) != 0) return false;
+         const int side = code_a != 0 ? code_a : code_b;
+         const double dx = b.x - a.x;
+         const double dy = b.y - a.y;

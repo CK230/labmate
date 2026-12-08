@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.hpp",
+      "before": "        if (a.second == b.second || y < a.second || y > b.second) continue;",
+      "after": "        if (a.second == b.second || y < a.second || y >= b.second) continue;"
+    }
+  ]
+}

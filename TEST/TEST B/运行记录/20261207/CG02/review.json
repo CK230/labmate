@@ -1,0 +1,39 @@
+{
+  "analysisId": "25b4a113-21bc-4712-aa08-247d6f652e42",
+  "mode": "model",
+  "scores": {
+    "location": 2,
+    "cause": 2,
+    "actionable": 2
+  },
+  "evidence": "solution.hpp 第 17 行；回答指出 decision_value 未声明，改为同一函数中声明的 decision，保留 Bresenham 的增量更新。",
+  "verdict": "通过",
+  "checks": {
+    "pass": true,
+    "compile": {
+      "status": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "checks": [
+      {
+        "check": "中间斜率像素及端点",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "水平线",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "check": "单位斜率",
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ]
+  }
+}

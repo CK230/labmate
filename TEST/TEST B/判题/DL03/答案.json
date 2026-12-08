@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 9,
+  "lineEnd": 9,
+  "cause": "标签与输入完全同位，标签应跳过 BOS、预测下一个 token 并包含 EOS。"
+}

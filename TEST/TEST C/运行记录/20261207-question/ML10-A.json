@@ -1,0 +1,57 @@
+{
+  "id": "ML10-A",
+  "type": "手册细节",
+  "domain": "机器学习",
+  "payload": {
+    "kind": "question",
+    "question": "为了复现手册的 NumPy Adam 任务，请列出初始化学习率、两个 beta、epsilon，四组训练轮数与批大小组合，以及要求观察的三个可视化结果。"
+  },
+  "order": [
+    "rag",
+    "noRag"
+  ],
+  "result": {
+    "rag": [
+      {
+        "status": 200,
+        "answer": "按手册，Adam 初始化超参数为：学习率 learning_rate=0.01，beta1=0.9，beta2=0.999，epsilon=1e-8。四组训练轮数与批大小组合是：epochs=20、batch_size=1；epochs=20、batch_size=32；epochs=100、batch_size=1；epochs=100、batch_size=32。要求观察的三个可视化结果是：(1) 每个 epoch 的平均 Loss 变化曲线，并分析损失下降与收敛情况；(2) 误差平面上的梯度下降过程；(3) 用最终 w1、w2、b 画出分割线 w1x1+w2x2+b=0，并与红色 class0、蓝色 class1 点叠加，观察是否成功分开两类点。",
+        "elapsedMs": 1971
+      }
+    ],
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "按当前实验方案，Adam 超参数为：学习率 learning_rate=0.01，beta1=0.9，beta2=0.999，epsilon=1e-8。\n\n四组训练轮数与批大小组合为：\n1. epochs=20，batch_size=1\n2. epochs=20，batch_size=32\n3. epochs=100，batch_size=1\n4. epochs=100，batch_size=32\n\n要求观察的三个可视化结果为：\n1. 每个 epoch 的平均 Loss 曲线，用于比较不同 epochs 与 batch_size 下的下降速度、稳定性和收敛情况。\n2. 误差平面上的梯度下降过程图，用于观察参数更新轨迹；误差平面的具体投影或固定方式手册未给出，需在实现和报告中说明。\n3. 利用最终 w1、w2、b 绘制的分类分割线图，即 w1x1+w2x2+b=0，并与红色 class0、蓝色 class1 点叠加，判断分类边界是否分开两类点。",
+        "elapsedMs": 2478
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "82d49c989c6ce27077e7e0feae4f528a032ac2e694042f64519832b01f7c9ac9",
+        "evidence": [
+          ") learning_rate = 0.01 beta1 = 0.9 beta2 = 0.999 epsilon = 1e-8 # 初始化 Adam 状态变量 ( 需在训练循环外 ) m_w, v_w = np.zeros_like(w), np.zeros_like(w) m_b, v_b = 0.0, 0.0 任务四：训练循环与可视化 \u0001 分别设定 \u0001 epochs= 20，100； batch_size =1，32。 \u0001 • 画出每个 \u0001 epoch \u0001 的平均 \u0001 Loss变化曲线，并观察分析。 \u0001 • 画出误差平 ⾯ 梯度下降过程，并观察分析。 \u0001 • 利 ⽤ 最终的 \u0001 \u0001 \u0001 画出分割线 \u0001 \u0001 ，观察这条线是否成功把红蓝两类点分 开。 \u0001 w , w , b 1 2 w x + 1 1 w x + 2 2 b = 0 三、 \u0001 作业要求 1 2 3 4 5 6 7 8 9 10",
+          "任务 ⼀ ：构建 \u0001 mini-batch \u0001 数据 ⽣ 成器（10分钟） \u0001 编写函数 \u0001 get_mini_batches(X, \u0001 y, \u0001 batch_size)，每个 \u0001 epoch \u0001 开始前打乱（Shuffle）数据，并按照指 定的 \u0001 batch_size \u0001 切 ⽚ 返回数据流。 \u0001 任务 ⼆ ：前向传播与梯度计算（15分钟） \u0001 使 ⽤ \u0001 NumPy \u0001 实现矩阵化的前向传播和梯度求解（注意批量处理时的 ⼀ 维/ ⼆ 维形状对 ⻬ ）。 \u0001 任务三： ⼿ 写 \u0001 Adam \u0001 权重更新（15分钟） \u0001 维护 ⼀ 阶矩 \u0001 \u0001 \u0001 和 ⼆ 阶矩 \u0001 \u0001 ，并实现带偏差修正的 \u0001 Adam \u0001 更新公式。 \u0001 m v 需要实现的公式 ： \u0001 1 . \u0001 \u0001 m = t β m + 1 t −1 (1 − β ) g 1 t 2 . \u0001 \u0001 v = t β v + 2 t −1 (1 − β ) g 2 t 2 3 . \u0001 \u0001 ， \u0001 \u0001 \u0001 = m ^ t 1 − β 1 t m t = v ^ t 1 − β 2 t v t 4 . \u0001 \u0001 θ = t θ − t −1 + ϵ v ^ t η m ^ t Adam超参数与状态变量初始化设置如下 \u0001 代码块 \u0001 # Adam 超参数 ( 需在训练循环外 ) learning_rate = 0.01 beta1 = 0.9 beta2 = 0.999 epsilon = 1e-8 # 初始化 Adam 状态变量",
+          "机器学习上机实验10：梯度下降-2 \u0001 ⼀ 、实验题 ⽬ 与 ⽬ 标： \u0001 ⼿ 写 \u0001 Adam \u0001 优化器：训练智能神经元 \u0001 不依赖深度学习框架（如 \u0001 PyTorch、TensorFlow），仅使 ⽤ \u0001 NumPy，从零实现 ⼀ 个能够完成 ⼆ 分类 任务的“智能神经元”，并深 ⼊ 理解梯度下降、 \u0001 Adam \u0001 优化器的数学本质与训练机制。 \u0001 ⼆ 、实验设计 \u0001 1. \u0001 实验背景与数学铺垫 \u0001 使 ⽤ \u0001 Adam \u0001 优化器 ，让 ⼀ 个神经元学会 ⾃ 动分类。 \u0001 • 线性输 ⼊ ： \u0001 \u0001 z = w x + 1 1 w x + 2 2 b = w x + T b • 激活输出 ： \u0001 \u0001 = y ^ σ ( z ) = 1 + e − z 1 • 损失函数（ ⼆ 分类交叉熵） ： \u0001 \u0001 L = −[ y log( ) + y ^ (1 − y ) log(1 − )] y ^ 通过微积分求导，该损失对权重 \u0001 \u0001 \u0001 和偏置 \u0001 \u0001 \u0001 的偏导数（梯度）为： \u0001 w b \u0001 = ∂ w ∂ L ( − y ^ y ) x \u0001 = ∂ b ∂ L − y ^ y 物理意义： “梯度 \u0001 = \u0001 (预测值 \u0001 - \u0001 真实值) \u0001 \u0001 \u0001 输 ⼊ 特征” 。预测误差越 ⼤ ，调整幅度越 ⼤ 。 \u0001 × 2. \u0001 实验核 ⼼ 任务指南 \u0001 实验数据：使 ⽤ 如下代码构造 ⼆ 维平 ⾯ 上的红蓝点分类数据集（class \u0001 0为红 ⾊ ，class \u0001 1为蓝",
+          "2. \u0001 实验核 ⼼ 任务指南 \u0001 实验数据：使 ⽤ 如下代码构造 ⼆ 维平 ⾯ 上的红蓝点分类数据集（class \u0001 0为红 ⾊ ，class \u0001 1为蓝 ⾊ ）。 \u0001 np.random.seed(42) \u0001 class0 \u0001 = \u0001 np.random.randn(100, \u0001 2) \u0001 + \u0001 np.array([2, \u0001 2]) \u0001 class1 \u0001 = \u0001 np.random.randn(100, \u0001 2) \u0001 + \u0001 np.array([6, \u0001 6]) \u0001 X \u0001 = \u0001 np.vstack([class0, \u0001 class1]) \u0001 y \u0001 = \u0001 np.hstack([ \u0001 \u0001 \u0001 \u0001 np.zeros(len(class0)), \u0001 \u0001 \u0001 \u0001 np.ones(len(class1)) \u0001 ]) \u0001",
+          "• 代码： 整理出代码 ⽂ 件，规范添加注释。 \u0001 • 报告： 依据本实验内容，形成实验报告。 \u0001"
+        ],
+        "userChars": 9636,
+        "modelReturned": true,
+        "modelElapsedMs": 1937
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "82d49c989c6ce27077e7e0feae4f528a032ac2e694042f64519832b01f7c9ac9",
+        "evidence": [],
+        "userChars": 6828,
+        "modelReturned": true,
+        "modelElapsedMs": 2478
+      }
+    ]
+  }
+}

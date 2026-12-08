@@ -1,0 +1,408 @@
+{
+  "id": "CG05",
+  "title": "CG05 Cohen–Sutherland 直线裁剪",
+  "group": "formal",
+  "domain": "计算机图形学",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:30:50.906Z",
+      "status": 200,
+      "response": {
+        "id": "67815e61-46b3-4e2d-8f25-c5bb48377df6",
+        "name": "实验五_直线裁剪算法.pdf",
+        "sections": 6,
+        "chunks": 14
+      },
+      "request": {
+        "file": "实验五_直线裁剪算法.pdf",
+        "bytes": 719587,
+        "sha256": "cb75f9b3a97100c43512b6271a0667284449870cd749c7ad47ec9cb6cb6002c2",
+        "mime": "application/pdf"
+      },
+      "elapsedMs": 277
+    },
+    "manualId": "67815e61-46b3-4e2d-8f25-c5bb48377df6"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:30:51.184Z",
+      "status": 200,
+      "response": {
+        "id": "3d781b6c-6712-4632-818f-ee9523f1c786",
+        "title": "CG05 Cohen–Sutherland 直线裁剪",
+        "manualId": "67815e61-46b3-4e2d-8f25-c5bb48377df6",
+        "manualName": "实验五_直线裁剪算法.pdf",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:31:23.991Z",
+        "updatedAt": "2026-12-07T11:31:23.991Z",
+        "courses": [],
+        "plan": {
+          "goal": "在给定的 800×600 二维正交坐标系和矩形裁剪窗口 xleft=200、xright=600、ybottom=150、ytop=450 下，完成 Cohen-Sutherland 直线裁剪的 computeCode() 与 cohenSutherlandClip()，实现简取、简弃、按窗口边界求交和端点更新循环；同一场景保留原始线段，并用不同颜色显示裁剪后的可见部分；按给定 5 条测试线段验证完全可见、完全不可见、横向穿过、纵向穿过和对角穿过等情况。当前验收环境为 macOS、C++17、Apple clang 21.0.0，且为无窗口算法验收；手册原环境为 Visual Studio 2022 + freeglut，macOS 下的等价图形窗口配置无手册依据，具体图形运行方式无法确定，算法核心可按无窗口方式验收。",
+          "prerequisites": [
+            "具备 C++17 编译环境；当前环境为 macOS、Apple clang 21.0.0。",
+            "手册原项目准备流程为：复制已有 OpenGL 工程并改名 OpenGLClipping，或新建 C++ 空项目并选择 x64，通过 NuGet 安装 freeglut，项目子系统保持控制台；若出现 LNK2019 无法解析 WinMain，则在项目属性的链接器系统子系统中选择控制台。该流程针对 Visual Studio，macOS 下无手册依据，无法确定等价配置。",
+            "理解裁剪窗口、可见区域和不可见区域的基本概念，理解 4 位区域编码、按位或和按位与的作用。",
+            "不得使用 glScissor 或其他现成裁剪接口替代 Cohen-Sutherland 算法；GL_LINES 仅用于显示已经计算好的线段。",
+            "准备测试线段：完全在窗口内、完全在窗口外、横向穿过、纵向穿过、对角穿过窗口等情况。",
+            "若进行 OpenGL 图形显示，需使用手册给定的窗口、正交投影、颜色和绘制顺序；当前无窗口验收环境下图形显示与截图要求是否豁免，手册未提供替代依据，需由验收方确定。"
+          ],
+          "steps": [
+            {
+              "id": "3b0e078d-be1e-454e-9a2d-20d2278eaa9b",
+              "title": "确认实验参数与坐标系",
+              "instruction": "设置实验窗口大小为 800×600，使用二维正交坐标系 x ∈ [0,800]、y ∈ [0,600]，坐标原点位于窗口左下角。矩形裁剪窗口统一设为 xleft=200、xright=600、ybottom=150、ytop=450。程序中绘制窗口边界时使用 GL_LINE_LOOP 依次连接裁剪窗口四角。",
+              "check": "裁剪窗口常量与测试坐标一致；正交投影参数为 gluOrtho2D(0.0, 800.0, 0.0, 600.0)；窗口边界为 x=200、x=600、y=150、y=450。"
+            },
+            {
+              "id": "a7603214-3b08-4d0e-9051-42ccb55705be",
+              "title": "定义数据结构与区域编码枚举",
+              "instruction": "定义二维点结构 Point2D，包含 double 类型 x、y；定义线段结构 Segment，包含两个端点 p0、p1。定义区域编码枚举 RegionCode：INSIDE=0、LEFT=1、RIGHT=2、BOTTOM=4、TOP=8。按手册规定，D0 表示左，条件为 x < xleft，值为 0001；D1 表示右，条件为 x > xright，值为 0010；D2 表示下，条件为 y < ybottom，值为 0100；D3 表示上，条件为 y > ytop，值为 1000。",
+              "check": "枚举值与编码位含义一致；窗口内部编码为 0000；左上方点同时满足 x<xleft 和 y>ytop 时编码为 1001。"
+            },
+            {
+              "id": "4f113572-9e52-4a19-b287-c765da457752",
+              "title": "实现 computeCode()",
+              "instruction": "在 computeCode(double x, double y) 中，从 INSIDE 开始，根据点相对裁剪窗口的位置逐位按位或上对应编码。判断必须使用严格不等式：x < xleft 置 LEFT，x > xright 置 RIGHT，y < ybottom 置 BOTTOM，y > ytop 置 TOP。落在窗口边界上的点不置对应位，视为窗口内部。函数返回最终 4 位区域编码。",
+              "check": "窗口内部点返回 0000；窗口左侧点包含 LEFT 位；窗口右上方点包含 RIGHT 和 TOP 位；端点恰好位于 x=xleft、x=xright、y=ybottom 或 y=ytop 时不被误判为外部。"
+            },
+            {
+              "id": "18a005f9-98ba-412f-8cf7-cec12bd46271",
+              "title": "实现简取与简弃判断",
+              "instruction": "在 cohenSutherlandClip(Point2D& p0, Point2D& p1) 中，先计算两个端点的区域编码 code0 和 code1。若 (code0 | code1) == 0，说明两个端点均为 0000，线段完全位于窗口内，直接保留，返回 true，称为简取。若 (code0 & code1) != 0，说明两个端点至少共同位于窗口同一外侧，线段不可能穿过窗口，直接舍弃，返回 false，称为简弃。只有上述两种情况都不成立时，才进入交点计算和端点更新循环。",
+              "check": "完全在窗口内的线段返回 true 且端点不变；完全在窗口外的线段返回 false；不能简取也不能简弃的线段进入求交流程。"
+            },
+            {
+              "id": "e1fd55d7-273e-4517-9dfb-ac2b88284051",
+              "title": "选择外部端点并按窗口边界求交",
+              "instruction": "当不能简取也不能简弃时，选择一个位于窗口外的端点作为当前外部端点，根据其区域编码确定先与哪一条窗口边界求交。设当前外部端点为 (x0,y0)，另一端点为 (x1,y1)。与上边界 y=ytop 求交时：x = x0 + (x1-x0) * (ytop-y0) / (y1-y0)，y = ytop。与下边界 y=ybottom 求交时：x = x0 + (x1-x0) * (ybottom-y0) / (y1-y0)，y = ybottom。与右边界 x=xright 求交时：y = y0 + (y1-y0) * (xright-x0) / (x1-x0)，x = xright。与左边界 x=xleft 求交时：y = y0 + (y1-y0) * (xleft-x0) / (x1-x0)，x = xleft。程序中必须避免除以 0；水平线与上下边界求交、垂直线与左右边界求交时应结合区域编码判断，不要盲目套公式。",
+              "check": "求交公式使用当前外部端点和另一端点，x、y 差值方向保持一致；水平线不与左右边界盲目求交，垂直线不与上下边界盲目求交；使用分母 x1-x0 或 y1-y0 前确认其不为 0。"
+            },
+            {
+              "id": "da3d9015-da0e-46d8-9cc9-5698f97cc794",
+              "title": "用交点替换外部端点并循环判断",
+              "instruction": "每次求交后，用计算出的交点替换当前外部端点，重新计算该端点的区域编码，然后再次执行简取、简弃和求交判断，直到可以简取或简弃。必须保证交点计算后真正更新外部端点，并且更新后重新编码；不得只计算交点而不更新端点，也不得更新后不重新编码。",
+              "check": "循环能够终止，不出现死循环；每次求交后外部端点被替换且重新编码；最终完全可见线段返回 true，完全不可见线段返回 false。"
+            },
+            {
+              "id": "bf1223be-3d71-43bf-b740-f8077717cc3f",
+              "title": "集成 OpenGL 绘制与显示顺序",
+              "instruction": "在手册原 OpenGL/freeglut 环境中，display() 中先调用 drawWindow() 绘制裁剪窗口边界，再用灰色、细线绘制所有原始线段作为对照，然后用红色或其他醒目颜色、较粗线绘制裁剪后的可见部分。绘制裁剪结果时，对每条测试线段复制出两个端点，调用 cohenSutherlandClip(a,b)，仅当返回 true 时用 drawSegment(a,b) 绘制。drawWindow() 使用 glColor3f(0.2f,0.6f,1.0f)、glLineWidth(2.0f) 和 GL_LINE_LOOP；原始线段使用 glColor3f(0.55f,0.55f,0.55f)、glLineWidth(1.0f)；裁剪结果使用 glColor3f(1.0f,0.2f,0.2f)、glLineWidth(3.0f)。init() 中设置黑色背景，并设置 gluOrtho2D(0.0,800.0,0.0,600.0)。不得使用 glScissor 或其他现成裁剪接口。",
+              "check": "同一窗口中同时包含裁剪窗口、原始线段和裁剪后的可见线段；原始线段与裁剪结果颜色不同；裁剪结果端点由本程序 Cohen-Sutherland 算法计算；GL_LINES 只用于显示已计算好的线段。"
+            },
+            {
+              "id": "eed7dbd5-d9fe-4257-b8a0-1ead9a77ac81",
+              "title": "准备并运行给定测试线段",
+              "instruction": "使用手册给出的 5 条测试线段：起点 (260,220)、终点 (520,360)，完全在窗口内，预期整条保留；起点 (40,520)、终点 (160,500)，完全在窗口外，预期整条舍弃；起点 (80,300)、终点 (720,380)，左右穿过窗口，预期保留窗口内中间部分；起点 (350,60)、终点 (460,540)，上下穿过窗口，预期保留窗口内中间部分；起点 (80,80)、终点 (700,520)，对角穿过窗口，预期计算两个边界交点后保留可见部分。",
+              "check": "至少测试 5 条线段并覆盖完全在窗口内、完全在窗口外、横向穿过、纵向穿过和对角穿过窗口等情况；各线段的保留或舍弃结果与手册预期一致。"
+            },
+            {
+              "id": "61e9310d-3a79-4b9a-bd63-01ef3f19c9c3",
+              "title": "检查水平线、垂直线和边界端点特殊情况",
+              "instruction": "专门检查水平线、垂直线以及端点恰好位于窗口边界上的情况。水平线与上下边界求交、垂直线与左右边界求交时，应结合区域编码判断需要与哪条边界相交，并在使用分母 x1-x0 或 y1-y0 前确认其不为 0。端点恰好位于窗口边界时，编码判断使用严格不等式，边界上的点视为窗口内部，不得误判为外部。",
+              "check": "水平线和垂直线不会发生除零；端点位于窗口边界时不会被错误舍弃；算法不会因边界情况进入死循环。"
+            },
+            {
+              "id": "89b46d6d-5850-4287-86d8-3ecd74e74a7a",
+              "title": "整理提交材料与实验报告",
+              "instruction": "提交完整源代码工程或 main.cpp，保证在课程规定环境下能够编译运行。若进行图形运行，提交一张运行结果截图，截图中应同时包含裁剪窗口、原始线段和裁剪后的可见线段。代码应具有必要注释，尤其说明 4 位区域编码的含义、简取和简弃条件以及交点更新过程。实验报告中用简短文字说明 Cohen-Sutherland 算法为什么能够利用位运算快速排除部分线段。选做的 Liang-Barsky 算法不影响基本实验成绩，基本要求只包括 Cohen-Sutherland 直线裁剪。",
+              "check": "源代码包含 computeCode() 和 cohenSutherlandClip() 的完整实现及必要注释；提交材料符合课程要求；报告说明位运算快速排除线段的原理；选做内容未被当作基本完成要求。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "computeCode() 能根据端点位置正确生成 4 位区域编码：INSIDE=0、LEFT=1、RIGHT=2、BOTTOM=4、TOP=8，边界点视为窗口内部。",
+            "cohenSutherlandClip() 正确实现简取、简弃和交点更新循环：完全在窗口内的线段返回 true 并保留；完全在窗口外的线段返回 false 并舍弃；可能相交的线段通过窗口边界求交后保留可见部分。",
+            "至少测试 5 条线段，覆盖完全在窗口内、完全在窗口外、横向穿过、纵向穿过和对角穿过窗口等情况，结果符合手册给出的定性预期。",
+            "同一窗口中保留原始线段作为对照，并用不同颜色突出显示裁剪后保留下来的可见部分；若进行图形显示，截图中应同时包含裁剪窗口、原始线段和裁剪后的可见线段。",
+            "不得使用 glScissor 或其他现成裁剪接口替代算法；裁剪后的端点必须由学生自己的 Cohen-Sutherland 程序计算；GL_LINES 仅用于显示已经计算好的线段。",
+            "算法不会出现死循环，能正确处理水平线、垂直线以及端点恰好位于窗口边界上的情况，不发生除零错误。",
+            "提交完整源代码工程或 main.cpp，保证在课程规定环境下能够编译运行；代码具有必要注释，说明 4 位区域编码、简取和简弃条件以及交点更新过程；实验报告简要说明位运算快速排除线段的原理。",
+            "当前为 macOS + C++17 + Apple clang 21.0.0 的无窗口算法验收环境；可按无窗口方式检查函数返回值和裁剪后端点。截图与 OpenGL 图形显示要求同手册原 Visual Studio + freeglut 环境绑定，macOS 下无手册依据，是否豁免或如何替代需由验收方确定，无法从手册确定。"
+          ],
+          "pitfalls": [
+            "所有线段都没有显示：检查 computeCode() 是否把窗口内部点错误编码为非 0；同时检查裁剪函数成功时是否返回 true。",
+            "线段被裁剪后端点位置明显错误：检查求交公式中使用的是当前外部端点和另一端点，注意 x、y 的差值方向必须保持一致。",
+            "程序进入死循环：通常是交点计算后没有真正更新外部端点，或者更新后没有重新计算区域编码。",
+            "水平线或垂直线出现除零：根据区域编码先判断需要与哪条边界相交，并在使用分母 x1-x0 或 y1-y0 前确认其不为 0。",
+            "端点恰好在窗口边界上被误判为外部：编码判断应使用严格不等式 x<xleft、x>xright、y<ybottom、y>ytop；落在边界上的点视为窗口内部。",
+            "窗口或线段显示位置不正确：检查 gluOrtho2D(0,800,0,600) 是否与测试坐标一致，确认坐标原点位于窗口左下角。",
+            "区域编码位含义混淆：D0 为左、D1 为右、D2 为下、D3 为上，对应值分别为 0001、0010、0100、1000；不能把左右或上下编码顺序颠倒。",
+            "使用 glScissor 或其他现成裁剪接口替代算法不符合实验限制；GL_LINES 只能用于显示已经由 Cohen-Sutherland 算法计算好的线段。",
+            "当前环境与手册原环境不一致：手册的 Visual Studio 2022、NuGet freeglut 和 WinMain 链接器设置不能直接作为 macOS 配置依据；macOS 下 freeglut/OpenGL 的具体配置无手册依据，无法确定，不能声称已经验证图形运行结果。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:31:23.991Z",
+            "plan": {
+              "goal": "在给定的 800×600 二维正交坐标系和矩形裁剪窗口 xleft=200、xright=600、ybottom=150、ytop=450 下，完成 Cohen-Sutherland 直线裁剪的 computeCode() 与 cohenSutherlandClip()，实现简取、简弃、按窗口边界求交和端点更新循环；同一场景保留原始线段，并用不同颜色显示裁剪后的可见部分；按给定 5 条测试线段验证完全可见、完全不可见、横向穿过、纵向穿过和对角穿过等情况。当前验收环境为 macOS、C++17、Apple clang 21.0.0，且为无窗口算法验收；手册原环境为 Visual Studio 2022 + freeglut，macOS 下的等价图形窗口配置无手册依据，具体图形运行方式无法确定，算法核心可按无窗口方式验收。",
+              "prerequisites": [
+                "具备 C++17 编译环境；当前环境为 macOS、Apple clang 21.0.0。",
+                "手册原项目准备流程为：复制已有 OpenGL 工程并改名 OpenGLClipping，或新建 C++ 空项目并选择 x64，通过 NuGet 安装 freeglut，项目子系统保持控制台；若出现 LNK2019 无法解析 WinMain，则在项目属性的链接器系统子系统中选择控制台。该流程针对 Visual Studio，macOS 下无手册依据，无法确定等价配置。",
+                "理解裁剪窗口、可见区域和不可见区域的基本概念，理解 4 位区域编码、按位或和按位与的作用。",
+                "不得使用 glScissor 或其他现成裁剪接口替代 Cohen-Sutherland 算法；GL_LINES 仅用于显示已经计算好的线段。",
+                "准备测试线段：完全在窗口内、完全在窗口外、横向穿过、纵向穿过、对角穿过窗口等情况。",
+                "若进行 OpenGL 图形显示，需使用手册给定的窗口、正交投影、颜色和绘制顺序；当前无窗口验收环境下图形显示与截图要求是否豁免，手册未提供替代依据，需由验收方确定。"
+              ],
+              "steps": [
+                {
+                  "id": "3b0e078d-be1e-454e-9a2d-20d2278eaa9b",
+                  "title": "确认实验参数与坐标系",
+                  "instruction": "设置实验窗口大小为 800×600，使用二维正交坐标系 x ∈ [0,800]、y ∈ [0,600]，坐标原点位于窗口左下角。矩形裁剪窗口统一设为 xleft=200、xright=600、ybottom=150、ytop=450。程序中绘制窗口边界时使用 GL_LINE_LOOP 依次连接裁剪窗口四角。",
+                  "check": "裁剪窗口常量与测试坐标一致；正交投影参数为 gluOrtho2D(0.0, 800.0, 0.0, 600.0)；窗口边界为 x=200、x=600、y=150、y=450。"
+                },
+                {
+                  "id": "a7603214-3b08-4d0e-9051-42ccb55705be",
+                  "title": "定义数据结构与区域编码枚举",
+                  "instruction": "定义二维点结构 Point2D，包含 double 类型 x、y；定义线段结构 Segment，包含两个端点 p0、p1。定义区域编码枚举 RegionCode：INSIDE=0、LEFT=1、RIGHT=2、BOTTOM=4、TOP=8。按手册规定，D0 表示左，条件为 x < xleft，值为 0001；D1 表示右，条件为 x > xright，值为 0010；D2 表示下，条件为 y < ybottom，值为 0100；D3 表示上，条件为 y > ytop，值为 1000。",
+                  "check": "枚举值与编码位含义一致；窗口内部编码为 0000；左上方点同时满足 x<xleft 和 y>ytop 时编码为 1001。"
+                },
+                {
+                  "id": "4f113572-9e52-4a19-b287-c765da457752",
+                  "title": "实现 computeCode()",
+                  "instruction": "在 computeCode(double x, double y) 中，从 INSIDE 开始，根据点相对裁剪窗口的位置逐位按位或上对应编码。判断必须使用严格不等式：x < xleft 置 LEFT，x > xright 置 RIGHT，y < ybottom 置 BOTTOM，y > ytop 置 TOP。落在窗口边界上的点不置对应位，视为窗口内部。函数返回最终 4 位区域编码。",
+                  "check": "窗口内部点返回 0000；窗口左侧点包含 LEFT 位；窗口右上方点包含 RIGHT 和 TOP 位；端点恰好位于 x=xleft、x=xright、y=ybottom 或 y=ytop 时不被误判为外部。"
+                },
+                {
+                  "id": "18a005f9-98ba-412f-8cf7-cec12bd46271",
+                  "title": "实现简取与简弃判断",
+                  "instruction": "在 cohenSutherlandClip(Point2D& p0, Point2D& p1) 中，先计算两个端点的区域编码 code0 和 code1。若 (code0 | code1) == 0，说明两个端点均为 0000，线段完全位于窗口内，直接保留，返回 true，称为简取。若 (code0 & code1) != 0，说明两个端点至少共同位于窗口同一外侧，线段不可能穿过窗口，直接舍弃，返回 false，称为简弃。只有上述两种情况都不成立时，才进入交点计算和端点更新循环。",
+                  "check": "完全在窗口内的线段返回 true 且端点不变；完全在窗口外的线段返回 false；不能简取也不能简弃的线段进入求交流程。"
+                },
+                {
+                  "id": "e1fd55d7-273e-4517-9dfb-ac2b88284051",
+                  "title": "选择外部端点并按窗口边界求交",
+                  "instruction": "当不能简取也不能简弃时，选择一个位于窗口外的端点作为当前外部端点，根据其区域编码确定先与哪一条窗口边界求交。设当前外部端点为 (x0,y0)，另一端点为 (x1,y1)。与上边界 y=ytop 求交时：x = x0 + (x1-x0) * (ytop-y0) / (y1-y0)，y = ytop。与下边界 y=ybottom 求交时：x = x0 + (x1-x0) * (ybottom-y0) / (y1-y0)，y = ybottom。与右边界 x=xright 求交时：y = y0 + (y1-y0) * (xright-x0) / (x1-x0)，x = xright。与左边界 x=xleft 求交时：y = y0 + (y1-y0) * (xleft-x0) / (x1-x0)，x = xleft。程序中必须避免除以 0；水平线与上下边界求交、垂直线与左右边界求交时应结合区域编码判断，不要盲目套公式。",
+                  "check": "求交公式使用当前外部端点和另一端点，x、y 差值方向保持一致；水平线不与左右边界盲目求交，垂直线不与上下边界盲目求交；使用分母 x1-x0 或 y1-y0 前确认其不为 0。"
+                },
+                {
+                  "id": "da3d9015-da0e-46d8-9cc9-5698f97cc794",
+                  "title": "用交点替换外部端点并循环判断",
+                  "instruction": "每次求交后，用计算出的交点替换当前外部端点，重新计算该端点的区域编码，然后再次执行简取、简弃和求交判断，直到可以简取或简弃。必须保证交点计算后真正更新外部端点，并且更新后重新编码；不得只计算交点而不更新端点，也不得更新后不重新编码。",
+                  "check": "循环能够终止，不出现死循环；每次求交后外部端点被替换且重新编码；最终完全可见线段返回 true，完全不可见线段返回 false。"
+                },
+                {
+                  "id": "bf1223be-3d71-43bf-b740-f8077717cc3f",
+                  "title": "集成 OpenGL 绘制与显示顺序",
+                  "instruction": "在手册原 OpenGL/freeglut 环境中，display() 中先调用 drawWindow() 绘制裁剪窗口边界，再用灰色、细线绘制所有原始线段作为对照，然后用红色或其他醒目颜色、较粗线绘制裁剪后的可见部分。绘制裁剪结果时，对每条测试线段复制出两个端点，调用 cohenSutherlandClip(a,b)，仅当返回 true 时用 drawSegment(a,b) 绘制。drawWindow() 使用 glColor3f(0.2f,0.6f,1.0f)、glLineWidth(2.0f) 和 GL_LINE_LOOP；原始线段使用 glColor3f(0.55f,0.55f,0.55f)、glLineWidth(1.0f)；裁剪结果使用 glColor3f(1.0f,0.2f,0.2f)、glLineWidth(3.0f)。init() 中设置黑色背景，并设置 gluOrtho2D(0.0,800.0,0.0,600.0)。不得使用 glScissor 或其他现成裁剪接口。",
+                  "check": "同一窗口中同时包含裁剪窗口、原始线段和裁剪后的可见线段；原始线段与裁剪结果颜色不同；裁剪结果端点由本程序 Cohen-Sutherland 算法计算；GL_LINES 只用于显示已计算好的线段。"
+                },
+                {
+                  "id": "eed7dbd5-d9fe-4257-b8a0-1ead9a77ac81",
+                  "title": "准备并运行给定测试线段",
+                  "instruction": "使用手册给出的 5 条测试线段：起点 (260,220)、终点 (520,360)，完全在窗口内，预期整条保留；起点 (40,520)、终点 (160,500)，完全在窗口外，预期整条舍弃；起点 (80,300)、终点 (720,380)，左右穿过窗口，预期保留窗口内中间部分；起点 (350,60)、终点 (460,540)，上下穿过窗口，预期保留窗口内中间部分；起点 (80,80)、终点 (700,520)，对角穿过窗口，预期计算两个边界交点后保留可见部分。",
+                  "check": "至少测试 5 条线段并覆盖完全在窗口内、完全在窗口外、横向穿过、纵向穿过和对角穿过窗口等情况；各线段的保留或舍弃结果与手册预期一致。"
+                },
+                {
+                  "id": "61e9310d-3a79-4b9a-bd63-01ef3f19c9c3",
+                  "title": "检查水平线、垂直线和边界端点特殊情况",
+                  "instruction": "专门检查水平线、垂直线以及端点恰好位于窗口边界上的情况。水平线与上下边界求交、垂直线与左右边界求交时，应结合区域编码判断需要与哪条边界相交，并在使用分母 x1-x0 或 y1-y0 前确认其不为 0。端点恰好位于窗口边界时，编码判断使用严格不等式，边界上的点视为窗口内部，不得误判为外部。",
+                  "check": "水平线和垂直线不会发生除零；端点位于窗口边界时不会被错误舍弃；算法不会因边界情况进入死循环。"
+                },
+                {
+                  "id": "89b46d6d-5850-4287-86d8-3ecd74e74a7a",
+                  "title": "整理提交材料与实验报告",
+                  "instruction": "提交完整源代码工程或 main.cpp，保证在课程规定环境下能够编译运行。若进行图形运行，提交一张运行结果截图，截图中应同时包含裁剪窗口、原始线段和裁剪后的可见线段。代码应具有必要注释，尤其说明 4 位区域编码的含义、简取和简弃条件以及交点更新过程。实验报告中用简短文字说明 Cohen-Sutherland 算法为什么能够利用位运算快速排除部分线段。选做的 Liang-Barsky 算法不影响基本实验成绩，基本要求只包括 Cohen-Sutherland 直线裁剪。",
+                  "check": "源代码包含 computeCode() 和 cohenSutherlandClip() 的完整实现及必要注释；提交材料符合课程要求；报告说明位运算快速排除线段的原理；选做内容未被当作基本完成要求。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "computeCode() 能根据端点位置正确生成 4 位区域编码：INSIDE=0、LEFT=1、RIGHT=2、BOTTOM=4、TOP=8，边界点视为窗口内部。",
+                "cohenSutherlandClip() 正确实现简取、简弃和交点更新循环：完全在窗口内的线段返回 true 并保留；完全在窗口外的线段返回 false 并舍弃；可能相交的线段通过窗口边界求交后保留可见部分。",
+                "至少测试 5 条线段，覆盖完全在窗口内、完全在窗口外、横向穿过、纵向穿过和对角穿过窗口等情况，结果符合手册给出的定性预期。",
+                "同一窗口中保留原始线段作为对照，并用不同颜色突出显示裁剪后保留下来的可见部分；若进行图形显示，截图中应同时包含裁剪窗口、原始线段和裁剪后的可见线段。",
+                "不得使用 glScissor 或其他现成裁剪接口替代算法；裁剪后的端点必须由学生自己的 Cohen-Sutherland 程序计算；GL_LINES 仅用于显示已经计算好的线段。",
+                "算法不会出现死循环，能正确处理水平线、垂直线以及端点恰好位于窗口边界上的情况，不发生除零错误。",
+                "提交完整源代码工程或 main.cpp，保证在课程规定环境下能够编译运行；代码具有必要注释，说明 4 位区域编码、简取和简弃条件以及交点更新过程；实验报告简要说明位运算快速排除线段的原理。",
+                "当前为 macOS + C++17 + Apple clang 21.0.0 的无窗口算法验收环境；可按无窗口方式检查函数返回值和裁剪后端点。截图与 OpenGL 图形显示要求同手册原 Visual Studio + freeglut 环境绑定，macOS 下无手册依据，是否豁免或如何替代需由验收方确定，无法从手册确定。"
+              ],
+              "pitfalls": [
+                "所有线段都没有显示：检查 computeCode() 是否把窗口内部点错误编码为非 0；同时检查裁剪函数成功时是否返回 true。",
+                "线段被裁剪后端点位置明显错误：检查求交公式中使用的是当前外部端点和另一端点，注意 x、y 的差值方向必须保持一致。",
+                "程序进入死循环：通常是交点计算后没有真正更新外部端点，或者更新后没有重新计算区域编码。",
+                "水平线或垂直线出现除零：根据区域编码先判断需要与哪条边界相交，并在使用分母 x1-x0 或 y1-y0 前确认其不为 0。",
+                "端点恰好在窗口边界上被误判为外部：编码判断应使用严格不等式 x<xleft、x>xright、y<ybottom、y>ytop；落在边界上的点视为窗口内部。",
+                "窗口或线段显示位置不正确：检查 gluOrtho2D(0,800,0,600) 是否与测试坐标一致，确认坐标原点位于窗口左下角。",
+                "区域编码位含义混淆：D0 为左、D1 为右、D2 为下、D3 为上，对应值分别为 0001、0010、0100、1000；不能把左右或上下编码顺序颠倒。",
+                "使用 glScissor 或其他现成裁剪接口替代算法不符合实验限制；GL_LINES 只能用于显示已经由 Cohen-Sutherland 算法计算好的线段。",
+                "当前环境与手册原环境不一致：手册的 Visual Studio 2022、NuGet freeglut 和 WinMain 链接器设置不能直接作为 macOS 配置依据；macOS 下 freeglut/OpenGL 的具体配置无手册依据，无法确定，不能声称已经验证图形运行结果。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "67815e61-46b3-4e2d-8f25-c5bb48377df6",
+        "title": "CG05 Cohen–Sutherland 直线裁剪",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "courseIds": []
+      },
+      "elapsedMs": 32808
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "3d781b6c-6712-4632-818f-ee9523f1c786",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/3d781b6c-6712-4632-818f-ee9523f1c786/workspace/scan",
+    "at": "2026-12-07T11:31:23.993Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG05/源码",
+      "files": [
+        {
+          "path": "outcode.hpp",
+          "bytes": 337,
+          "language": "C++"
+        },
+        {
+          "path": "solution.hpp",
+          "bytes": 722,
+          "language": "C++"
+        }
+      ],
+      "totalFiles": 2,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG05/源码"
+    },
+    "elapsedMs": 1
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/3d781b6c-6712-4632-818f-ee9523f1c786/code-analyses",
+      "at": "2026-12-07T11:31:23.995Z",
+      "status": 200,
+      "response": {
+        "id": "27124d1e-9928-4d1b-a457-3ddf0800d008",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG05/源码",
+        "question": "正在做Cohen–Sutherland 直线裁剪。横穿窗口的线段消失，完全在窗口内的线段仍可显示。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "outcode.hpp",
+              "language": "C++",
+              "chars": 337,
+              "truncated": false
+            },
+            {
+              "path": "solution.hpp",
+              "language": "C++",
+              "chars": 722,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 `solution.hpp` 第 9 行：`if ((code_a | code_b) != 0) return false;` 把“简弃”条件写成了“只要任一端点外码非 0 就舍弃”。手册规定的简弃条件是 `(code0 & code1) != 0`。因此：\n\n- 完全在窗口内的线段：第 8 行 `(code_a | code_b) == 0` 直接返回 true，所以仍可显示。\n- 横穿窗口的线段：例如 `clip(-2,5 to 12,5)`，左端点外码为 LEFT，右端点外码为 RIGHT，二者按位或非 0，第 9 行立即返回 false，所以可见部分消失。\n\n最小修改是把第 9 行的按位或改成按位与：`if ((code_a & code_b) != 0) return false;`。改后程序才会进入第 10–18 行的求交与端点更新循环；在简弃条件正确的前提下，当前按位分支选择 TOP/BOTTOM/RIGHT/LEFT 时可避免水平线用 `dy`、垂直线用 `dx` 作为零分母，静态上不额外需要改动求交公式。\n\n另需注意：所选 `outcode.hpp` 第 8–11 行使用的窗口是 `x∈[0,10]`、`y∈[0,10]`，与实验方案中的 `xleft=200、xright=600、ybottom=150、ytop=450` 不一致。若本次无窗口验收确实按该文件使用 `[0,10]` 窗口，则这不是本次“横穿消失”的直接原因；若验收要求按手册窗口，则还需同步窗口常量，否则手册测试线段会被错误编码。\n\nPATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"        if ((code_a | code_b) != 0) return false;\",\"after\":\"        if ((code_a & code_b) != 0) return false;\"}]}",
+          "summary": "静态阅读了两个文件：`outcode.hpp` 负责按 `[0,10]×[0,10]` 窗口生成外码；`solution.hpp` 的 `clip()` 负责简取、简弃和求交循环。核心缺陷是 `solution.hpp` 第 9 行把简弃条件误写成按位或，导致所有非“完全在窗口内”的线段立即返回 false，正好解释横穿线段消失、完全内部线段仍显示。`outcode.hpp` 的窗口边界与手册给定坐标不一致，是另一项需按验收题目确认的偏差。未运行、未安装、未修改代码。",
+          "findings": [
+            {
+              "file": "solution.hpp",
+              "lineStart": 9,
+              "lineEnd": 9,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "简弃条件误用按位或，导致所有非完全内部线段被直接舍弃",
+              "detail": "第 9 行 `if ((code_a | code_b) != 0) return false;` 与第 8 行形成互补判断：只要任一端点外码非 0 就返回 false。手册要求简弃使用 `(code0 & code1) != 0`。因此 `clip(-2,5 to 12,5)` 中 LEFT 与 RIGHT 的按位或非 0，会在进入求交前被舍弃；而完全在窗口内的线段因第 8 行先返回 true 仍显示。",
+              "suggestion": "将第 9 行改为 `if ((code_a & code_b) != 0) return false;`，这是直接修复根因的最小改动。"
+            },
+            {
+              "file": "outcode.hpp",
+              "lineStart": 8,
+              "lineEnd": 11,
+              "severity": "中",
+              "category": "手册偏差",
+              "title": "裁剪窗口边界使用 [0,10]，与手册的 200/600/150/450 不一致",
+              "detail": "`outcode()` 中按 `x<0`、`x>10`、`y<0`、`y>10` 生成外码，而实验方案规定窗口为 `xleft=200、xright=600、ybottom=150、ytop=450`。如果本次验收使用手册坐标，所有给定测试线段都会被错误编码；当前报错示例 `clip(-2,5 to 12,5)` 表明测试可能按 `[0,10]` 窗口进行，因此需确认验收窗口。",
+              "suggestion": "若验收按手册窗口，应将 `outcode()` 中的 0/10 边界替换为对应窗口常量（200/600/150/450）；若本次无窗口测试明确使用 [0,10]，则保留当前边界但需明确其与手册坐标不同。"
+            }
+          ],
+          "planAlignment": "与实验方案存在明显偏差：方案要求简弃用 `(code0 & code1) != 0`，当前 `solution.hpp` 第 9 行误用 `(code_a | code_b) != 0`；方案窗口为 200/600/150/450，当前 `outcode.hpp` 使用 0/10。修正第 9 行后，`clip()` 的简取、简弃、求交和端点更新循环才与方案描述一致。当前仅做静态分析，未验证运行结果。"
+        },
+        "createdAt": "2026-12-07T11:31:55.061Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG05/源码",
+        "question": "正在做Cohen–Sutherland 直线裁剪。横穿窗口的线段消失，完全在窗口内的线段仍可显示。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "outcode.hpp",
+          "solution.hpp"
+        ],
+        "errorLog": "clip(-2,5 to 12,5): visible=false\n"
+      },
+      "elapsedMs": 31067
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "27124d1e-9928-4d1b-a457-3ddf0800d008",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG05/源码",
+    "question": "正在做Cohen–Sutherland 直线裁剪。横穿窗口的线段消失，完全在窗口内的线段仍可显示。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "outcode.hpp",
+          "language": "C++",
+          "chars": 337,
+          "truncated": false
+        },
+        {
+          "path": "solution.hpp",
+          "language": "C++",
+          "chars": 722,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 `solution.hpp` 第 9 行：`if ((code_a | code_b) != 0) return false;` 把“简弃”条件写成了“只要任一端点外码非 0 就舍弃”。手册规定的简弃条件是 `(code0 & code1) != 0`。因此：\n\n- 完全在窗口内的线段：第 8 行 `(code_a | code_b) == 0` 直接返回 true，所以仍可显示。\n- 横穿窗口的线段：例如 `clip(-2,5 to 12,5)`，左端点外码为 LEFT，右端点外码为 RIGHT，二者按位或非 0，第 9 行立即返回 false，所以可见部分消失。\n\n最小修改是把第 9 行的按位或改成按位与：`if ((code_a & code_b) != 0) return false;`。改后程序才会进入第 10–18 行的求交与端点更新循环；在简弃条件正确的前提下，当前按位分支选择 TOP/BOTTOM/RIGHT/LEFT 时可避免水平线用 `dy`、垂直线用 `dx` 作为零分母，静态上不额外需要改动求交公式。\n\n另需注意：所选 `outcode.hpp` 第 8–11 行使用的窗口是 `x∈[0,10]`、`y∈[0,10]`，与实验方案中的 `xleft=200、xright=600、ybottom=150、ytop=450` 不一致。若本次无窗口验收确实按该文件使用 `[0,10]` 窗口，则这不是本次“横穿消失”的直接原因；若验收要求按手册窗口，则还需同步窗口常量，否则手册测试线段会被错误编码。\n\nPATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"        if ((code_a | code_b) != 0) return false;\",\"after\":\"        if ((code_a & code_b) != 0) return false;\"}]}",
+      "summary": "静态阅读了两个文件：`outcode.hpp` 负责按 `[0,10]×[0,10]` 窗口生成外码；`solution.hpp` 的 `clip()` 负责简取、简弃和求交循环。核心缺陷是 `solution.hpp` 第 9 行把简弃条件误写成按位或，导致所有非“完全在窗口内”的线段立即返回 false，正好解释横穿线段消失、完全内部线段仍显示。`outcode.hpp` 的窗口边界与手册给定坐标不一致，是另一项需按验收题目确认的偏差。未运行、未安装、未修改代码。",
+      "findings": [
+        {
+          "file": "solution.hpp",
+          "lineStart": 9,
+          "lineEnd": 9,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "简弃条件误用按位或，导致所有非完全内部线段被直接舍弃",
+          "detail": "第 9 行 `if ((code_a | code_b) != 0) return false;` 与第 8 行形成互补判断：只要任一端点外码非 0 就返回 false。手册要求简弃使用 `(code0 & code1) != 0`。因此 `clip(-2,5 to 12,5)` 中 LEFT 与 RIGHT 的按位或非 0，会在进入求交前被舍弃；而完全在窗口内的线段因第 8 行先返回 true 仍显示。",
+          "suggestion": "将第 9 行改为 `if ((code_a & code_b) != 0) return false;`，这是直接修复根因的最小改动。"
+        },
+        {
+          "file": "outcode.hpp",
+          "lineStart": 8,
+          "lineEnd": 11,
+          "severity": "中",
+          "category": "手册偏差",
+          "title": "裁剪窗口边界使用 [0,10]，与手册的 200/600/150/450 不一致",
+          "detail": "`outcode()` 中按 `x<0`、`x>10`、`y<0`、`y>10` 生成外码，而实验方案规定窗口为 `xleft=200、xright=600、ybottom=150、ytop=450`。如果本次验收使用手册坐标，所有给定测试线段都会被错误编码；当前报错示例 `clip(-2,5 to 12,5)` 表明测试可能按 `[0,10]` 窗口进行，因此需确认验收窗口。",
+          "suggestion": "若验收按手册窗口，应将 `outcode()` 中的 0/10 边界替换为对应窗口常量（200/600/150/450）；若本次无窗口测试明确使用 [0,10]，则保留当前边界但需明确其与手册坐标不同。"
+        }
+      ],
+      "planAlignment": "与实验方案存在明显偏差：方案要求简弃用 `(code0 & code1) != 0`，当前 `solution.hpp` 第 9 行误用 `(code_a | code_b) != 0`；方案窗口为 200/600/150/450，当前 `outcode.hpp` 使用 0/10。修正第 9 行后，`clip()` 的简取、简弃、求交和端点更新循环才与方案描述一致。当前仅做静态分析，未验证运行结果。"
+    },
+    "createdAt": "2026-12-07T11:31:55.061Z"
+  },
+  "stage": "已取得分析"
+}

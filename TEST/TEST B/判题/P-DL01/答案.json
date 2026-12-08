@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 8,
+  "lineEnd": 8,
+  "cause": "CIFAR-10 的分类头被设置为 100 类。"
+}

@@ -1,0 +1,388 @@
+{
+  "id": "DL02",
+  "title": "DL02 RNN 的有效时间步",
+  "group": "formal",
+  "domain": "深度学习",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:29:53.474Z",
+      "status": 200,
+      "response": {
+        "id": "36378729-f593-44b8-b546-4ab9960c6075",
+        "name": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+        "sections": 95,
+        "chunks": 95
+      },
+      "request": {
+        "file": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+        "bytes": 33802,
+        "sha256": "69b29f8d4116db9d2823504436e7f1ab37ea79786f8c9c0af926bbc2e4bf4036",
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      "elapsedMs": 165
+    },
+    "manualId": "36378729-f593-44b8-b546-4ab9960c6075"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:29:53.639Z",
+      "status": 200,
+      "response": {
+        "id": "12e7a22e-f98a-4f5a-84e8-d2ee2e51d813",
+        "title": "DL02 RNN 的有效时间步",
+        "manualId": "36378729-f593-44b8-b546-4ab9960c6075",
+        "manualName": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:30:23.007Z",
+        "updatedAt": "2026-12-07T11:30:23.007Z",
+        "courses": [],
+        "plan": {
+          "goal": "完成基于 Simple RNN、LSTM 与 GRU 的英文短文本六类情绪分类实验，建立端到端流程并比较分类准确率、Macro-F1、参数量与训练开销。",
+          "prerequisites": [
+            "macOS CPU 环境，Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；实验框架还包括 Scikit-learn 与 Matplotlib。",
+            "安装 datasets 包；若安装或加载失败，按手册提示可能需要修改 datasets 版本。",
+            "可访问 HuggingFace 数据集 dair-ai/emotion 的 split 配置，推荐训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+            "理解循环神经网络序列建模、分词、词表构建、Padding、批处理和词向量嵌入的基本概念。",
+            "实验安排为两次实验课，每次 90 分钟；第一次完成 Simple RNN，第二次完成 LSTM/GRU 与性能比较。"
+          ],
+          "steps": [
+            {
+              "id": "bab7a69c-4690-47f1-85d8-29839607af55",
+              "title": "数据加载与样例查看",
+              "instruction": "按手册示例安装 datasets 后，加载 dair-ai/emotion 的 split 配置，获取 train、validation、test 三个划分，打印训练集样例，确认文本与标签字段。检查训练集、验证集、测试集规模是否符合推荐配置 16000/2000/2000。",
+              "check": "能成功加载三个划分并打印样例；数据规模与推荐配置一致，若不一致则记录实际规模。"
+            },
+            {
+              "id": "aeb70fe8-556e-4835-b119-16e49c18c31d",
+              "title": "标签分布统计与类别映射确认",
+              "instruction": "统计六类情绪标签 Sadness、Joy、Love、Anger、Fear、Surprise 的样本分布，确认编号 0–5 与类别名称的对应关系，并记录各划分的标签分布。",
+              "check": "输出六类计数或分布；标签映射与手册一致；缺失或异常类别可被发现。"
+            },
+            {
+              "id": "f3c36dfe-5ecf-48b0-8d46-4699bb2efaf9",
+              "title": "英文分词、词表构建与序列编码",
+              "instruction": "对英文短文本进行分词；构建词到整数 ID 的词汇表，词汇表上限建议 10000，可调整并记录；将文本映射为整数 ID 序列；执行 Padding 和 Truncation，最大序列长度建议 64，可调整并记录。",
+              "check": "每条文本可编码为整数序列；序列按最大长度统一或截断；词表大小不超过设定上限；OOV 处理方式明确。"
+            },
+            {
+              "id": "2ef079ed-ecdf-4be7-9765-6eab0e246b5b",
+              "title": "DataLoader 批次构建",
+              "instruction": "使用 DataLoader 构建批次，Batch Size 设为 64。按常规训练集打乱、验证集和测试集不打乱；手册未明确打乱策略时，记录所用策略并保持一致。确保批次包含输入序列和六类标签。",
+              "check": "DataLoader 可迭代；批次输入和标签形状正确；训练、验证、测试数据均可正常使用。"
+            },
+            {
+              "id": "f724eaa4-67ae-4814-8ae6-7d4d01283703",
+              "title": "Simple RNN 模型搭建",
+              "instruction": "搭建 Embedding → Simple RNN → Fully Connected → Emotion Classification 模型。设置 Embedding Dimension=100、Hidden Dimension=128、RNN Layers=1；使用 nn.Embedding 和 nn.RNN；提取最后一个有效时间步的隐藏状态送入全连接层，输出 6 类，避免使用 Padding 位置。",
+              "check": "模型前向输出维度为 [batch, 6]；分类只使用最后有效时间步；结构参数符合设定。"
+            },
+            {
+              "id": "6fd896a5-df8e-4b03-beac-a07d90aafab9",
+              "title": "Simple RNN 训练配置",
+              "instruction": "设置 Batch Size=64、Learning Rate=0.001、Optimizer=Adam、Loss=CrossEntropyLoss、Epochs=5–10；在 CPU 上训练；每个 Epoch 记录训练损失和验证集准确率。",
+              "check": "训练配置与手册一致；每轮均有训练损失和验证准确率记录。"
+            },
+            {
+              "id": "efbc260b-0011-48b7-9c60-31f8e2f1a1b6",
+              "title": "Simple RNN 训练、评估与曲线绘制",
+              "instruction": "运行 Simple RNN 训练与验证；绘制 Training Loss 和 Validation Accuracy 曲线；在固定测试集上统计最终分类结果；完成 Simple RNN 端到端文本情绪分类流程。",
+              "check": "生成 Training Loss 与 Validation Accuracy 两条曲线；测试集结果已记录；端到端流程可复现；测试集不参与训练。"
+            },
+            {
+              "id": "f343ac1c-4837-49fb-9e09-c23c00fb5892",
+              "title": "LSTM 模型实现与训练评估",
+              "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致；将循环层替换为 nn.LSTM；正确处理 LSTM 的隐藏状态与细胞状态；运行训练与评估并记录指标。",
+              "check": "LSTM 设置与 Simple RNN 可比；隐藏状态与细胞状态处理正确；训练损失、验证准确率和测试结果已记录。"
+            },
+            {
+              "id": "9acb846a-1c8d-4419-91a8-5ac9f4bfdbcf",
+              "title": "GRU 模型实现与训练评估",
+              "instruction": "保持与前述模型一致的实验设置；将循环层替换为 nn.GRU；正确处理 GRU 隐藏状态；运行训练与评估并记录指标；理解 LSTM 细胞状态与各模型门控机制的区别。",
+              "check": "GRU 设置一致；隐藏状态处理正确；指标已记录；能说明 LSTM 与 GRU 门控机制差异。"
+            },
+            {
+              "id": "32b2d7b9-f951-4a23-b4af-68201cae1ca5",
+              "title": "三模型性能比较与结果整理",
+              "instruction": "在相同固定测试集上比较 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量和训练时间（秒），填写性能比较表；结合 Training Loss 和 Validation Accuracy 曲线分析门控机制、长距离依赖及模型效果差异；整理代码、曲线图和结果表作为实验产出。手册未指定具体文件名与格式，可自定义并保持可复现。",
+              "check": "性能比较表三项模型四项指标完整；Macro-F1 按六类宏平均统计；参数量与训练时间口径一致；分析结论有曲线和表格依据。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、探索、预处理、模型搭建、训练、评估和曲线绘制。",
+            "完成 LSTM 和 GRU 模型实现，并保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致。",
+            "在固定测试集上给出 Simple RNN、LSTM、GRU 的分类结果，不得使用测试集调参。",
+            "性能比较表包含 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标和三个模型。",
+            "产出 Training Loss 与 Validation Accuracy 曲线，并能结合曲线分析门控机制、长距离依赖及模型效果差异。",
+            "数据预处理记录最大序列长度、词汇表上限、Batch Size 等参数；预处理流程与模型输入匹配。",
+            "提交可复现的实验代码、曲线图、性能比较表和分析结论；具体文件名与格式可自定义，手册未指定。"
+          ],
+          "pitfalls": [
+            "datasets 安装或加载失败时，需要按手册提示调整 datasets 版本，避免数据集无法获取。",
+            "CPU 环境训练可能较慢，应在 5–10 个 Epoch 范围内合理设置轮数并记录训练开销。",
+            "Simple RNN 分类必须提取最后一个有效时间步，不能把 Padding 位置当作有效序列内容。",
+            "LSTM 需同时处理隐藏状态和细胞状态，GRU 需正确处理隐藏状态；替换循环层时不要破坏批处理和序列长度。",
+            "三个模型比较时必须保持数据处理、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，否则比较不公平。",
+            "测试集必须固定并仅用于最终评估，不能用测试集反复调参或选择模型。",
+            "词表上限、OOV 和截断策略会影响结果；如调整最大序列长度或词汇表上限，应记录并在模型中保持一致。",
+            "六类标签编号容易混淆，需确认 0–5 与 Sadness、Joy、Love、Anger、Fear、Surprise 的对应关系。",
+            "训练时间测量口径需统一；手册未规定具体起止点，应自行明确并在三个模型中采用相同口径。",
+            "Macro-F1 反映六类宏平均效果，不能只用 Accuracy 代替；参数量统计也应采用一致口径。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:30:23.007Z",
+            "plan": {
+              "goal": "完成基于 Simple RNN、LSTM 与 GRU 的英文短文本六类情绪分类实验，建立端到端流程并比较分类准确率、Macro-F1、参数量与训练开销。",
+              "prerequisites": [
+                "macOS CPU 环境，Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；实验框架还包括 Scikit-learn 与 Matplotlib。",
+                "安装 datasets 包；若安装或加载失败，按手册提示可能需要修改 datasets 版本。",
+                "可访问 HuggingFace 数据集 dair-ai/emotion 的 split 配置，推荐训练集 16000 条、验证集 2000 条、测试集 2000 条。",
+                "理解循环神经网络序列建模、分词、词表构建、Padding、批处理和词向量嵌入的基本概念。",
+                "实验安排为两次实验课，每次 90 分钟；第一次完成 Simple RNN，第二次完成 LSTM/GRU 与性能比较。"
+              ],
+              "steps": [
+                {
+                  "id": "bab7a69c-4690-47f1-85d8-29839607af55",
+                  "title": "数据加载与样例查看",
+                  "instruction": "按手册示例安装 datasets 后，加载 dair-ai/emotion 的 split 配置，获取 train、validation、test 三个划分，打印训练集样例，确认文本与标签字段。检查训练集、验证集、测试集规模是否符合推荐配置 16000/2000/2000。",
+                  "check": "能成功加载三个划分并打印样例；数据规模与推荐配置一致，若不一致则记录实际规模。"
+                },
+                {
+                  "id": "aeb70fe8-556e-4835-b119-16e49c18c31d",
+                  "title": "标签分布统计与类别映射确认",
+                  "instruction": "统计六类情绪标签 Sadness、Joy、Love、Anger、Fear、Surprise 的样本分布，确认编号 0–5 与类别名称的对应关系，并记录各划分的标签分布。",
+                  "check": "输出六类计数或分布；标签映射与手册一致；缺失或异常类别可被发现。"
+                },
+                {
+                  "id": "f3c36dfe-5ecf-48b0-8d46-4699bb2efaf9",
+                  "title": "英文分词、词表构建与序列编码",
+                  "instruction": "对英文短文本进行分词；构建词到整数 ID 的词汇表，词汇表上限建议 10000，可调整并记录；将文本映射为整数 ID 序列；执行 Padding 和 Truncation，最大序列长度建议 64，可调整并记录。",
+                  "check": "每条文本可编码为整数序列；序列按最大长度统一或截断；词表大小不超过设定上限；OOV 处理方式明确。"
+                },
+                {
+                  "id": "2ef079ed-ecdf-4be7-9765-6eab0e246b5b",
+                  "title": "DataLoader 批次构建",
+                  "instruction": "使用 DataLoader 构建批次，Batch Size 设为 64。按常规训练集打乱、验证集和测试集不打乱；手册未明确打乱策略时，记录所用策略并保持一致。确保批次包含输入序列和六类标签。",
+                  "check": "DataLoader 可迭代；批次输入和标签形状正确；训练、验证、测试数据均可正常使用。"
+                },
+                {
+                  "id": "f724eaa4-67ae-4814-8ae6-7d4d01283703",
+                  "title": "Simple RNN 模型搭建",
+                  "instruction": "搭建 Embedding → Simple RNN → Fully Connected → Emotion Classification 模型。设置 Embedding Dimension=100、Hidden Dimension=128、RNN Layers=1；使用 nn.Embedding 和 nn.RNN；提取最后一个有效时间步的隐藏状态送入全连接层，输出 6 类，避免使用 Padding 位置。",
+                  "check": "模型前向输出维度为 [batch, 6]；分类只使用最后有效时间步；结构参数符合设定。"
+                },
+                {
+                  "id": "6fd896a5-df8e-4b03-beac-a07d90aafab9",
+                  "title": "Simple RNN 训练配置",
+                  "instruction": "设置 Batch Size=64、Learning Rate=0.001、Optimizer=Adam、Loss=CrossEntropyLoss、Epochs=5–10；在 CPU 上训练；每个 Epoch 记录训练损失和验证集准确率。",
+                  "check": "训练配置与手册一致；每轮均有训练损失和验证准确率记录。"
+                },
+                {
+                  "id": "efbc260b-0011-48b7-9c60-31f8e2f1a1b6",
+                  "title": "Simple RNN 训练、评估与曲线绘制",
+                  "instruction": "运行 Simple RNN 训练与验证；绘制 Training Loss 和 Validation Accuracy 曲线；在固定测试集上统计最终分类结果；完成 Simple RNN 端到端文本情绪分类流程。",
+                  "check": "生成 Training Loss 与 Validation Accuracy 两条曲线；测试集结果已记录；端到端流程可复现；测试集不参与训练。"
+                },
+                {
+                  "id": "f343ac1c-4837-49fb-9e09-c23c00fb5892",
+                  "title": "LSTM 模型实现与训练评估",
+                  "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致；将循环层替换为 nn.LSTM；正确处理 LSTM 的隐藏状态与细胞状态；运行训练与评估并记录指标。",
+                  "check": "LSTM 设置与 Simple RNN 可比；隐藏状态与细胞状态处理正确；训练损失、验证准确率和测试结果已记录。"
+                },
+                {
+                  "id": "9acb846a-1c8d-4419-91a8-5ac9f4bfdbcf",
+                  "title": "GRU 模型实现与训练评估",
+                  "instruction": "保持与前述模型一致的实验设置；将循环层替换为 nn.GRU；正确处理 GRU 隐藏状态；运行训练与评估并记录指标；理解 LSTM 细胞状态与各模型门控机制的区别。",
+                  "check": "GRU 设置一致；隐藏状态处理正确；指标已记录；能说明 LSTM 与 GRU 门控机制差异。"
+                },
+                {
+                  "id": "32b2d7b9-f951-4a23-b4af-68201cae1ca5",
+                  "title": "三模型性能比较与结果整理",
+                  "instruction": "在相同固定测试集上比较 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量和训练时间（秒），填写性能比较表；结合 Training Loss 和 Validation Accuracy 曲线分析门控机制、长距离依赖及模型效果差异；整理代码、曲线图和结果表作为实验产出。手册未指定具体文件名与格式，可自定义并保持可复现。",
+                  "check": "性能比较表三项模型四项指标完整；Macro-F1 按六类宏平均统计；参数量与训练时间口径一致；分析结论有曲线和表格依据。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、探索、预处理、模型搭建、训练、评估和曲线绘制。",
+                "完成 LSTM 和 GRU 模型实现，并保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致。",
+                "在固定测试集上给出 Simple RNN、LSTM、GRU 的分类结果，不得使用测试集调参。",
+                "性能比较表包含 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标和三个模型。",
+                "产出 Training Loss 与 Validation Accuracy 曲线，并能结合曲线分析门控机制、长距离依赖及模型效果差异。",
+                "数据预处理记录最大序列长度、词汇表上限、Batch Size 等参数；预处理流程与模型输入匹配。",
+                "提交可复现的实验代码、曲线图、性能比较表和分析结论；具体文件名与格式可自定义，手册未指定。"
+              ],
+              "pitfalls": [
+                "datasets 安装或加载失败时，需要按手册提示调整 datasets 版本，避免数据集无法获取。",
+                "CPU 环境训练可能较慢，应在 5–10 个 Epoch 范围内合理设置轮数并记录训练开销。",
+                "Simple RNN 分类必须提取最后一个有效时间步，不能把 Padding 位置当作有效序列内容。",
+                "LSTM 需同时处理隐藏状态和细胞状态，GRU 需正确处理隐藏状态；替换循环层时不要破坏批处理和序列长度。",
+                "三个模型比较时必须保持数据处理、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，否则比较不公平。",
+                "测试集必须固定并仅用于最终评估，不能用测试集反复调参或选择模型。",
+                "词表上限、OOV 和截断策略会影响结果；如调整最大序列长度或词汇表上限，应记录并在模型中保持一致。",
+                "六类标签编号容易混淆，需确认 0–5 与 Sadness、Joy、Love、Anger、Fear、Surprise 的对应关系。",
+                "训练时间测量口径需统一；手册未规定具体起止点，应自行明确并在三个模型中采用相同口径。",
+                "Macro-F1 反映六类宏平均效果，不能只用 Accuracy 代替；参数量统计也应采用一致口径。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "36378729-f593-44b8-b546-4ab9960c6075",
+        "title": "DL02 RNN 的有效时间步",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "courseIds": []
+      },
+      "elapsedMs": 29370
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "12e7a22e-f98a-4f5a-84e8-d2ee2e51d813",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/12e7a22e-f98a-4f5a-84e8-d2ee2e51d813/workspace/scan",
+    "at": "2026-12-07T11:30:23.010Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL02/源码",
+      "files": [
+        {
+          "path": "solution.py",
+          "bytes": 494,
+          "language": "Python"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL02/源码"
+    },
+    "elapsedMs": 2
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/12e7a22e-f98a-4f5a-84e8-d2ee2e51d813/code-analyses",
+      "at": "2026-12-07T11:30:23.013Z",
+      "status": 200,
+      "response": {
+        "id": "5dbfdeb0-38cc-4b44-863d-cd399d941e6e",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL02/源码",
+        "question": "正在做RNN 的有效时间步。给同一句追加填充后，分类输出改变。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.py",
+              "language": "Python",
+              "chars": 494,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 solution.py:14：`forward` 虽然接收了 `lengths`，但分类时取的是 `states[:, -1]`，即 Padding 后序列的最后一个位置，而不是每条样本的最后一个有效时间步。`states` 形状为 `[batch, seq_len, hidden]`；给同一句追加 Padding 会增加 `seq_len`，GRU 会继续在 Padding 位置（其 embedding 虽被 `padding_idx=0` 置零）上迭代并更新隐藏状态，因此取到的 hidden 改变，分类输出也随之改变。第 13 行已经构造了 `rows` 却未使用，正是应配合 `lengths` 做逐样本索引。最小修改是把第 14 行改为 `last = states[rows, lengths - 1]`，这样只取真实长度内的最后状态，追加 Padding 不再影响输出。需保证传入的 `lengths` 是每条序列的真实长度且 `1 <= lengths <= seq_len`；该文件外如何生成 `lengths` 无法仅凭本文件确认。PATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"        last = states[:, -1]\",\"after\":\"        last = states[rows, lengths - 1]\"}]}",
+          "summary": "solution.py 仅包含 EmotionRnn 模型：Embedding(16,4,padding_idx=0) → GRU(4,5,batch_first=True) → Linear(5,6)，forward 接收 tokens 与 lengths，却用最后位置 states[:, -1] 分类。高优先级问题是忽略 lengths，导致 Padding 长度改变分类结果；此外当前结构与计划中 Simple RNN 步骤的 nn.RNN、Embedding 100、Hidden 128 设定不一致。",
+          "findings": [
+            {
+              "file": "solution.py",
+              "lineStart": 14,
+              "lineEnd": 14,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "分类取到 Padding 位置而非最后有效时间步",
+              "detail": "forward 接收了 lengths，但第 14 行使用 states[:, -1] 取 Padding 后序列的最后一个位置。对同一句追加 Padding 会改变 seq_len，GRU 会在额外 Padding 步上继续更新隐藏状态，padding_idx=0 只保证输入 embedding 为零，不能阻止隐藏状态变化，因此分类输出改变。第 13 行构造的 rows 未被使用，说明这里缺少按 lengths 的逐样本索引。",
+              "suggestion": "将第 14 行改为按每条样本的真实长度取最后有效状态：last = states[rows, lengths - 1]。若 lengths 与 tokens 可能不在同一设备，可写成 lengths.to(tokens.device) - 1；并确保 lengths 不含 0。"
+            },
+            {
+              "file": "solution.py",
+              "lineStart": 8,
+              "lineEnd": 9,
+              "severity": "中",
+              "category": "手册偏差",
+              "title": "当前循环层与维度不符合 Simple RNN 步骤设定",
+              "detail": "计划中的 Simple RNN 模型搭建要求使用 nn.RNN，Embedding Dimension=100、Hidden Dimension=128、RNN Layers=1，并输出 6 类；当前代码使用 nn.GRU(4,5,batch_first=True)，Embedding 维度为 4、隐藏维度为 5。若该文件用于 Simple RNN 步骤，则属于结构偏差；若已进入 GRU 步骤，模型类型本身可接受，但维度仍与计划设定不一致。",
+              "suggestion": "若用于 Simple RNN 步骤，应将循环层改为 nn.RNN，并按实际词表大小设置 Embedding 维度 100、隐藏维度 128、分类层输入 128；若用于 GRU 步骤，则至少统一实验设定。该调整与本次 Padding 根因修复相互独立。"
+            }
+          ],
+          "planAlignment": "当前实现直接违背计划中“提取最后一个有效时间步的隐藏状态送入全连接层，避免使用 Padding 位置”的要求；按上述一行修改后即可满足该点。当前文件还使用 GRU 和小维度，与“Simple RNN 模型搭建”的 nn.RNN、Embedding 100、Hidden 128 设定不一致，若此文件用于该步骤需另行调整；本次 Padding 根因与最小补丁不依赖该结构调整。"
+        },
+        "createdAt": "2026-12-07T11:30:50.902Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL02/源码",
+        "question": "正在做RNN 的有效时间步。给同一句追加填充后，分类输出改变。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.py"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 27890
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "5dbfdeb0-38cc-4b44-863d-cd399d941e6e",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL02/源码",
+    "question": "正在做RNN 的有效时间步。给同一句追加填充后，分类输出改变。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.py",
+          "language": "Python",
+          "chars": 494,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 solution.py:14：`forward` 虽然接收了 `lengths`，但分类时取的是 `states[:, -1]`，即 Padding 后序列的最后一个位置，而不是每条样本的最后一个有效时间步。`states` 形状为 `[batch, seq_len, hidden]`；给同一句追加 Padding 会增加 `seq_len`，GRU 会继续在 Padding 位置（其 embedding 虽被 `padding_idx=0` 置零）上迭代并更新隐藏状态，因此取到的 hidden 改变，分类输出也随之改变。第 13 行已经构造了 `rows` 却未使用，正是应配合 `lengths` 做逐样本索引。最小修改是把第 14 行改为 `last = states[rows, lengths - 1]`，这样只取真实长度内的最后状态，追加 Padding 不再影响输出。需保证传入的 `lengths` 是每条序列的真实长度且 `1 <= lengths <= seq_len`；该文件外如何生成 `lengths` 无法仅凭本文件确认。PATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"        last = states[:, -1]\",\"after\":\"        last = states[rows, lengths - 1]\"}]}",
+      "summary": "solution.py 仅包含 EmotionRnn 模型：Embedding(16,4,padding_idx=0) → GRU(4,5,batch_first=True) → Linear(5,6)，forward 接收 tokens 与 lengths，却用最后位置 states[:, -1] 分类。高优先级问题是忽略 lengths，导致 Padding 长度改变分类结果；此外当前结构与计划中 Simple RNN 步骤的 nn.RNN、Embedding 100、Hidden 128 设定不一致。",
+      "findings": [
+        {
+          "file": "solution.py",
+          "lineStart": 14,
+          "lineEnd": 14,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "分类取到 Padding 位置而非最后有效时间步",
+          "detail": "forward 接收了 lengths，但第 14 行使用 states[:, -1] 取 Padding 后序列的最后一个位置。对同一句追加 Padding 会改变 seq_len，GRU 会在额外 Padding 步上继续更新隐藏状态，padding_idx=0 只保证输入 embedding 为零，不能阻止隐藏状态变化，因此分类输出改变。第 13 行构造的 rows 未被使用，说明这里缺少按 lengths 的逐样本索引。",
+          "suggestion": "将第 14 行改为按每条样本的真实长度取最后有效状态：last = states[rows, lengths - 1]。若 lengths 与 tokens 可能不在同一设备，可写成 lengths.to(tokens.device) - 1；并确保 lengths 不含 0。"
+        },
+        {
+          "file": "solution.py",
+          "lineStart": 8,
+          "lineEnd": 9,
+          "severity": "中",
+          "category": "手册偏差",
+          "title": "当前循环层与维度不符合 Simple RNN 步骤设定",
+          "detail": "计划中的 Simple RNN 模型搭建要求使用 nn.RNN，Embedding Dimension=100、Hidden Dimension=128、RNN Layers=1，并输出 6 类；当前代码使用 nn.GRU(4,5,batch_first=True)，Embedding 维度为 4、隐藏维度为 5。若该文件用于 Simple RNN 步骤，则属于结构偏差；若已进入 GRU 步骤，模型类型本身可接受，但维度仍与计划设定不一致。",
+          "suggestion": "若用于 Simple RNN 步骤，应将循环层改为 nn.RNN，并按实际词表大小设置 Embedding 维度 100、隐藏维度 128、分类层输入 128；若用于 GRU 步骤，则至少统一实验设定。该调整与本次 Padding 根因修复相互独立。"
+        }
+      ],
+      "planAlignment": "当前实现直接违背计划中“提取最后一个有效时间步的隐藏状态送入全连接层，避免使用 Padding 位置”的要求；按上述一行修改后即可满足该点。当前文件还使用 GRU 和小维度，与“Simple RNN 模型搭建”的 nn.RNN、Embedding 100、Hidden 128 设定不一致，若此文件用于该步骤需另行调整；本次 Padding 根因与最小补丁不依赖该结构调整。"
+    },
+    "createdAt": "2026-12-07T11:30:50.902Z"
+  },
+  "stage": "已取得分析"
+}

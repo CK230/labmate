@@ -1,0 +1,257 @@
+[
+  {
+    "id": "P-ML04",
+    "group": "pilot",
+    "domain": "机器学习",
+    "title": "线性回归截距",
+    "locator": "第 1–2 页，任务 1",
+    "manual": "机器学习上机实验04：线性回归-1.pdf",
+    "symptom": "有固定截距的数据拟合后整体偏移。",
+    "language": "python",
+    "log": false,
+    "checks": [
+      "恢复截距",
+      "单列设计矩阵",
+      "检查奇异矩阵"
+    ],
+    "manualSha256": "08b71d7f7f5badf1d7a1f267790483f4e4b7585a7c8739fd55fda78652541875"
+  },
+  {
+    "id": "P-DL01",
+    "group": "pilot",
+    "domain": "深度学习",
+    "title": "LeNet 输出长度",
+    "locator": "段 9–12，CIFAR-10 LeNet",
+    "manual": "CNN_实验课作业.docx",
+    "symptom": "前向能运行，但输出列数与分类任务不一致。",
+    "language": "python",
+    "log": false,
+    "checks": [
+      "十类输出",
+      "单样本前向",
+      "反向梯度"
+    ],
+    "manualSha256": "602d0390648f64855a53f914cfecdb8f0f5aac32a24b214720146be9d2cecdb4"
+  },
+  {
+    "id": "P-CG04",
+    "group": "pilot",
+    "domain": "计算机图形学",
+    "title": "反走样覆盖率",
+    "locator": "第 3–4 页，超采样覆盖率",
+    "manual": "计算机图形学实验四_光栅图形反走样.pdf",
+    "symptom": "亮度有时超过 1。",
+    "language": "cpp",
+    "log": false,
+    "checks": [
+      "四分之一覆盖",
+      "全覆盖",
+      "零覆盖"
+    ],
+    "manualSha256": "5d427224b0d6170b20237220e6e2ccb263c8c92ec24f5d5454da5f690a2f017b"
+  },
+  {
+    "id": "ML01",
+    "group": "formal",
+    "domain": "机器学习",
+    "title": "手写 1-NN",
+    "locator": "第 2 页，任务 5",
+    "manual": "机器学习上机实验01：数据集构建与近邻分类初探.pdf",
+    "symptom": "和训练样本近似的图像被分到了另一类。",
+    "language": "python",
+    "log": false,
+    "checks": [
+      "相似样本标签",
+      "单样本",
+      "RGB 输入"
+    ],
+    "manualSha256": "397a6ae279efb1ca15dc72d2b9d6b26bbec831e5be9210f5d44e1339449db223"
+  },
+  {
+    "id": "ML03",
+    "group": "formal",
+    "domain": "机器学习",
+    "title": "GMM 的 E 步",
+    "locator": "第 2 页，任务 3 的 E 步",
+    "manual": "机器学习上机实验03：概率密度估计与高斯混合模型.pdf",
+    "symptom": "计算一批样本的响应度时发生错误。",
+    "language": "python",
+    "log": true,
+    "checks": [
+      "非方阵响应度归一",
+      "单样本",
+      "带权结果"
+    ],
+    "manualSha256": "067b62bf6e05417b6acaa9eddad33162562a3979bc3225f0a05e104c2f070017"
+  },
+  {
+    "id": "ML10",
+    "group": "formal",
+    "domain": "机器学习",
+    "title": "Mini-batch 配对",
+    "locator": "第 2 页，任务一",
+    "manual": "机器学习上机实验10：梯度下降-2.pdf",
+    "symptom": "启用每轮打乱后，训练结果明显变差。",
+    "language": "python",
+    "log": false,
+    "checks": [
+      "特征标签配对",
+      "保留尾批",
+      "覆盖全部输入"
+    ],
+    "manualSha256": "41a6f2a7dddbb533c9532a163b4665263022713bdb3752130679a41690210b80"
+  },
+  {
+    "id": "ML11",
+    "group": "formal",
+    "domain": "机器学习",
+    "title": "PyTorch 自动求导",
+    "locator": "第 1–4 页，实验一",
+    "manual": "机器学习上机实验11：神经网络-1.pdf",
+    "symptom": "损失可计算，调用 backward 失败。",
+    "language": "python",
+    "log": true,
+    "checks": [
+      "指定参数梯度",
+      "零输入梯度",
+      "负输入梯度"
+    ],
+    "manualSha256": "a4432ca118ad080509851dc2949bb1038b5fe5bcdedc0b00198d44a822045977"
+  },
+  {
+    "id": "DL01",
+    "group": "formal",
+    "domain": "深度学习",
+    "title": "ResNet 残差支路",
+    "locator": "段 18–22，Basic Residual Block",
+    "manual": "CNN_实验课作业.docx",
+    "symptom": "通道变化或下采样时，前向传播失败。",
+    "language": "python",
+    "log": true,
+    "checks": [
+      "通道和尺寸同时变化",
+      "只改变通道",
+      "恒等捷径"
+    ],
+    "manualSha256": "602d0390648f64855a53f914cfecdb8f0f5aac32a24b214720146be9d2cecdb4"
+  },
+  {
+    "id": "DL02",
+    "group": "formal",
+    "domain": "深度学习",
+    "title": "RNN 的有效时间步",
+    "locator": "段 49–51、52–76，批处理与有效时间步",
+    "manual": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+    "symptom": "给同一句追加填充后，分类输出改变。",
+    "language": "python",
+    "log": false,
+    "checks": [
+      "追加填充不变",
+      "混合长度批次",
+      "六类输出"
+    ],
+    "manualSha256": "69b29f8d4116db9d2823504436e7f1ab37ea79786f8c9c0af926bbc2e4bf4036"
+  },
+  {
+    "id": "DL03",
+    "group": "formal",
+    "domain": "深度学习",
+    "title": "Transformer 翻译目标对齐",
+    "locator": "段 119、124，目标词表与解码器输入",
+    "manual": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+    "symptom": "训练损失变化不正常，怀疑目标序列与解码器输入对齐错误。",
+    "language": "python",
+    "log": false,
+    "checks": [
+      "目标错位一位",
+      "混合长度填充",
+      "空译文终止令牌"
+    ],
+    "manualSha256": "b2f327b076cefcab1ace82697b265c57b7fb58cea9463534b1d1e48f1ccbc731"
+  },
+  {
+    "id": "DL04",
+    "group": "formal",
+    "domain": "深度学习",
+    "title": "Transformer 分类损失",
+    "locator": "段 53、75–78，分类头和交叉熵",
+    "manual": "深度学习实验_Transformer_文本情感分类.docx",
+    "symptom": "模型前向能得到分数，计算交叉熵失败。",
+    "language": "python",
+    "log": true,
+    "checks": [
+      "交叉熵可计算",
+      "分类头梯度",
+      "单样本六类与参考值"
+    ],
+    "manualSha256": "7d88425576901d093cccef61f4664322860701fd84a9c545f96229955b00816e"
+  },
+  {
+    "id": "CG02",
+    "group": "formal",
+    "domain": "计算机图形学",
+    "title": "Bresenham 画线",
+    "locator": "段 44–54、111–114，判别量及端点",
+    "manual": "计算机图形学实验二_中点法_Bresenham画直线.docx",
+    "symptom": "实现 Bresenham 后示例无法编译。",
+    "language": "cpp",
+    "log": true,
+    "checks": [
+      "中间斜率像素及端点",
+      "水平线",
+      "单位斜率"
+    ],
+    "manualSha256": "a22edd625a9c7523690e1d826788f1b4290fada747689b61ce8d1c494d4a8cb6"
+  },
+  {
+    "id": "CG03",
+    "group": "formal",
+    "domain": "计算机图形学",
+    "title": "多边形扫描线填充",
+    "locator": "第 2–3 页，3.3.1–3.3.2",
+    "manual": "计算机图形学实验三_多边形扫描转换与填充.pdf",
+    "symptom": "扫描线经过顶点的某些位置时，填充多出一行。",
+    "language": "cpp",
+    "log": false,
+    "checks": [
+      "排除上边界",
+      "包含下边界",
+      "凹多边形双区间"
+    ],
+    "manualSha256": "bb9b6e51023731e86a1e1de42a1873c1a707c81df75f67e0abd3385ff380b1cd"
+  },
+  {
+    "id": "CG05",
+    "group": "formal",
+    "domain": "计算机图形学",
+    "title": "Cohen–Sutherland 直线裁剪",
+    "locator": "第 2–3 页，5.3 简取、简弃和求交",
+    "manual": "实验五_直线裁剪算法.pdf",
+    "symptom": "横穿窗口的线段消失，完全在窗口内的线段仍可显示。",
+    "language": "cpp",
+    "log": true,
+    "checks": [
+      "横穿与精确交点",
+      "完全在内",
+      "同在左侧"
+    ],
+    "manualSha256": "cb75f9b3a97100c43512b6271a0667284449870cd749c7ad47ec9cb6cb6002c2"
+  },
+  {
+    "id": "CG06",
+    "group": "formal",
+    "domain": "计算机图形学",
+    "title": "软件 Z-Buffer",
+    "locator": "第 2、6 页，深度比较和颜色更新",
+    "manual": "计算机图形学实验六_Z-Buffer消隐算法.pdf",
+    "symptom": "重叠区域看不到预期在前的图形，某些像素仍显示背景。",
+    "language": "cpp",
+    "log": false,
+    "checks": [
+      "交换绘制顺序",
+      "边界保护",
+      "相等深度保留先前颜色"
+    ],
+    "manualSha256": "dc51dca322b3f9eaca2f606e60fd779bb4c3d2c774fa6132b52e42ba65aaff4b"
+  }
+]

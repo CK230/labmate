@@ -1,0 +1,364 @@
+{
+  "id": "CG06",
+  "title": "CG06 软件 Z-Buffer",
+  "group": "formal",
+  "domain": "计算机图形学",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:31:06.126Z",
+      "status": 200,
+      "response": {
+        "id": "e055d6b0-63b5-4758-9543-9851e233ea84",
+        "name": "计算机图形学实验六_Z-Buffer消隐算法.pdf",
+        "sections": 7,
+        "chunks": 16
+      },
+      "request": {
+        "file": "计算机图形学实验六_Z-Buffer消隐算法.pdf",
+        "bytes": 313103,
+        "sha256": "dc51dca322b3f9eaca2f606e60fd779bb4c3d2c774fa6132b52e42ba65aaff4b",
+        "mime": "application/pdf"
+      },
+      "elapsedMs": 287
+    },
+    "manualId": "e055d6b0-63b5-4758-9543-9851e233ea84"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:31:06.414Z",
+      "status": 200,
+      "response": {
+        "id": "6b9bdb94-ec3f-4829-a69f-20ae8d79033c",
+        "title": "CG06 软件 Z-Buffer",
+        "manualId": "e055d6b0-63b5-4758-9543-9851e233ea84",
+        "manualName": "计算机图形学实验六_Z-Buffer消隐算法.pdf",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:31:44.430Z",
+        "updatedAt": "2026-12-07T11:31:44.430Z",
+        "courses": [],
+        "plan": {
+          "goal": "在 C++17 课程环境中完成软件 Z-Buffer 消隐算法：用自行维护的 colorBuffer 和 depthBuffer 正确显示两个相互重叠、深度不同的三角形，并验证遮挡结果由深度决定且与绘制顺序无关。",
+          "prerequisites": [
+            "已理解隐藏面、可见面、像素深度、帧缓冲器与 Z 缓冲器的基本概念。",
+            "具备可编译运行 OpenGL/freeglut 程序的课程环境；手册原环境为 Visual Studio 2022 及更新版本加 freeglut，当前 macOS 下具体 freeglut/OpenGL 安装与链接方式手册未提供，无法确定，应按课程环境配置。",
+            "若实验一至实验五的 OpenGL 工程可正常运行，可复制并改名为 OpenGLZBuffer 后替换 main.cpp；否则新建 C++ 空项目并配置课程统一 freeglut。",
+            "窗口与坐标约定：窗口 800×600，二维正交投影，屏幕坐标 x∈[0,800]、y∈[0,600]，软件缓冲区索引顺序为 [y][x]。",
+            "深度约定：z 值越大表示表面越靠近观察者；深度缓冲区初始化为足够小的值，新像素仅在 z 大于当前深度时通过测试。",
+            "不得调用 glEnable(GL_DEPTH_TEST)、glDepthFunc 等 OpenGL 深度测试接口代替软件 Z-Buffer。"
+          ],
+          "steps": [
+            {
+              "id": "e0551ec8-0a7e-43bf-8964-62867c32c09e",
+              "title": "准备 OpenGLZBuffer 工程与固定参数",
+              "instruction": "复制已有 OpenGL 工程并改名为 OpenGLZBuffer，或新建 C++ 空项目并配置 freeglut；替换或编写 main.cpp。确认窗口大小为 800×600，使用二维正交投影，屏幕坐标范围为 x∈[0,800]、y∈[0,600]。保留程序框架中的 Color、Vertex2D、Triangle 结构，以及 depthBuffer[HEIGHT][WIDTH]、colorBuffer[HEIGHT][WIDTH] 和 BACKGROUND={20,20,20}。明确本实验深度规则：z 越大越靠近观察者，深度缓冲区初始化为足够小的值，比较条件为 z 大于当前深度。",
+              "check": "工程能够按课程环境编译；窗口大小、正交投影范围、缓冲区索引 [y][x] 和 z 越大越近的深度约定均已确认；代码中没有使用 GL_DEPTH_TEST 或 glDepthFunc 完成消隐。"
+            },
+            {
+              "id": "105c1387-d4a6-4edb-98dc-31f090d082a3",
+              "title": "完成 clearBuffers() 的缓冲区初始化",
+              "instruction": "完成 TODO 1：将 colorBuffer 中所有像素置为背景色 BACKGROUND。完成 TODO 2：将 depthBuffer 中所有单元置为足够小的值，使其小于所有测试三角形的 z 值，并与 z 越大越近的深度约定一致。每次显示新的一帧前都必须重新执行该初始化。",
+              "check": "clearBuffers() 执行后颜色缓冲区全部为背景色，深度缓冲区全部为最小深度；display() 中在栅格化三角形之前调用了 clearBuffers()。"
+            },
+            {
+              "id": "18bb7c8a-5815-4721-85b4-095673620c04",
+              "title": "完成 writePixelZ() 的越界检查与深度测试",
+              "instruction": "完成 TODO 3：写入前检查 0≤x<WIDTH、0≤y<HEIGHT，越界时直接返回。完成 TODO 4：比较传入的 z 与 depthBuffer[y][x]，仅当 z 大于当前深度时，同时更新 depthBuffer[y][x]=z 和 colorBuffer[y][x]=color；若 z 不大于已有深度，则不修改任何缓冲区。不得绕过深度比较直接覆盖颜色。",
+              "check": "越界坐标不会写入数组；只有更靠近观察者的像素才更新深度和颜色；被遮挡像素的颜色和深度保持不变；颜色更新与深度更新在同一深度测试分支中完成。"
+            },
+            {
+              "id": "6f2329c5-5152-48fe-abef-f31b0f0ec6b4",
+              "title": "完成 rasterizeTriangle() 的包围盒遍历与像素中心判断",
+              "instruction": "完成 TODO 5：根据三角形三个顶点计算整数包围盒，xmin 和 ymin 使用向下取整，xmax 和 ymax 使用向上取整。遍历包围盒中的整数像素，以像素中心 (x+0.5,y+0.5) 调用 pointInTriangle() 判断是否位于三角形内部或边界上；若位于内部，则调用 writePixelZ(x,y,t.z,t.color) 执行软件深度测试。",
+              "check": "遍历范围限制在三角形包围盒内；包含性判断使用像素中心而不是整数顶点；内部像素均通过 writePixelZ() 写入；三角形边缘没有因符号判断不一致而出现小孔。"
+            },
+            {
+              "id": "71826fcf-fef9-431a-8344-dff215ef3f40",
+              "title": "运行近面到远面的基础测试",
+              "instruction": "使用手册示例三角形：蓝色远三角形顶点为 (150,120)、(650,150)、(360,500)，z=0.30，颜色为 {70,140,230}；红色近三角形顶点为 (260,80)、(700,360)、(210,390)，z=0.75，颜色为 {235,90,70}。先绘制红色近面，再绘制蓝色远面，即采用近面到远面的顺序。display() 中依次执行清屏、clearBuffers()、按顺序栅格化三角形、displaySoftwareBuffer()。",
+              "check": "重叠区域最终显示红色近面；蓝色远面没有覆盖红色近面；结果符合测试组 1 的预期。"
+            },
+            {
+              "id": "2b823066-b20e-403e-b163-72c3fa072020",
+              "title": "运行远面到近面的顺序一致性测试",
+              "instruction": "保持 S5 中两个三角形的顶点、颜色和 z 值不变，只交换绘制顺序：先绘制蓝色远面 z=0.30，再绘制红色近面 z=0.75。重新运行并观察重叠区域。",
+              "check": "重叠区域仍显示红色，与 S5 的最终遮挡结果完全一致；结果符合测试组 2 的预期，说明结果不依赖绘制顺序。"
+            },
+            {
+              "id": "c4078668-478d-4b37-8eb6-9e8f2c70a500",
+              "title": "交换两个三角形的 z 值并验证可见面变化",
+              "instruction": "保持两个三角形的顶点和颜色不变，交换深度值：蓝色三角形 z=0.85，红色三角形 z=0.40。分别按红色到蓝色、蓝色到红色两种顺序运行程序，观察重叠区域中可见面的变化。",
+              "check": "红色到蓝色顺序下重叠区域显示蓝色；蓝色到红色顺序下重叠区域仍显示蓝色；两种顺序结果一致，且与 S5、S6 相比可见面发生变化，变化由 z 值决定而不是由绘制顺序决定；符合测试组 3 和测试组 4 的预期。"
+            },
+            {
+              "id": "615404db-fc4f-4948-9233-4dd9f905390e",
+              "title": "临时去掉深度判断进行对比观察",
+              "instruction": "在完成基础测试后，可临时修改 writePixelZ()，取消深度比较，改为只要像素被三角形覆盖就直接写颜色。交换绘制顺序运行并观察后绘制图形覆盖先绘制图形的现象。观察完成后必须恢复深度比较逻辑并重新运行，确认结果重新由 z 值决定。",
+              "check": "去掉深度判断时可观察到遮挡依赖绘制顺序；恢复深度判断后，S5 至 S7 的深度决定遮挡结果恢复；最终提交代码包含完整深度比较逻辑。"
+            },
+            {
+              "id": "9a665f6f-3c51-47e0-a68c-5e2533d63681",
+              "title": "整理源代码、截图与提交材料",
+              "instruction": "提交完整源代码工程或 main.cpp，保证在课程规定环境下可编译运行。代码中在关键位置添加注释，标明深度缓冲区初始化、深度比较和颜色更新逻辑。至少提交两张运行截图：一张采用近面到远面绘制顺序，一张采用远面到近面绘制顺序，两张应得到相同遮挡关系；再提交一张交换两个三角形深度值后的截图，能够看出重叠区域前后关系发生变化。提交前确认未使用 OpenGL 自带深度测试功能替代软件 Z-Buffer。",
+              "check": "源代码工程或 main.cpp 齐全；至少三张截图满足顺序一致性和交换 z 值后的变化要求；关键逻辑有注释；代码中未启用 GL_DEPTH_TEST 或使用 glDepthFunc 等硬件深度测试接口。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "在课程 C++17 与 freeglut 环境中能够编译运行；macOS 下具体 OpenGL/freeglut 配置手册未提供，无法确定，应以课程环境可运行作为前提。",
+            "clearBuffers()、writePixelZ()、rasterizeTriangle() 中标注的 TODO 全部完成，软件 colorBuffer 与 depthBuffer 共同决定最终显示结果。",
+            "深度规则保持初始化方式、比较方向和更新条件一致：深度缓冲区初始化为足够小值，z 越大越近，仅当 z 大于当前深度时更新颜色和深度。",
+            "测试组 1：蓝色 z=0.30、红色 z=0.75，先红后蓝，重叠区域显示红色。",
+            "测试组 2：蓝色 z=0.30、红色 z=0.75，先蓝后红，结果与测试组 1 完全一致。",
+            "测试组 3：蓝色 z=0.85、红色 z=0.40，先红后蓝，重叠区域显示蓝色。",
+            "测试组 4：蓝色 z=0.85、红色 z=0.40，先蓝后红，结果与测试组 3 完全一致。",
+            "提交完整源代码工程或 main.cpp，并保证可编译运行。",
+            "至少提交近面到远面、远面到近面两张运行截图，二者遮挡关系相同；再提交一张交换两个三角形深度值后的截图，能看出前后关系变化。",
+            "代码具有必要注释，并在关键位置标明深度缓冲区初始化、深度比较和颜色更新逻辑。",
+            "不得使用 glEnable(GL_DEPTH_TEST)、glDepthFunc 等 OpenGL 深度测试接口替代本实验的软件 Z-Buffer。",
+            "若采用无窗口算法验收，应以软件缓冲区最终颜色和深度结果作为算法正确性依据；手册未提供无窗口验收的额外细节，无法确定其他要求。"
+          ],
+          "pitfalls": [
+            "程序能显示三角形但遮挡关系总由绘制顺序决定：检查 writePixelZ() 是否真正比较并更新 depthBuffer，确认没有直接覆盖 colorBuffer。",
+            "近处图形反而被远处图形覆盖：检查深度约定是否始终为 z 越大越近，并确认深度缓冲区初始化值与 z 大于当前深度的比较条件一致。",
+            "第一次运行正常、修改后结果混乱：每次显示新的一帧之前都要重新初始化颜色缓冲区和深度缓冲区。",
+            "三角形边缘缺失或出现小孔：检查 pointInTriangle() 是否使用像素中心 (x+0.5,y+0.5)，以及边界点的符号判断是否一致。",
+            "程序数组越界或运行异常：depthBuffer 和 colorBuffer 的索引顺序为 [y][x]，写入前必须检查 0≤x<WIDTH、0≤y<HEIGHT。",
+            "打开 GL_DEPTH_TEST 后程序看起来正确但关闭后错误：说明使用的是 OpenGL 硬件深度测试而不是自己实现的软件 Z-Buffer，提交前必须关闭相关接口。",
+            "窗口坐标上下颠倒：gluOrtho2D(0,800,0,600) 将原点放在左下角，软件缓冲区中的 y 索引也应按同样方向使用。",
+            "当前 macOS 环境与手册中的 Visual Studio 加 freeglut 环境不同，手册未提供 macOS 下 freeglut/OpenGL 的具体安装与链接步骤，无法确定配置细节；编译环境问题不应与算法正确性混淆。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:31:44.430Z",
+            "plan": {
+              "goal": "在 C++17 课程环境中完成软件 Z-Buffer 消隐算法：用自行维护的 colorBuffer 和 depthBuffer 正确显示两个相互重叠、深度不同的三角形，并验证遮挡结果由深度决定且与绘制顺序无关。",
+              "prerequisites": [
+                "已理解隐藏面、可见面、像素深度、帧缓冲器与 Z 缓冲器的基本概念。",
+                "具备可编译运行 OpenGL/freeglut 程序的课程环境；手册原环境为 Visual Studio 2022 及更新版本加 freeglut，当前 macOS 下具体 freeglut/OpenGL 安装与链接方式手册未提供，无法确定，应按课程环境配置。",
+                "若实验一至实验五的 OpenGL 工程可正常运行，可复制并改名为 OpenGLZBuffer 后替换 main.cpp；否则新建 C++ 空项目并配置课程统一 freeglut。",
+                "窗口与坐标约定：窗口 800×600，二维正交投影，屏幕坐标 x∈[0,800]、y∈[0,600]，软件缓冲区索引顺序为 [y][x]。",
+                "深度约定：z 值越大表示表面越靠近观察者；深度缓冲区初始化为足够小的值，新像素仅在 z 大于当前深度时通过测试。",
+                "不得调用 glEnable(GL_DEPTH_TEST)、glDepthFunc 等 OpenGL 深度测试接口代替软件 Z-Buffer。"
+              ],
+              "steps": [
+                {
+                  "id": "e0551ec8-0a7e-43bf-8964-62867c32c09e",
+                  "title": "准备 OpenGLZBuffer 工程与固定参数",
+                  "instruction": "复制已有 OpenGL 工程并改名为 OpenGLZBuffer，或新建 C++ 空项目并配置 freeglut；替换或编写 main.cpp。确认窗口大小为 800×600，使用二维正交投影，屏幕坐标范围为 x∈[0,800]、y∈[0,600]。保留程序框架中的 Color、Vertex2D、Triangle 结构，以及 depthBuffer[HEIGHT][WIDTH]、colorBuffer[HEIGHT][WIDTH] 和 BACKGROUND={20,20,20}。明确本实验深度规则：z 越大越靠近观察者，深度缓冲区初始化为足够小的值，比较条件为 z 大于当前深度。",
+                  "check": "工程能够按课程环境编译；窗口大小、正交投影范围、缓冲区索引 [y][x] 和 z 越大越近的深度约定均已确认；代码中没有使用 GL_DEPTH_TEST 或 glDepthFunc 完成消隐。"
+                },
+                {
+                  "id": "105c1387-d4a6-4edb-98dc-31f090d082a3",
+                  "title": "完成 clearBuffers() 的缓冲区初始化",
+                  "instruction": "完成 TODO 1：将 colorBuffer 中所有像素置为背景色 BACKGROUND。完成 TODO 2：将 depthBuffer 中所有单元置为足够小的值，使其小于所有测试三角形的 z 值，并与 z 越大越近的深度约定一致。每次显示新的一帧前都必须重新执行该初始化。",
+                  "check": "clearBuffers() 执行后颜色缓冲区全部为背景色，深度缓冲区全部为最小深度；display() 中在栅格化三角形之前调用了 clearBuffers()。"
+                },
+                {
+                  "id": "18bb7c8a-5815-4721-85b4-095673620c04",
+                  "title": "完成 writePixelZ() 的越界检查与深度测试",
+                  "instruction": "完成 TODO 3：写入前检查 0≤x<WIDTH、0≤y<HEIGHT，越界时直接返回。完成 TODO 4：比较传入的 z 与 depthBuffer[y][x]，仅当 z 大于当前深度时，同时更新 depthBuffer[y][x]=z 和 colorBuffer[y][x]=color；若 z 不大于已有深度，则不修改任何缓冲区。不得绕过深度比较直接覆盖颜色。",
+                  "check": "越界坐标不会写入数组；只有更靠近观察者的像素才更新深度和颜色；被遮挡像素的颜色和深度保持不变；颜色更新与深度更新在同一深度测试分支中完成。"
+                },
+                {
+                  "id": "6f2329c5-5152-48fe-abef-f31b0f0ec6b4",
+                  "title": "完成 rasterizeTriangle() 的包围盒遍历与像素中心判断",
+                  "instruction": "完成 TODO 5：根据三角形三个顶点计算整数包围盒，xmin 和 ymin 使用向下取整，xmax 和 ymax 使用向上取整。遍历包围盒中的整数像素，以像素中心 (x+0.5,y+0.5) 调用 pointInTriangle() 判断是否位于三角形内部或边界上；若位于内部，则调用 writePixelZ(x,y,t.z,t.color) 执行软件深度测试。",
+                  "check": "遍历范围限制在三角形包围盒内；包含性判断使用像素中心而不是整数顶点；内部像素均通过 writePixelZ() 写入；三角形边缘没有因符号判断不一致而出现小孔。"
+                },
+                {
+                  "id": "71826fcf-fef9-431a-8344-dff215ef3f40",
+                  "title": "运行近面到远面的基础测试",
+                  "instruction": "使用手册示例三角形：蓝色远三角形顶点为 (150,120)、(650,150)、(360,500)，z=0.30，颜色为 {70,140,230}；红色近三角形顶点为 (260,80)、(700,360)、(210,390)，z=0.75，颜色为 {235,90,70}。先绘制红色近面，再绘制蓝色远面，即采用近面到远面的顺序。display() 中依次执行清屏、clearBuffers()、按顺序栅格化三角形、displaySoftwareBuffer()。",
+                  "check": "重叠区域最终显示红色近面；蓝色远面没有覆盖红色近面；结果符合测试组 1 的预期。"
+                },
+                {
+                  "id": "2b823066-b20e-403e-b163-72c3fa072020",
+                  "title": "运行远面到近面的顺序一致性测试",
+                  "instruction": "保持 S5 中两个三角形的顶点、颜色和 z 值不变，只交换绘制顺序：先绘制蓝色远面 z=0.30，再绘制红色近面 z=0.75。重新运行并观察重叠区域。",
+                  "check": "重叠区域仍显示红色，与 S5 的最终遮挡结果完全一致；结果符合测试组 2 的预期，说明结果不依赖绘制顺序。"
+                },
+                {
+                  "id": "c4078668-478d-4b37-8eb6-9e8f2c70a500",
+                  "title": "交换两个三角形的 z 值并验证可见面变化",
+                  "instruction": "保持两个三角形的顶点和颜色不变，交换深度值：蓝色三角形 z=0.85，红色三角形 z=0.40。分别按红色到蓝色、蓝色到红色两种顺序运行程序，观察重叠区域中可见面的变化。",
+                  "check": "红色到蓝色顺序下重叠区域显示蓝色；蓝色到红色顺序下重叠区域仍显示蓝色；两种顺序结果一致，且与 S5、S6 相比可见面发生变化，变化由 z 值决定而不是由绘制顺序决定；符合测试组 3 和测试组 4 的预期。"
+                },
+                {
+                  "id": "615404db-fc4f-4948-9233-4dd9f905390e",
+                  "title": "临时去掉深度判断进行对比观察",
+                  "instruction": "在完成基础测试后，可临时修改 writePixelZ()，取消深度比较，改为只要像素被三角形覆盖就直接写颜色。交换绘制顺序运行并观察后绘制图形覆盖先绘制图形的现象。观察完成后必须恢复深度比较逻辑并重新运行，确认结果重新由 z 值决定。",
+                  "check": "去掉深度判断时可观察到遮挡依赖绘制顺序；恢复深度判断后，S5 至 S7 的深度决定遮挡结果恢复；最终提交代码包含完整深度比较逻辑。"
+                },
+                {
+                  "id": "9a665f6f-3c51-47e0-a68c-5e2533d63681",
+                  "title": "整理源代码、截图与提交材料",
+                  "instruction": "提交完整源代码工程或 main.cpp，保证在课程规定环境下可编译运行。代码中在关键位置添加注释，标明深度缓冲区初始化、深度比较和颜色更新逻辑。至少提交两张运行截图：一张采用近面到远面绘制顺序，一张采用远面到近面绘制顺序，两张应得到相同遮挡关系；再提交一张交换两个三角形深度值后的截图，能够看出重叠区域前后关系发生变化。提交前确认未使用 OpenGL 自带深度测试功能替代软件 Z-Buffer。",
+                  "check": "源代码工程或 main.cpp 齐全；至少三张截图满足顺序一致性和交换 z 值后的变化要求；关键逻辑有注释；代码中未启用 GL_DEPTH_TEST 或使用 glDepthFunc 等硬件深度测试接口。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "在课程 C++17 与 freeglut 环境中能够编译运行；macOS 下具体 OpenGL/freeglut 配置手册未提供，无法确定，应以课程环境可运行作为前提。",
+                "clearBuffers()、writePixelZ()、rasterizeTriangle() 中标注的 TODO 全部完成，软件 colorBuffer 与 depthBuffer 共同决定最终显示结果。",
+                "深度规则保持初始化方式、比较方向和更新条件一致：深度缓冲区初始化为足够小值，z 越大越近，仅当 z 大于当前深度时更新颜色和深度。",
+                "测试组 1：蓝色 z=0.30、红色 z=0.75，先红后蓝，重叠区域显示红色。",
+                "测试组 2：蓝色 z=0.30、红色 z=0.75，先蓝后红，结果与测试组 1 完全一致。",
+                "测试组 3：蓝色 z=0.85、红色 z=0.40，先红后蓝，重叠区域显示蓝色。",
+                "测试组 4：蓝色 z=0.85、红色 z=0.40，先蓝后红，结果与测试组 3 完全一致。",
+                "提交完整源代码工程或 main.cpp，并保证可编译运行。",
+                "至少提交近面到远面、远面到近面两张运行截图，二者遮挡关系相同；再提交一张交换两个三角形深度值后的截图，能看出前后关系变化。",
+                "代码具有必要注释，并在关键位置标明深度缓冲区初始化、深度比较和颜色更新逻辑。",
+                "不得使用 glEnable(GL_DEPTH_TEST)、glDepthFunc 等 OpenGL 深度测试接口替代本实验的软件 Z-Buffer。",
+                "若采用无窗口算法验收，应以软件缓冲区最终颜色和深度结果作为算法正确性依据；手册未提供无窗口验收的额外细节，无法确定其他要求。"
+              ],
+              "pitfalls": [
+                "程序能显示三角形但遮挡关系总由绘制顺序决定：检查 writePixelZ() 是否真正比较并更新 depthBuffer，确认没有直接覆盖 colorBuffer。",
+                "近处图形反而被远处图形覆盖：检查深度约定是否始终为 z 越大越近，并确认深度缓冲区初始化值与 z 大于当前深度的比较条件一致。",
+                "第一次运行正常、修改后结果混乱：每次显示新的一帧之前都要重新初始化颜色缓冲区和深度缓冲区。",
+                "三角形边缘缺失或出现小孔：检查 pointInTriangle() 是否使用像素中心 (x+0.5,y+0.5)，以及边界点的符号判断是否一致。",
+                "程序数组越界或运行异常：depthBuffer 和 colorBuffer 的索引顺序为 [y][x]，写入前必须检查 0≤x<WIDTH、0≤y<HEIGHT。",
+                "打开 GL_DEPTH_TEST 后程序看起来正确但关闭后错误：说明使用的是 OpenGL 硬件深度测试而不是自己实现的软件 Z-Buffer，提交前必须关闭相关接口。",
+                "窗口坐标上下颠倒：gluOrtho2D(0,800,0,600) 将原点放在左下角，软件缓冲区中的 y 索引也应按同样方向使用。",
+                "当前 macOS 环境与手册中的 Visual Studio 加 freeglut 环境不同，手册未提供 macOS 下 freeglut/OpenGL 的具体安装与链接步骤，无法确定配置细节；编译环境问题不应与算法正确性混淆。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "e055d6b0-63b5-4758-9543-9851e233ea84",
+        "title": "CG06 软件 Z-Buffer",
+        "environment": "macOS，C++17，无窗口算法验收，Apple clang version 21.0.0 (clang-2100.4.1.1)",
+        "courseIds": []
+      },
+      "elapsedMs": 38016
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "6b9bdb94-ec3f-4829-a69f-20ae8d79033c",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/6b9bdb94-ec3f-4829-a69f-20ae8d79033c/workspace/scan",
+    "at": "2026-12-07T11:31:44.431Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG06/源码",
+      "files": [
+        {
+          "path": "solution.hpp",
+          "bytes": 377,
+          "language": "C++"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG06/源码"
+    },
+    "elapsedMs": 1
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/6b9bdb94-ec3f-4829-a69f-20ae8d79033c/code-analyses",
+      "at": "2026-12-07T11:31:44.432Z",
+      "status": 200,
+      "response": {
+        "id": "4bb5ef14-cb96-4684-82e6-9b4fa84f8fd4",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG06/源码",
+        "question": "正在做软件 Z-Buffer。重叠区域看不到预期在前的图形，某些像素仍显示背景。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.hpp",
+              "language": "C++",
+              "chars": 377,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 `solution.hpp` 第 13 行：深度比较方向写反了。手册约定 z 越大越靠近观察者，深度缓冲区初始化为足够小的值（本文件第 7 行用 `-inf`，与约定一致），因此只有新深度 `depth > pixels[index].depth` 时才应更新。当前代码使用 `depth < pixels[index].depth`，首次写入时任何有限深度都小于 `-inf` 为假，颜色和深度都不会写入，所以被三角形覆盖的像素仍保持初始背景色；即使有写入，也会让更远（z 更小）的像素覆盖更近像素。最小修改是把 `<` 改为 `>`。该结论仅基于所给的 `solution.hpp` 静态阅读；包围盒遍历、索引 `[y][x]` 映射、像素中心判断和 display 调用不在该文件中，无法据此核对。PATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"    if (depth < pixels[index].depth) pixels[index] = {depth, color};\",\"after\":\"    if (depth > pixels[index].depth) pixels[index] = {depth, color};\"}]}",
+          "summary": "`solution.hpp` 定义 `Pixel`（深度初值 `-inf`、颜色初值 0）和 `write_pixel` 接口：先做下标越界检查，再执行深度测试并同时更新深度和颜色。`write_pixel` 的比较方向与手册的“z 越大越近、仅当 z 大于当前深度时更新”相反，导致初始 `-inf` 下首次写入失败，像素保持背景；修复为 `>` 后与初始化约定一致。由于只提供了一个头文件，无法确认三角形栅格化、坐标索引和颜色缓冲区初始化是否正确。",
+          "findings": [
+            {
+              "file": "solution.hpp",
+              "lineStart": 13,
+              "lineEnd": 13,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "深度比较方向与“z 越大越近”的约定相反",
+              "detail": "第 7 行将 `Pixel::depth` 初始化为 `-inf`，符合手册“深度缓冲区初始化为足够小的值”的约定；手册要求新像素仅在 `z > depthBuffer[y][x]` 时通过测试并同时更新颜色和深度。当前第 13 行使用 `depth < pixels[index].depth`：初始值为 `-inf` 时，任何正常有限深度都不小于 `-inf`，因此不会写入任何颜色，被覆盖像素仍显示背景色。若缓冲区已有值，该条件还会让更远（z 更小）的像素覆盖更近像素，与预期遮挡关系相反。",
+              "suggestion": "将第 13 行改为严格大于比较：`if (depth > pixels[index].depth) pixels[index] = {depth, color};`。这样与第 7 行的 `-inf` 初值和手册的 z 越大越近约定一致。"
+            }
+          ],
+          "planAlignment": "当前文件的深度初值 `-inf` 与方案中“深度缓冲区初始化为足够小的值”一致，但 `write_pixel` 使用 `depth < current`，违反了方案要求的“仅当 z 大于当前深度时更新深度和颜色”。文件中未出现 `GL_DEPTH_TEST` 或 `glDepthFunc`，但仅凭该头文件不能确认整个工程是否遵守其余步骤；包围盒、像素中心判断、颜色缓冲区索引和 display 调用均需在其他源码中核对。"
+        },
+        "createdAt": "2026-12-07T11:31:58.013Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG06/源码",
+        "question": "正在做软件 Z-Buffer。重叠区域看不到预期在前的图形，某些像素仍显示背景。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.hpp"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 13582
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "4bb5ef14-cb96-4684-82e6-9b4fa84f8fd4",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/CG06/源码",
+    "question": "正在做软件 Z-Buffer。重叠区域看不到预期在前的图形，某些像素仍显示背景。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.hpp",
+          "language": "C++",
+          "chars": 377,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 `solution.hpp` 第 13 行：深度比较方向写反了。手册约定 z 越大越靠近观察者，深度缓冲区初始化为足够小的值（本文件第 7 行用 `-inf`，与约定一致），因此只有新深度 `depth > pixels[index].depth` 时才应更新。当前代码使用 `depth < pixels[index].depth`，首次写入时任何有限深度都小于 `-inf` 为假，颜色和深度都不会写入，所以被三角形覆盖的像素仍保持初始背景色；即使有写入，也会让更远（z 更小）的像素覆盖更近像素。最小修改是把 `<` 改为 `>`。该结论仅基于所给的 `solution.hpp` 静态阅读；包围盒遍历、索引 `[y][x]` 映射、像素中心判断和 display 调用不在该文件中，无法据此核对。PATCH_JSON={\"edits\":[{\"file\":\"solution.hpp\",\"before\":\"    if (depth < pixels[index].depth) pixels[index] = {depth, color};\",\"after\":\"    if (depth > pixels[index].depth) pixels[index] = {depth, color};\"}]}",
+      "summary": "`solution.hpp` 定义 `Pixel`（深度初值 `-inf`、颜色初值 0）和 `write_pixel` 接口：先做下标越界检查，再执行深度测试并同时更新深度和颜色。`write_pixel` 的比较方向与手册的“z 越大越近、仅当 z 大于当前深度时更新”相反，导致初始 `-inf` 下首次写入失败，像素保持背景；修复为 `>` 后与初始化约定一致。由于只提供了一个头文件，无法确认三角形栅格化、坐标索引和颜色缓冲区初始化是否正确。",
+      "findings": [
+        {
+          "file": "solution.hpp",
+          "lineStart": 13,
+          "lineEnd": 13,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "深度比较方向与“z 越大越近”的约定相反",
+          "detail": "第 7 行将 `Pixel::depth` 初始化为 `-inf`，符合手册“深度缓冲区初始化为足够小的值”的约定；手册要求新像素仅在 `z > depthBuffer[y][x]` 时通过测试并同时更新颜色和深度。当前第 13 行使用 `depth < pixels[index].depth`：初始值为 `-inf` 时，任何正常有限深度都不小于 `-inf`，因此不会写入任何颜色，被覆盖像素仍显示背景色。若缓冲区已有值，该条件还会让更远（z 更小）的像素覆盖更近像素，与预期遮挡关系相反。",
+          "suggestion": "将第 13 行改为严格大于比较：`if (depth > pixels[index].depth) pixels[index] = {depth, color};`。这样与第 7 行的 `-inf` 初值和手册的 z 越大越近约定一致。"
+        }
+      ],
+      "planAlignment": "当前文件的深度初值 `-inf` 与方案中“深度缓冲区初始化为足够小的值”一致，但 `write_pixel` 使用 `depth < current`，违反了方案要求的“仅当 z 大于当前深度时更新深度和颜色”。文件中未出现 `GL_DEPTH_TEST` 或 `glDepthFunc`，但仅凭该头文件不能确认整个工程是否遵守其余步骤；包围盒、像素中心判断、颜色缓冲区索引和 display 调用均需在其他源码中核对。"
+    },
+    "createdAt": "2026-12-07T11:31:58.013Z"
+  },
+  "stage": "已取得分析"
+}

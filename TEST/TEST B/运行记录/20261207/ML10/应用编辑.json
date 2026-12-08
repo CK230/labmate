@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "    x_order = rng.permutation(len(x))\n    y_order = rng.permutation(len(y))\n    for start in range(0, len(x), batch_size):\n        end = start + batch_size\n        yield x[x_order[start:end]], y[y_order[start:end]]",
+      "after": "    order = rng.permutation(len(x))\n    x_shuffled, y_shuffled = x[order], y[order]\n    for start in range(0, len(x), batch_size):\n        end = start + batch_size\n        yield x_shuffled[start:end], y_shuffled[start:end]"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "workbook": "outputs/labmate-eval-20261207/LabMate-\u65b9\u6848\u6d4b\u8bc4.xlsx",
+  "expected": "Helvetica Neue",
+  "pass": true,
+  "checked": {
+    "titleRanges": 5,
+    "theme": 2,
+    "normal": 1,
+    "worksheets": 5,
+    "cells": 2280,
+    "ordinaryTableRows": 25,
+    "charts": 1,
+    "chartThemeDefault": 1,
+    "chartTypefaces": 4
+  },
+  "titleRanges": {
+    "\u603b\u89c8!B2:M2": {
+      "expectedColumns": 12,
+      "missing": [],
+      "extendsTo": []
+    },
+    "\u9010\u5b9e\u9a8c!B2:W2": {
+      "expectedColumns": 22,
+      "missing": [],
+      "extendsTo": []
+    },
+    "\u9010\u9879\u8bc4\u5206!B2:K2": {
+      "expectedColumns": 10,
+      "missing": [],
+      "extendsTo": []
+    },
+    "\u6750\u6599\u4e0e\u53e3\u5f84!B2:M2": {
+      "expectedColumns": 12,
+      "missing": [],
+      "extendsTo": []
+    },
+    "\u5386\u53f2\u8bc4\u5206\u793a\u4f8b!B2:F2": {
+      "expectedColumns": 5,
+      "missing": [],
+      "extendsTo": []
+    }
+  },
+  "gutters": {
+    "\u603b\u89c8": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "\u9010\u5b9e\u9a8c": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "\u9010\u9879\u8bc4\u5206": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "\u6750\u6599\u4e0e\u53e3\u5f84": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    },
+    "\u5386\u53f2\u8bc4\u5206\u793a\u4f8b": {
+      "A": {
+        "storedWidth": "2.83203125",
+        "excelWidth": 2.0,
+        "hidden": false
+      }
+    }
+  },
+  "resultBodies": {},
+  "periodHeaders": {},
+  "supportingLabels": {},
+  "neutralHeaders": [],
+  "centerValues": {},
+  "authoredProse": {},
+  "stackedText": {},
+  "decisionFontSizes": {
+    "\u603b\u89c8": {
+      "bodySizePt": 10,
+      "checkedCells": 86
+    },
+    "\u9010\u5b9e\u9a8c": {
+      "bodySizePt": 10,
+      "checkedCells": 129
+    },
+    "\u9010\u9879\u8bc4\u5206": {
+      "bodySizePt": 10,
+      "checkedCells": 888
+    },
+    "\u6750\u6599\u4e0e\u53e3\u5f84": {
+      "bodySizePt": 10,
+      "checkedCells": 90
+    },
+    "\u5386\u53f2\u8bc4\u5206\u793a\u4f8b": {
+      "bodySizePt": 10,
+      "checkedCells": 15
+    }
+  },
+  "violations": {},
+  "examples": {},
+  "coverGeometry": {},
+  "scope": "Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check."
+}

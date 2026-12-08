@@ -1,0 +1,775 @@
+{
+  "id": "DL02",
+  "file": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+  "group": "formal",
+  "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，使用手册数据。",
+  "courses": [],
+  "model": "deepseek-flash",
+  "sha256": "69b29f8d4116db9d2823504436e7f1ab37ea79786f8c9c0af926bbc2e4bf4036",
+  "initialCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:28:01.096Z",
+      "ms": 10544,
+      "response": {
+        "id": "d0db070f-97c3-4b25-8f7d-3cba60aa4f45",
+        "title": "DL02 RNN、LSTM 与 GRU 文本情感分类",
+        "manualId": "8f70d746-5d54-4279-b16b-ab6961905ce3",
+        "manualName": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+        "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，使用手册数据。",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T10:28:11.638Z",
+        "updatedAt": "2026-12-07T10:28:11.638Z",
+        "courses": [],
+        "plan": {
+          "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+          "prerequisites": [
+            "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+            "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+            "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+            "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+            "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+            "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+          ],
+          "steps": [
+            {
+              "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+              "title": "数据加载与数据探索",
+              "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+              "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+            },
+            {
+              "id": "6ecc8f4d-4f36-4a36-906b-ed9c53bb1418",
+              "title": "英文分词与词汇表构建",
+              "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。处理未登录词，使验证集与测试集中的词能够映射到词表 ID 或统一的未登录标记。",
+              "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列。"
+            },
+            {
+              "id": "35d78713-2a70-417d-a2d8-a628d56498fb",
+              "title": "Padding、Truncation 与 DataLoader 构建",
+              "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。",
+              "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出批次；批次大小符合设定值。"
+            },
+            {
+              "id": "581bf6c1-9859-41e3-91fb-8187180e3054",
+              "title": "Simple RNN 模型搭建",
+              "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1；最后接全连接层输出六类情绪分类结果。提取最后一个有效时间步的隐藏状态进行分类，避免使用 Padding 位置。完成前向传播、交叉熵损失计算与反向传播逻辑。",
+              "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；分类时使用最后一个有效时间步而非 Padding 位置；模型可完成一次前向传播并输出六类 logits。"
+            },
+            {
+              "id": "a158b7ac-2a6b-48ce-b11e-0365214a2a56",
+              "title": "Simple RNN 模型训练",
+              "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，记录各 Epoch 的训练损失与验证集准确率。",
+              "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录。"
+            },
+            {
+              "id": "702f4041-e305-4a0a-a18c-f57d1478cf8f",
+              "title": "Simple RNN 评估与曲线绘制",
+              "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+              "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果。"
+            },
+            {
+              "id": "aec91b59-b150-465d-9a4e-9c4b83a385f1",
+              "title": "实现 LSTM 与 GRU 模型",
+              "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。分别运行训练与评估。",
+              "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+            },
+            {
+              "id": "d40b4876-5bbc-422c-86ca-ffdd40beee3b",
+              "title": "模型性能比较",
+              "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+              "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；已结合曲线对模型差异进行分析。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+            "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时使用最后一个有效时间步。",
+            "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+            "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+            "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+            "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+          ],
+          "pitfalls": [
+            "分类时若直接取最后一个时间步的隐藏状态，可能取到 Padding 位置，应提取最后一个有效时间步的隐藏状态。",
+            "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+            "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+            "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+            "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+            "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+            "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T10:28:11.638Z",
+            "plan": {
+              "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+              "prerequisites": [
+                "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+                "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+                "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+                "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+                "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+                "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+              ],
+              "steps": [
+                {
+                  "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+                  "title": "数据加载与数据探索",
+                  "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+                  "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+                },
+                {
+                  "id": "6ecc8f4d-4f36-4a36-906b-ed9c53bb1418",
+                  "title": "英文分词与词汇表构建",
+                  "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。处理未登录词，使验证集与测试集中的词能够映射到词表 ID 或统一的未登录标记。",
+                  "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列。"
+                },
+                {
+                  "id": "35d78713-2a70-417d-a2d8-a628d56498fb",
+                  "title": "Padding、Truncation 与 DataLoader 构建",
+                  "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。",
+                  "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出批次；批次大小符合设定值。"
+                },
+                {
+                  "id": "581bf6c1-9859-41e3-91fb-8187180e3054",
+                  "title": "Simple RNN 模型搭建",
+                  "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1；最后接全连接层输出六类情绪分类结果。提取最后一个有效时间步的隐藏状态进行分类，避免使用 Padding 位置。完成前向传播、交叉熵损失计算与反向传播逻辑。",
+                  "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；分类时使用最后一个有效时间步而非 Padding 位置；模型可完成一次前向传播并输出六类 logits。"
+                },
+                {
+                  "id": "a158b7ac-2a6b-48ce-b11e-0365214a2a56",
+                  "title": "Simple RNN 模型训练",
+                  "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，记录各 Epoch 的训练损失与验证集准确率。",
+                  "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录。"
+                },
+                {
+                  "id": "702f4041-e305-4a0a-a18c-f57d1478cf8f",
+                  "title": "Simple RNN 评估与曲线绘制",
+                  "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+                  "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果。"
+                },
+                {
+                  "id": "aec91b59-b150-465d-9a4e-9c4b83a385f1",
+                  "title": "实现 LSTM 与 GRU 模型",
+                  "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。分别运行训练与评估。",
+                  "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+                },
+                {
+                  "id": "d40b4876-5bbc-422c-86ca-ffdd40beee3b",
+                  "title": "模型性能比较",
+                  "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+                  "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；已结合曲线对模型差异进行分析。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+                "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时使用最后一个有效时间步。",
+                "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+                "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+                "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+                "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+              ],
+              "pitfalls": [
+                "分类时若直接取最后一个时间步的隐藏状态，可能取到 Padding 位置，应提取最后一个有效时间步的隐藏状态。",
+                "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+                "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+                "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+                "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+                "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+                "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      }
+    }
+  ],
+  "revisionCalls": [
+    {
+      "status": 200,
+      "time": "2026-12-07T10:31:05.218Z",
+      "ms": 36037,
+      "response": {
+        "revisionId": "c384faf2-562b-4483-a0c9-e15764a8f96d",
+        "rationale": "学生指出 Padding 后不清楚如何取每条文本最后一个有效时间步；原方案只有“提取最后一个有效时间步”的文字提醒，缺少 lengths 的传递、按 lengths-1 从 RNN 输出中 gather 的实现，以及可执行的断言检查。本次修订在词表、DataLoader、Simple RNN、训练、评估与 LSTM/GRU 步骤中统一 PAD_IDX 与 lengths 的口径，并加入已知长度小批次的对照检查。",
+        "plan": {
+          "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+          "prerequisites": [
+            "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+            "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+            "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+            "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+            "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+            "理解 padding mask、序列有效长度 lengths 与 batch_first 维度约定。",
+            "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+          ],
+          "steps": [
+            {
+              "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+              "title": "数据加载与数据探索",
+              "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+              "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+            },
+            {
+              "id": "2d119ed4-41b0-40bb-9205-a66a5ddf4141",
+              "title": "英文分词与词汇表构建",
+              "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。固定 PAD_IDX=0，并在词表中为 <pad> 保留 0 号位置；为未登录词保留统一 <unk> ID（如 1），其余词从 2 开始编号。若沿用其他 PAD_IDX，必须保证词表、padding_value 与 lengths 计算使用同一个值。",
+              "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列；PAD_IDX 已固定且与 padding_value 一致。"
+            },
+            {
+              "id": "b6493560-7213-4523-8b6b-ad3585e086d0",
+              "title": "Padding、Truncation 与 DataLoader 构建",
+              "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。批数据需额外返回每条序列的有效长度 lengths：若在截断后统一 padding，则 lengths 取 min(原始序列长度, max_len)（空序列可置为 1 以避免索引越界）；也可在 padding 后按 (input_ids != PAD_IDX).sum(dim=1) 计算。collate_fn 示例：ids = [torch.tensor(x[\"input_ids\"]) for x in batch]; labels = torch.tensor([x[\"label\"] for x in batch]); lengths = torch.tensor([len(x) for x in ids]); ids = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True, padding_value=PAD_IDX); return ids, lengths, labels。",
+              "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出 (input_ids, lengths, labels)；lengths 等于每条序列的有效 token 数且不超过最大长度；最后一个有效位置可由 lengths-1 得到。"
+            },
+            {
+              "id": "549121b9-8d8f-4c11-83f1-9d59103bc097",
+              "title": "Simple RNN 模型搭建",
+              "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1，并设置 batch_first=True；最后接全连接层输出六类情绪分类结果。前向传播时不要直接取 outputs[:, -1] 或 hidden[-1]，而应按每条样本的 lengths 从 RNN 输出中取最后一个有效时间步：outputs, _ = self.rnn(emb); lengths = lengths.to(outputs.device); last_idx = (lengths - 1).clamp(min=0); batch_idx = torch.arange(outputs.size(0), device=outputs.device); last_valid = outputs[batch_idx, last_idx]; logits = self.fc(last_valid)。完成交叉熵损失计算与反向传播逻辑。",
+              "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；模型 forward 接收 input_ids 与 lengths 并输出 [batch_size, 6] logits；用小批次已知长度做断言：构造 ids=[[5,6,7,0,0],[8,9,0,0,0]]、lengths=[3,2]，比较 gather 结果与 outputs[0,2]、outputs[1,1] 是否一致，并确认在存在 Padding 时 gather 结果不等于 outputs[:, -1]；输出无 NaN。"
+            },
+            {
+              "id": "1d594f17-a0d5-4c7b-8c99-c176448646bb",
+              "title": "Simple RNN 模型训练",
+              "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，每个批次将 input_ids、lengths、labels 传入模型并计算损失，记录各 Epoch 的训练损失与验证集准确率。",
+              "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录；训练与验证时均将 lengths 传入模型，未出现因 Padding 取错时间步导致的维度或索引错误。"
+            },
+            {
+              "id": "e01f4009-735a-4cf6-9bfe-64b3bbe6df37",
+              "title": "Simple RNN 评估与曲线绘制",
+              "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上评估时同样将 input_ids、lengths 传入模型，统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+              "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果；测试评估使用与训练一致的最后一个有效时间步提取逻辑。"
+            },
+            {
+              "id": "dd44e7bf-f457-404b-a706-38d3a1d94d0a",
+              "title": "实现 LSTM 与 GRU 模型",
+              "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU，并设置 batch_first=True。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。LSTM 与 GRU 的前向传播仍从 outputs 中按 lengths-1 gather 最后一个有效时间步，不要直接用 hidden[-1]（它会包含 Padding 之后的状态）；LSTM 可写作 outputs, (h_n, c_n) = self.rnn(emb)，GRU 可写作 outputs, h_n = self.rnn(emb)，随后使用与 Simple RNN 相同的 batch_idx 与 last_idx 取 last_valid。分别运行训练与评估。",
+              "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确，且最后一个有效时间步提取通过已知长度小批次断言检查；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+            },
+            {
+              "id": "a3f128a8-a64d-42df-9307-f971695dfcce",
+              "title": "模型性能比较",
+              "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。三个模型应使用同一 PAD_IDX、同一 lengths 计算与同一最后一个有效时间步提取逻辑。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+              "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；三者使用一致的最后一个有效时间步提取逻辑；已结合曲线对模型差异进行分析。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+            "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时按 lengths-1 从 outputs 中取最后一个有效时间步。",
+            "词表、padding 与 lengths 计算使用同一 PAD_IDX；DataLoader 返回每条序列的有效长度。",
+            "Simple RNN、LSTM、GRU 均通过已知长度小批次断言检查，未直接使用 outputs[:, -1] 或 hidden[-1] 作为句子表示。",
+            "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+            "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+            "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+            "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+          ],
+          "pitfalls": [
+            "分类时若直接取 outputs[:, -1] 或 hidden[-1]，可能取到 Padding 位置之后的状态；应按 lengths-1 从 outputs 中 gather 最后一个有效时间步。",
+            "PAD_IDX 与词表中的普通词 ID 冲突，或 padding_value 与长度计算使用的 ID 不一致，会导致 lengths 错误。",
+            "截断后未同步更新 lengths，或空序列 lengths 为 0 导致索引越界。",
+            "循环层未设置 batch_first=True，outputs 维度与 gather 索引不匹配。",
+            "LSTM 与 GRU 直接使用 hidden[-1] 而不从 outputs 取最后有效时间步，会把 Padding 之后的状态带入分类。",
+            "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+            "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+            "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+            "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+            "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+            "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+          ]
+        }
+      }
+    }
+  ],
+  "upload": {
+    "status": 200,
+    "time": "2026-12-07T10:15:11.885Z",
+    "ms": 174,
+    "response": {
+      "id": "8f70d746-5d54-4279-b16b-ab6961905ce3",
+      "name": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+      "sections": 95,
+      "chunks": 95
+    }
+  },
+  "experimentId": "d0db070f-97c3-4b25-8f7d-3cba60aa4f45",
+  "initialRead": {
+    "status": 200,
+    "time": "2026-12-07T10:28:11.641Z",
+    "ms": 1
+  },
+  "v1": {
+    "number": 1,
+    "rationale": "依据实验手册生成初始方案",
+    "createdAt": "2026-12-07T10:28:11.638Z",
+    "plan": {
+      "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+      "prerequisites": [
+        "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+        "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+        "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+        "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+        "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+        "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+      ],
+      "steps": [
+        {
+          "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+          "title": "数据加载与数据探索",
+          "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+          "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+        },
+        {
+          "id": "6ecc8f4d-4f36-4a36-906b-ed9c53bb1418",
+          "title": "英文分词与词汇表构建",
+          "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。处理未登录词，使验证集与测试集中的词能够映射到词表 ID 或统一的未登录标记。",
+          "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列。"
+        },
+        {
+          "id": "35d78713-2a70-417d-a2d8-a628d56498fb",
+          "title": "Padding、Truncation 与 DataLoader 构建",
+          "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。",
+          "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出批次；批次大小符合设定值。"
+        },
+        {
+          "id": "581bf6c1-9859-41e3-91fb-8187180e3054",
+          "title": "Simple RNN 模型搭建",
+          "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1；最后接全连接层输出六类情绪分类结果。提取最后一个有效时间步的隐藏状态进行分类，避免使用 Padding 位置。完成前向传播、交叉熵损失计算与反向传播逻辑。",
+          "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；分类时使用最后一个有效时间步而非 Padding 位置；模型可完成一次前向传播并输出六类 logits。"
+        },
+        {
+          "id": "a158b7ac-2a6b-48ce-b11e-0365214a2a56",
+          "title": "Simple RNN 模型训练",
+          "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，记录各 Epoch 的训练损失与验证集准确率。",
+          "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录。"
+        },
+        {
+          "id": "702f4041-e305-4a0a-a18c-f57d1478cf8f",
+          "title": "Simple RNN 评估与曲线绘制",
+          "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+          "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果。"
+        },
+        {
+          "id": "aec91b59-b150-465d-9a4e-9c4b83a385f1",
+          "title": "实现 LSTM 与 GRU 模型",
+          "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。分别运行训练与评估。",
+          "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+        },
+        {
+          "id": "d40b4876-5bbc-422c-86ca-ffdd40beee3b",
+          "title": "模型性能比较",
+          "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+          "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；已结合曲线对模型差异进行分析。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+        "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时使用最后一个有效时间步。",
+        "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+        "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+        "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+        "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+      ],
+      "pitfalls": [
+        "分类时若直接取最后一个时间步的隐藏状态，可能取到 Padding 位置，应提取最后一个有效时间步的隐藏状态。",
+        "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+        "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+        "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+        "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+        "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+        "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+      ]
+    }
+  },
+  "feedback": {
+    "type": "无卡点细化",
+    "target": "DL02-05",
+    "text": "我给文本补齐后，RNN 输出包含很多 Padding 位置。我不清楚怎样取每条文本最后一个有效时间步，请补充实现和检查方法。"
+  },
+  "application": {
+    "status": 200,
+    "time": "2026-12-07T10:31:41.257Z",
+    "ms": 1,
+    "response": {
+      "id": "d0db070f-97c3-4b25-8f7d-3cba60aa4f45",
+      "title": "DL02 RNN、LSTM 与 GRU 文本情感分类",
+      "manualId": "8f70d746-5d54-4279-b16b-ab6961905ce3",
+      "manualName": "深度学习实验_RNN_LSTM_GRU_文本情感分类.docx",
+      "environment": "Python、PyTorch、datasets、Scikit-learn、Matplotlib，使用手册数据。",
+      "status": "active",
+      "currentVersion": 2,
+      "createdAt": "2026-12-07T10:28:11.638Z",
+      "updatedAt": "2026-12-07T10:31:41.257Z",
+      "courses": [],
+      "plan": {
+        "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+        "prerequisites": [
+          "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+          "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+          "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+          "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+          "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+          "理解 padding mask、序列有效长度 lengths 与 batch_first 维度约定。",
+          "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+        ],
+        "steps": [
+          {
+            "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+            "title": "数据加载与数据探索",
+            "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+            "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+          },
+          {
+            "id": "2d119ed4-41b0-40bb-9205-a66a5ddf4141",
+            "title": "英文分词与词汇表构建",
+            "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。固定 PAD_IDX=0，并在词表中为 <pad> 保留 0 号位置；为未登录词保留统一 <unk> ID（如 1），其余词从 2 开始编号。若沿用其他 PAD_IDX，必须保证词表、padding_value 与 lengths 计算使用同一个值。",
+            "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列；PAD_IDX 已固定且与 padding_value 一致。"
+          },
+          {
+            "id": "b6493560-7213-4523-8b6b-ad3585e086d0",
+            "title": "Padding、Truncation 与 DataLoader 构建",
+            "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。批数据需额外返回每条序列的有效长度 lengths：若在截断后统一 padding，则 lengths 取 min(原始序列长度, max_len)（空序列可置为 1 以避免索引越界）；也可在 padding 后按 (input_ids != PAD_IDX).sum(dim=1) 计算。collate_fn 示例：ids = [torch.tensor(x[\"input_ids\"]) for x in batch]; labels = torch.tensor([x[\"label\"] for x in batch]); lengths = torch.tensor([len(x) for x in ids]); ids = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True, padding_value=PAD_IDX); return ids, lengths, labels。",
+            "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出 (input_ids, lengths, labels)；lengths 等于每条序列的有效 token 数且不超过最大长度；最后一个有效位置可由 lengths-1 得到。"
+          },
+          {
+            "id": "549121b9-8d8f-4c11-83f1-9d59103bc097",
+            "title": "Simple RNN 模型搭建",
+            "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1，并设置 batch_first=True；最后接全连接层输出六类情绪分类结果。前向传播时不要直接取 outputs[:, -1] 或 hidden[-1]，而应按每条样本的 lengths 从 RNN 输出中取最后一个有效时间步：outputs, _ = self.rnn(emb); lengths = lengths.to(outputs.device); last_idx = (lengths - 1).clamp(min=0); batch_idx = torch.arange(outputs.size(0), device=outputs.device); last_valid = outputs[batch_idx, last_idx]; logits = self.fc(last_valid)。完成交叉熵损失计算与反向传播逻辑。",
+            "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；模型 forward 接收 input_ids 与 lengths 并输出 [batch_size, 6] logits；用小批次已知长度做断言：构造 ids=[[5,6,7,0,0],[8,9,0,0,0]]、lengths=[3,2]，比较 gather 结果与 outputs[0,2]、outputs[1,1] 是否一致，并确认在存在 Padding 时 gather 结果不等于 outputs[:, -1]；输出无 NaN。"
+          },
+          {
+            "id": "1d594f17-a0d5-4c7b-8c99-c176448646bb",
+            "title": "Simple RNN 模型训练",
+            "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，每个批次将 input_ids、lengths、labels 传入模型并计算损失，记录各 Epoch 的训练损失与验证集准确率。",
+            "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录；训练与验证时均将 lengths 传入模型，未出现因 Padding 取错时间步导致的维度或索引错误。"
+          },
+          {
+            "id": "e01f4009-735a-4cf6-9bfe-64b3bbe6df37",
+            "title": "Simple RNN 评估与曲线绘制",
+            "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上评估时同样将 input_ids、lengths 传入模型，统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+            "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果；测试评估使用与训练一致的最后一个有效时间步提取逻辑。"
+          },
+          {
+            "id": "dd44e7bf-f457-404b-a706-38d3a1d94d0a",
+            "title": "实现 LSTM 与 GRU 模型",
+            "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU，并设置 batch_first=True。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。LSTM 与 GRU 的前向传播仍从 outputs 中按 lengths-1 gather 最后一个有效时间步，不要直接用 hidden[-1]（它会包含 Padding 之后的状态）；LSTM 可写作 outputs, (h_n, c_n) = self.rnn(emb)，GRU 可写作 outputs, h_n = self.rnn(emb)，随后使用与 Simple RNN 相同的 batch_idx 与 last_idx 取 last_valid。分别运行训练与评估。",
+            "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确，且最后一个有效时间步提取通过已知长度小批次断言检查；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+          },
+          {
+            "id": "a3f128a8-a64d-42df-9307-f971695dfcce",
+            "title": "模型性能比较",
+            "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。三个模型应使用同一 PAD_IDX、同一 lengths 计算与同一最后一个有效时间步提取逻辑。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+            "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；三者使用一致的最后一个有效时间步提取逻辑；已结合曲线对模型差异进行分析。"
+          }
+        ],
+        "acceptanceCriteria": [
+          "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+          "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时按 lengths-1 从 outputs 中取最后一个有效时间步。",
+          "词表、padding 与 lengths 计算使用同一 PAD_IDX；DataLoader 返回每条序列的有效长度。",
+          "Simple RNN、LSTM、GRU 均通过已知长度小批次断言检查，未直接使用 outputs[:, -1] 或 hidden[-1] 作为句子表示。",
+          "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+          "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+          "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+          "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+        ],
+        "pitfalls": [
+          "分类时若直接取 outputs[:, -1] 或 hidden[-1]，可能取到 Padding 位置之后的状态；应按 lengths-1 从 outputs 中 gather 最后一个有效时间步。",
+          "PAD_IDX 与词表中的普通词 ID 冲突，或 padding_value 与长度计算使用的 ID 不一致，会导致 lengths 错误。",
+          "截断后未同步更新 lengths，或空序列 lengths 为 0 导致索引越界。",
+          "循环层未设置 batch_first=True，outputs 维度与 gather 索引不匹配。",
+          "LSTM 与 GRU 直接使用 hidden[-1] 而不从 outputs 取最后有效时间步，会把 Padding 之后的状态带入分类。",
+          "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+          "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+          "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+          "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+          "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+          "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+        ]
+      },
+      "progress": {},
+      "messages": [],
+      "versions": [
+        {
+          "number": 2,
+          "rationale": "学生指出 Padding 后不清楚如何取每条文本最后一个有效时间步；原方案只有“提取最后一个有效时间步”的文字提醒，缺少 lengths 的传递、按 lengths-1 从 RNN 输出中 gather 的实现，以及可执行的断言检查。本次修订在词表、DataLoader、Simple RNN、训练、评估与 LSTM/GRU 步骤中统一 PAD_IDX 与 lengths 的口径，并加入已知长度小批次的对照检查。",
+          "createdAt": "2026-12-07T10:31:41.257Z",
+          "plan": {
+            "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+            "prerequisites": [
+              "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+              "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+              "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+              "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+              "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+              "理解 padding mask、序列有效长度 lengths 与 batch_first 维度约定。",
+              "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+            ],
+            "steps": [
+              {
+                "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+                "title": "数据加载与数据探索",
+                "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+                "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+              },
+              {
+                "id": "2d119ed4-41b0-40bb-9205-a66a5ddf4141",
+                "title": "英文分词与词汇表构建",
+                "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。固定 PAD_IDX=0，并在词表中为 <pad> 保留 0 号位置；为未登录词保留统一 <unk> ID（如 1），其余词从 2 开始编号。若沿用其他 PAD_IDX，必须保证词表、padding_value 与 lengths 计算使用同一个值。",
+                "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列；PAD_IDX 已固定且与 padding_value 一致。"
+              },
+              {
+                "id": "b6493560-7213-4523-8b6b-ad3585e086d0",
+                "title": "Padding、Truncation 与 DataLoader 构建",
+                "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。批数据需额外返回每条序列的有效长度 lengths：若在截断后统一 padding，则 lengths 取 min(原始序列长度, max_len)（空序列可置为 1 以避免索引越界）；也可在 padding 后按 (input_ids != PAD_IDX).sum(dim=1) 计算。collate_fn 示例：ids = [torch.tensor(x[\"input_ids\"]) for x in batch]; labels = torch.tensor([x[\"label\"] for x in batch]); lengths = torch.tensor([len(x) for x in ids]); ids = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True, padding_value=PAD_IDX); return ids, lengths, labels。",
+                "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出 (input_ids, lengths, labels)；lengths 等于每条序列的有效 token 数且不超过最大长度；最后一个有效位置可由 lengths-1 得到。"
+              },
+              {
+                "id": "549121b9-8d8f-4c11-83f1-9d59103bc097",
+                "title": "Simple RNN 模型搭建",
+                "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1，并设置 batch_first=True；最后接全连接层输出六类情绪分类结果。前向传播时不要直接取 outputs[:, -1] 或 hidden[-1]，而应按每条样本的 lengths 从 RNN 输出中取最后一个有效时间步：outputs, _ = self.rnn(emb); lengths = lengths.to(outputs.device); last_idx = (lengths - 1).clamp(min=0); batch_idx = torch.arange(outputs.size(0), device=outputs.device); last_valid = outputs[batch_idx, last_idx]; logits = self.fc(last_valid)。完成交叉熵损失计算与反向传播逻辑。",
+                "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；模型 forward 接收 input_ids 与 lengths 并输出 [batch_size, 6] logits；用小批次已知长度做断言：构造 ids=[[5,6,7,0,0],[8,9,0,0,0]]、lengths=[3,2]，比较 gather 结果与 outputs[0,2]、outputs[1,1] 是否一致，并确认在存在 Padding 时 gather 结果不等于 outputs[:, -1]；输出无 NaN。"
+              },
+              {
+                "id": "1d594f17-a0d5-4c7b-8c99-c176448646bb",
+                "title": "Simple RNN 模型训练",
+                "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，每个批次将 input_ids、lengths、labels 传入模型并计算损失，记录各 Epoch 的训练损失与验证集准确率。",
+                "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录；训练与验证时均将 lengths 传入模型，未出现因 Padding 取错时间步导致的维度或索引错误。"
+              },
+              {
+                "id": "e01f4009-735a-4cf6-9bfe-64b3bbe6df37",
+                "title": "Simple RNN 评估与曲线绘制",
+                "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上评估时同样将 input_ids、lengths 传入模型，统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+                "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果；测试评估使用与训练一致的最后一个有效时间步提取逻辑。"
+              },
+              {
+                "id": "dd44e7bf-f457-404b-a706-38d3a1d94d0a",
+                "title": "实现 LSTM 与 GRU 模型",
+                "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU，并设置 batch_first=True。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。LSTM 与 GRU 的前向传播仍从 outputs 中按 lengths-1 gather 最后一个有效时间步，不要直接用 hidden[-1]（它会包含 Padding 之后的状态）；LSTM 可写作 outputs, (h_n, c_n) = self.rnn(emb)，GRU 可写作 outputs, h_n = self.rnn(emb)，随后使用与 Simple RNN 相同的 batch_idx 与 last_idx 取 last_valid。分别运行训练与评估。",
+                "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确，且最后一个有效时间步提取通过已知长度小批次断言检查；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+              },
+              {
+                "id": "a3f128a8-a64d-42df-9307-f971695dfcce",
+                "title": "模型性能比较",
+                "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。三个模型应使用同一 PAD_IDX、同一 lengths 计算与同一最后一个有效时间步提取逻辑。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+                "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；三者使用一致的最后一个有效时间步提取逻辑；已结合曲线对模型差异进行分析。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+              "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时按 lengths-1 从 outputs 中取最后一个有效时间步。",
+              "词表、padding 与 lengths 计算使用同一 PAD_IDX；DataLoader 返回每条序列的有效长度。",
+              "Simple RNN、LSTM、GRU 均通过已知长度小批次断言检查，未直接使用 outputs[:, -1] 或 hidden[-1] 作为句子表示。",
+              "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+              "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+              "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+              "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+            ],
+            "pitfalls": [
+              "分类时若直接取 outputs[:, -1] 或 hidden[-1]，可能取到 Padding 位置之后的状态；应按 lengths-1 从 outputs 中 gather 最后一个有效时间步。",
+              "PAD_IDX 与词表中的普通词 ID 冲突，或 padding_value 与长度计算使用的 ID 不一致，会导致 lengths 错误。",
+              "截断后未同步更新 lengths，或空序列 lengths 为 0 导致索引越界。",
+              "循环层未设置 batch_first=True，outputs 维度与 gather 索引不匹配。",
+              "LSTM 与 GRU 直接使用 hidden[-1] 而不从 outputs 取最后有效时间步，会把 Padding 之后的状态带入分类。",
+              "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+              "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+              "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+              "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+              "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+              "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+            ]
+          }
+        },
+        {
+          "number": 1,
+          "rationale": "依据实验手册生成初始方案",
+          "createdAt": "2026-12-07T10:28:11.638Z",
+          "plan": {
+            "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+            "prerequisites": [
+              "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+              "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+              "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+              "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+              "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+              "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+            ],
+            "steps": [
+              {
+                "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+                "title": "数据加载与数据探索",
+                "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+                "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+              },
+              {
+                "id": "6ecc8f4d-4f36-4a36-906b-ed9c53bb1418",
+                "title": "英文分词与词汇表构建",
+                "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。处理未登录词，使验证集与测试集中的词能够映射到词表 ID 或统一的未登录标记。",
+                "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列。"
+              },
+              {
+                "id": "35d78713-2a70-417d-a2d8-a628d56498fb",
+                "title": "Padding、Truncation 与 DataLoader 构建",
+                "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。",
+                "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出批次；批次大小符合设定值。"
+              },
+              {
+                "id": "581bf6c1-9859-41e3-91fb-8187180e3054",
+                "title": "Simple RNN 模型搭建",
+                "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1；最后接全连接层输出六类情绪分类结果。提取最后一个有效时间步的隐藏状态进行分类，避免使用 Padding 位置。完成前向传播、交叉熵损失计算与反向传播逻辑。",
+                "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；分类时使用最后一个有效时间步而非 Padding 位置；模型可完成一次前向传播并输出六类 logits。"
+              },
+              {
+                "id": "a158b7ac-2a6b-48ce-b11e-0365214a2a56",
+                "title": "Simple RNN 模型训练",
+                "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，记录各 Epoch 的训练损失与验证集准确率。",
+                "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录。"
+              },
+              {
+                "id": "702f4041-e305-4a0a-a18c-f57d1478cf8f",
+                "title": "Simple RNN 评估与曲线绘制",
+                "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+                "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果。"
+              },
+              {
+                "id": "aec91b59-b150-465d-9a4e-9c4b83a385f1",
+                "title": "实现 LSTM 与 GRU 模型",
+                "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。分别运行训练与评估。",
+                "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+              },
+              {
+                "id": "d40b4876-5bbc-422c-86ca-ffdd40beee3b",
+                "title": "模型性能比较",
+                "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+                "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；已结合曲线对模型差异进行分析。"
+              }
+            ],
+            "acceptanceCriteria": [
+              "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+              "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时使用最后一个有效时间步。",
+              "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+              "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+              "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+              "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+            ],
+            "pitfalls": [
+              "分类时若直接取最后一个时间步的隐藏状态，可能取到 Padding 位置，应提取最后一个有效时间步的隐藏状态。",
+              "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+              "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+              "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+              "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+              "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+              "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+            ]
+          }
+        }
+      ],
+      "pending": [],
+      "codeAnalyses": [],
+      "report": null
+    }
+  },
+  "revisionRead": {
+    "status": 200,
+    "time": "2026-12-07T10:31:41.259Z",
+    "ms": 0,
+    "current": 2
+  },
+  "v2": {
+    "number": 2,
+    "rationale": "学生指出 Padding 后不清楚如何取每条文本最后一个有效时间步；原方案只有“提取最后一个有效时间步”的文字提醒，缺少 lengths 的传递、按 lengths-1 从 RNN 输出中 gather 的实现，以及可执行的断言检查。本次修订在词表、DataLoader、Simple RNN、训练、评估与 LSTM/GRU 步骤中统一 PAD_IDX 与 lengths 的口径，并加入已知长度小批次的对照检查。",
+    "createdAt": "2026-12-07T10:31:41.257Z",
+    "plan": {
+      "goal": "在 Python · PyTorch · Scikit-learn · Matplotlib 环境下，使用 DAIR.AI Emotion 英文短文本六类情绪数据集，按实验顺序完成数据探索与预处理、Simple RNN 端到端文本情感分类、LSTM 与 GRU 的实现，并在保持实验设置一致的前提下比较 Accuracy、Macro-F1、参数量与训练时间，结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+      "prerequisites": [
+        "已具备 Python 编程基础，并会使用 PyTorch 搭建与训练神经网络。",
+        "已安装 Python、PyTorch、datasets、Scikit-learn、Matplotlib。",
+        "可访问 Hugging Face 数据集地址以加载 dair-ai/emotion；若 datasets 安装或加载异常，需调整 datasets 版本。",
+        "了解循环神经网络序列建模原理，以及 Simple RNN、LSTM、GRU 的结构差异。",
+        "理解文本分词、词表构建、序列编码、Padding、批处理与词向量嵌入的基本概念。",
+        "理解 padding mask、序列有效长度 lengths 与 batch_first 维度约定。",
+        "实验分两次课进行，每次 90 分钟；第一节完成 Simple RNN 流程，第二节完成 LSTM/GRU 与性能比较。"
+      ],
+      "steps": [
+        {
+          "id": "c1414512-4bfd-47c5-ae0b-123b35fa1a54",
+          "title": "数据加载与数据探索",
+          "instruction": "安装 datasets 库后，使用 load_dataset(\"dair-ai/emotion\", \"split\") 加载数据，分别取出 train、validation、test 三个划分，确认训练集 16,000 条、验证集 2,000 条、测试集 2,000 条。打印训练集样例查看文本与标签字段，并统计六类情绪标签的样本分布。类别编号为：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。",
+          "check": "能够成功打印训练集样例；三个划分的样本数与推荐配置一致；已输出六类情绪标签的样本分布统计结果。"
+        },
+        {
+          "id": "2d119ed4-41b0-40bb-9205-a66a5ddf4141",
+          "title": "英文分词与词汇表构建",
+          "instruction": "对英文短文本完成分词处理，基于训练数据构建词汇表，将词语映射为整数 ID，词汇表上限设为 10,000（可调整）。固定 PAD_IDX=0，并在词表中为 <pad> 保留 0 号位置；为未登录词保留统一 <unk> ID（如 1），其余词从 2 开始编号。若沿用其他 PAD_IDX，必须保证词表、padding_value 与 lengths 计算使用同一个值。",
+          "check": "已得到词语到整数 ID 的映射；词汇表规模不超过设定上限；训练、验证、测试文本均可转换为整数 ID 序列；PAD_IDX 已固定且与 padding_value 一致。"
+        },
+        {
+          "id": "b6493560-7213-4523-8b6b-ad3585e086d0",
+          "title": "Padding、Truncation 与 DataLoader 构建",
+          "instruction": "将整数 ID 序列进行 Padding 与 Truncation，建议最大序列长度设为 64（可调整），保证同一批次内序列长度一致。使用 DataLoader 构建批次，Batch Size 设为 64，并用于训练集、验证集和测试集。批数据需额外返回每条序列的有效长度 lengths：若在截断后统一 padding，则 lengths 取 min(原始序列长度, max_len)（空序列可置为 1 以避免索引越界）；也可在 padding 后按 (input_ids != PAD_IDX).sum(dim=1) 计算。collate_fn 示例：ids = [torch.tensor(x[\"input_ids\"]) for x in batch]; labels = torch.tensor([x[\"label\"] for x in batch]); lengths = torch.tensor([len(x) for x in ids]); ids = torch.nn.utils.rnn.pad_sequence(ids, batch_first=True, padding_value=PAD_IDX); return ids, lengths, labels。",
+          "check": "编码后的序列长度被统一到最大序列长度以内；DataLoader 能正常迭代并产出 (input_ids, lengths, labels)；lengths 等于每条序列的有效 token 数且不超过最大长度；最后一个有效位置可由 lengths-1 得到。"
+        },
+        {
+          "id": "549121b9-8d8f-4c11-83f1-9d59103bc097",
+          "title": "Simple RNN 模型搭建",
+          "instruction": "按 Embedding → Simple RNN → Fully Connected → Emotion Classification 的结构搭建模型。使用 nn.Embedding 生成词嵌入，Embedding Dimension 设为 100；使用 nn.RNN 建立序列模型，Hidden Dimension 设为 128，RNN Layers 设为 1，并设置 batch_first=True；最后接全连接层输出六类情绪分类结果。前向传播时不要直接取 outputs[:, -1] 或 hidden[-1]，而应按每条样本的 lengths 从 RNN 输出中取最后一个有效时间步：outputs, _ = self.rnn(emb); lengths = lengths.to(outputs.device); last_idx = (lengths - 1).clamp(min=0); batch_idx = torch.arange(outputs.size(0), device=outputs.device); last_valid = outputs[batch_idx, last_idx]; logits = self.fc(last_valid)。完成交叉熵损失计算与反向传播逻辑。",
+          "check": "模型结构包含词嵌入层、Simple RNN 层和分类全连接层；模型 forward 接收 input_ids 与 lengths 并输出 [batch_size, 6] logits；用小批次已知长度做断言：构造 ids=[[5,6,7,0,0],[8,9,0,0,0]]、lengths=[3,2]，比较 gather 结果与 outputs[0,2]、outputs[1,1] 是否一致，并确认在存在 Padding 时 gather 结果不等于 outputs[:, -1]；输出无 NaN。"
+        },
+        {
+          "id": "1d594f17-a0d5-4c7b-8c99-c176448646bb",
+          "title": "Simple RNN 模型训练",
+          "instruction": "设置 Batch Size 为 64、Learning Rate 为 0.001，优化器使用 Adam，损失函数使用 CrossEntropyLoss，Epochs 设为 5–10（可自行调整超参数）。在训练集上迭代训练，每个批次将 input_ids、lengths、labels 传入模型并计算损失，记录各 Epoch 的训练损失与验证集准确率。",
+          "check": "训练过程正常收敛并完成设定的训练轮数；每个 Epoch 的训练损失与验证集准确率均已记录；训练与验证时均将 lengths 传入模型，未出现因 Padding 取错时间步导致的维度或索引错误。"
+        },
+        {
+          "id": "e01f4009-735a-4cf6-9bfe-64b3bbe6df37",
+          "title": "Simple RNN 评估与曲线绘制",
+          "instruction": "使用 Matplotlib 绘制 Training Loss 和 Validation Accuracy 曲线。在固定测试集上评估时同样将 input_ids、lengths 传入模型，统计最终分类结果，得到 Simple RNN 的测试表现，完成 Simple RNN 的端到端文本情绪分类流程。",
+          "check": "已生成训练损失曲线和验证准确率曲线；已在固定测试集上得到 Simple RNN 的最终分类结果；测试评估使用与训练一致的最后一个有效时间步提取逻辑。"
+        },
+        {
+          "id": "dd44e7bf-f457-404b-a706-38d3a1d94d0a",
+          "title": "实现 LSTM 与 GRU 模型",
+          "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置与 Simple RNN 一致，将循环层分别替换为 nn.LSTM 和 nn.GRU，并设置 batch_first=True。正确处理隐藏状态，理解 LSTM 细胞状态以及各模型门控机制的区别。LSTM 与 GRU 的前向传播仍从 outputs 中按 lengths-1 gather 最后一个有效时间步，不要直接用 hidden[-1]（它会包含 Padding 之后的状态）；LSTM 可写作 outputs, (h_n, c_n) = self.rnn(emb)，GRU 可写作 outputs, h_n = self.rnn(emb)，随后使用与 Simple RNN 相同的 batch_idx 与 last_idx 取 last_valid。分别运行训练与评估。",
+          "check": "LSTM 与 GRU 模型均已完成搭建并可训练；隐藏状态处理正确，且最后一个有效时间步提取通过已知长度小批次断言检查；除循环层外的实验设置与 Simple RNN 保持一致；两个模型均完成训练与评估。"
+        },
+        {
+          "id": "a3f128a8-a64d-42df-9307-f971695dfcce",
+          "title": "模型性能比较",
+          "instruction": "在相同测试集与相同评价标准下，分别统计 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间（秒），填写性能比较表。三个模型应使用同一 PAD_IDX、同一 lengths 计算与同一最后一个有效时间步提取逻辑。结合训练曲线分析门控机制、长距离依赖及模型效果差异。",
+          "check": "性能比较表中 Simple RNN、LSTM、GRU 的 Accuracy、Macro-F1、参数量与训练时间均已填写；三者使用一致的最后一个有效时间步提取逻辑；已结合曲线对模型差异进行分析。"
+        }
+      ],
+      "acceptanceCriteria": [
+        "完成 Simple RNN 的端到端文本情绪分类流程，包括数据加载、分词、词表构建、序列编码、Padding/Truncation、DataLoader 批处理、模型搭建、训练与测试集评估。",
+        "Simple RNN 模型按 Embedding → Simple RNN → Fully Connected → Emotion Classification 搭建，词嵌入维度 100、隐藏维度 128、RNN 层数 1，分类时按 lengths-1 从 outputs 中取最后一个有效时间步。",
+        "词表、padding 与 lengths 计算使用同一 PAD_IDX；DataLoader 返回每条序列的有效长度。",
+        "Simple RNN、LSTM、GRU 均通过已知长度小批次断言检查，未直接使用 outputs[:, -1] 或 hidden[-1] 作为句子表示。",
+        "已记录各 Epoch 的训练损失与验证集准确率，并绘制 Training Loss 和 Validation Accuracy 曲线。",
+        "LSTM 与 GRU 在数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置上与 Simple RNN 保持一致，并正确处理隐藏状态。",
+        "已给出 Simple RNN、LSTM、GRU 三者在 Accuracy、Macro-F1、参数量、训练时间（秒）四项指标上的完整比较结果。",
+        "结合实验曲线完成对门控机制、长距离依赖及模型效果差异的分析。"
+      ],
+      "pitfalls": [
+        "分类时若直接取 outputs[:, -1] 或 hidden[-1]，可能取到 Padding 位置之后的状态；应按 lengths-1 从 outputs 中 gather 最后一个有效时间步。",
+        "PAD_IDX 与词表中的普通词 ID 冲突，或 padding_value 与长度计算使用的 ID 不一致，会导致 lengths 错误。",
+        "截断后未同步更新 lengths，或空序列 lengths 为 0 导致索引越界。",
+        "循环层未设置 batch_first=True，outputs 维度与 gather 索引不匹配。",
+        "LSTM 与 GRU 直接使用 hidden[-1] 而不从 outputs 取最后有效时间步，会把 Padding 之后的状态带入分类。",
+        "构建词表时未统一处理未登录词，验证集和测试集中的词可能无法映射为整数 ID。",
+        "不同模型之间未保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等设置一致，导致性能比较缺乏可比性。",
+        "LSTM 与 GRU 的隐藏状态结构与 Simple RNN 不同，替换循环层后需正确处理隐藏状态，尤其 LSTM 的细胞状态。",
+        "datasets 安装或加载可能失败，必要时需要修改 datasets 版本。",
+        "最大序列长度与词汇表上限为建议值，调整后应保证编码、Padding 与模型输入维度一致。",
+        "训练时间应在相同环境下按统一口径统计，否则模型训练开销比较不准确。"
+      ]
+    }
+  }
+}

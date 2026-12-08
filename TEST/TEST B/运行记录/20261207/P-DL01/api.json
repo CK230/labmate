@@ -1,0 +1,496 @@
+{
+  "id": "P-DL01",
+  "title": "P-DL01 LeNet 输出长度",
+  "group": "pilot",
+  "domain": "深度学习",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:27:23.046Z",
+      "status": 200,
+      "response": {
+        "id": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+        "name": "CNN_实验课作业.docx",
+        "sections": 79,
+        "chunks": 79
+      },
+      "request": {
+        "file": "CNN_实验课作业.docx",
+        "bytes": 28872,
+        "sha256": "602d0390648f64855a53f914cfecdb8f0f5aac32a24b214720146be9d2cecdb4",
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      "elapsedMs": 876
+    },
+    "manualId": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:27:23.927Z",
+      "status": 200,
+      "response": {
+        "id": "2c36bfd9-e199-4e21-9f32-2a402b46dd02",
+        "title": "P-DL01 LeNet 输出长度",
+        "manualId": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+        "manualName": "CNN_实验课作业.docx",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:27:52.202Z",
+        "updatedAt": "2026-12-07T11:27:52.202Z",
+        "courses": [],
+        "plan": {
+          "goal": "使用 PyTorch 在 Jupyter Notebook 中完成 CIFAR-10 图像分类的 LeNet、VGG、ResNet 完整 CNN 训练与测试，按控制变量法完成学习率、批大小、优化器和 epoch 对比实验，并在 Notebook 中保留全部代码、运行输出和结果表格，最终提交 1 个完整 .ipynb 文件。",
+          "prerequisites": [
+            "实验环境为 macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0，并能使用 Jupyter Notebook。",
+            "CIFAR-10 数据集可被 PyTorch 正常加载，训练集和测试集均可用于模型训练与测试。",
+            "具备完成多次 CNN 训练与超参数对比实验的计算资源；CPU 训练可能较慢，可适当调整超参数取值，但同一张表内必须采用控制变量法。",
+            "准备提交文件，文件格式为 Jupyter Notebook（.ipynb），文件命名为“学号_姓名_CNN实验.ipynb”。"
+          ],
+          "steps": [
+            {
+              "id": "62306f42-559b-478e-b178-09f9ab0459c3",
+              "title": "创建并配置实验 Notebook",
+              "instruction": "新建 Jupyter Notebook，命名为“学号_姓名_CNN实验.ipynb”。在 Notebook 中导入 PyTorch、NumPy 及所需模块，设置使用 CPU 运行，并确认 CIFAR-10 数据路径可访问。",
+              "check": "Notebook 文件存在且命名正确；环境配置单元格包含 PyTorch、NumPy 导入和 CPU 设置；数据路径可供后续加载。"
+            },
+            {
+              "id": "05ebf722-5360-47c0-9a67-6afbbf9966c3",
+              "title": "加载 CIFAR-10 数据",
+              "instruction": "使用 PyTorch 加载 CIFAR-10 训练集和测试集，构建训练与测试 DataLoader，并记录所用 batch size 等数据加载设置。不同超参数实验应保持除被比较超参数之外的数据加载设置一致。",
+              "check": "训练集和测试集能够通过 DataLoader 生成批次；Notebook 中记录了 batch size 等设置；后续实验可复用该数据加载流程。"
+            },
+            {
+              "id": "b653396b-ad18-4ff8-a262-b56a16be35f7",
+              "title": "实现并标注 LeNet-style 网络",
+              "instruction": "自行搭建适用于 CIFAR-10 的 LeNet-style 网络，完成前向传播定义。标注主要层的输入/输出通道及特征图尺寸，并计算模型参数量。",
+              "check": "LeNet-style 模型可接收 CIFAR-10 输入并输出分类结果；主要层的输入/输出通道和特征图尺寸已标注；模型参数量已记录。"
+            },
+            {
+              "id": "fed874c5-6408-4b04-837e-a424cf3c9867",
+              "title": "训练与测试 LeNet",
+              "instruction": "实现训练和测试流程，使用分类损失与优化器训练 LeNet-style 网络。记录模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+              "check": "LeNet 完成训练和测试；五项评价指标均有记录；Notebook 中保留每个训练过程的完整输出。"
+            },
+            {
+              "id": "d0aea413-7f3f-4086-a48a-38039ae017d2",
+              "title": "实现简化版 VGG",
+              "instruction": "实现适配 CIFAR-10 的简化版 VGG，结构应体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样的基本思想。",
+              "check": "VGG 模型定义中包含连续 3×3 卷积堆叠、分阶段通道数增加和下采样；模型可输出 CIFAR-10 分类结果。"
+            },
+            {
+              "id": "25424ff1-7299-4b6b-96e6-3c7b1b9bd40f",
+              "title": "训练与测试 VGG",
+              "instruction": "训练和测试简化版 VGG，训练设置尽量与 LeNet 保持一致。记录与 LeNet 相同的评价指标，包括模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+              "check": "VGG 完成训练和测试；训练设置与 LeNet 尽量一致并已记录；相同评价指标均已填写；完整训练输出已保留。"
+            },
+            {
+              "id": "ca9b95ae-c858-4db7-bae9-451c059e1136",
+              "title": "实现 Basic Residual Block 与简化版 ResNet",
+              "instruction": "实现 Basic Residual Block，并使用残差块构建适配 CIFAR-10 的简化版 ResNet。代码中必须明确体现 Shortcut / Residual Connection，并正确处理输入与输出通道数或空间尺寸不一致的情况。",
+              "check": "Basic Residual Block 代码中存在明确的 Shortcut / Residual Connection；输入输出通道数或空间尺寸不一致时有对应处理；ResNet 可输出 CIFAR-10 分类结果。"
+            },
+            {
+              "id": "5bb8068b-5456-4c0a-992d-da16707113fc",
+              "title": "训练与测试 ResNet",
+              "instruction": "训练和测试简化版 ResNet，记录与 LeNet、VGG 相同的评价指标，包括模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+              "check": "ResNet 完成训练和测试；五项评价指标均有记录；完整训练输出已保留。"
+            },
+            {
+              "id": "1683c49b-b144-4bc3-a655-7455914f3852",
+              "title": "填写表 1 不同 CNN 结构对比",
+              "instruction": "在 Notebook 中创建并填写表 1，列包括 Model、Parameters、Training Time、Final Loss、Train Acc、Test Acc，行包括 LeNet、VGG、ResNet。将三个模型的结果准确填入对应单元格。",
+              "check": "表 1 包含指定列和三个模型行；LeNet、VGG、ResNet 的参数、训练时间、Final Loss、Train Acc、Test Acc 均已填写。"
+            },
+            {
+              "id": "9918733d-309b-4b69-9ff4-a4a707fe942b",
+              "title": "选择超参数实验模型并固定基础设置",
+              "instruction": "从 VGG 或 ResNet 中选择一个模型用于超参数实验，并在 Notebook 中记录所选模型及基础训练设置。每组超参数实验原则上只改变一个主要超参数，其余设置保持一致。",
+              "check": "已明确选择 VGG 或 ResNet；基础训练设置已记录；后续每组实验均遵循控制变量法。"
+            },
+            {
+              "id": "29e3ef35-b565-4647-9094-98a9a8557977",
+              "title": "完成 Learning Rate 对比并填写表 2",
+              "instruction": "在所选模型上设置若干合理的学习率进行对比实验。每次只改变学习率，其余设置保持一致。创建并填写表 2，列包括 Learning Rate、Final Loss、Train Acc、Test Acc、Training Time。",
+              "check": "表 2 包含不同学习率及对应四项结果；实验中仅学习率发生变化；其余训练设置保持一致并已记录。"
+            },
+            {
+              "id": "e5936187-fb18-4552-9a06-b8797fdcf8ed",
+              "title": "完成 Batch Size 对比并填写表 3",
+              "instruction": "在所选模型上设置若干合理的 batch size 进行对比实验。每次只改变 batch size，其余设置保持一致。创建并填写表 3，列包括 Batch Size、Final Loss、Train Acc、Test Acc、Training Time。",
+              "check": "表 3 包含不同 batch size 及对应四项结果；实验中仅 batch size 发生变化；其余训练设置保持一致并已记录。"
+            },
+            {
+              "id": "0206f5c0-9612-4885-8c82-0cb861a2c718",
+              "title": "完成 Optimizer 对比并填写表 4",
+              "instruction": "在所选模型上分别使用 SGD、Adam、AdamW 进行对比实验。表 4 列包括 Optimizer、Learning Rate、Final Loss、Train Acc、Test Acc。记录每种优化器使用的学习率，并保持除优化器及表中记录的学习率设置外的其他训练设置一致。",
+              "check": "表 4 包含 SGD、Adam、AdamW 三行；优化器、学习率、Final Loss、Train Acc、Test Acc 均已填写；实验设置满足控制变量要求。"
+            },
+            {
+              "id": "e49ab57e-53a3-438e-a025-9adc3232a5e2",
+              "title": "完成 Epoch 对比并填写表 5",
+              "instruction": "在所选模型上分别按 10、20、30 个 epoch 进行训练对比。每次只改变 epoch 数，其余设置保持一致。创建并填写表 5，列包括 Epochs、Final Loss、Train Acc、Test Acc、Training Time。",
+              "check": "表 5 包含 10、20、30 三个 epoch 设置及对应结果；实验中仅 epoch 数发生变化；其余训练设置保持一致并已记录。"
+            },
+            {
+              "id": "14fc96c7-ec11-4114-b9df-09f4cb13201e",
+              "title": "绘制并保留 Loss / Accuracy 曲线",
+              "instruction": "建议绘制模型训练过程中的 Loss / Accuracy 曲线，用于直观比较 LeNet、VGG、ResNet 以及不同超参数下的训练过程。若绘制曲线，应保留图形输出。",
+              "check": "若绘制曲线，Notebook 中保留对应图形输出；曲线与模型或超参数实验对应关系清晰。"
+            },
+            {
+              "id": "1f31b079-5701-4e71-852e-4f79b817e899",
+              "title": "检查 Notebook 并提交",
+              "instruction": "确保 Notebook 能够从上到下顺序运行，代码结构清晰并包含必要注释。保留 LeNet、VGG、ResNet 的模型定义、训练过程和测试结果，保留不同超参数实验的运行结果及对应表格。提交前不得清除 Outputs，最终提交 1 个完整 .ipynb 文件。",
+              "check": "Notebook 可从顶部到底部顺序运行；所有 Outputs 均保留；模型定义、训练测试结果、超参数实验结果和表 1 至表 5 均存在；最终提交文件为“学号_姓名_CNN实验.ipynb”。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "提交文件为 Jupyter Notebook（.ipynb），文件名为“学号_姓名_CNN实验.ipynb”，且仅提交 1 个完整文件。",
+            "Notebook 能够从上到下顺序运行，代码结构清晰并包含必要注释。",
+            "提交前未清除 Outputs，完整训练输出、超参数实验输出和表格均保留在 Notebook 中。",
+            "已实现适用于 CIFAR-10 的 LeNet-style 网络，并标注主要层输入/输出通道及特征图尺寸。",
+            "已实现适配 CIFAR-10 的简化版 VGG，体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样。",
+            "已实现 Basic Residual Block 和简化版 ResNet，代码中明确体现 Shortcut / Residual Connection，并处理通道数或空间尺寸不一致情况。",
+            "LeNet、VGG、ResNet 均完成数据加载、模型构建、训练和测试，并记录模型参数量、训练时间、Final Loss、Train Accuracy、Test Accuracy。",
+            "表 1 已填写 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+            "已从 VGG 或 ResNet 中选择一个模型完成超参数实验，每组实验原则上只改变一个主要超参数，其余设置保持一致。",
+            "表 2 已记录不同 Learning Rate 下的 Final Loss、Train Acc、Test Acc、Training Time。",
+            "表 3 已记录不同 Batch Size 下的 Final Loss、Train Acc、Test Acc、Training Time。",
+            "表 4 已记录 SGD、Adam、AdamW 的 Learning Rate、Final Loss、Train Acc、Test Acc。",
+            "表 5 已记录 10、20、30 个 Epoch 下的 Final Loss、Train Acc、Test Acc、Training Time。",
+            "建议绘制 Loss / Accuracy 曲线；若绘制，相关图形输出应保留在 Notebook 中。",
+            "无需单独撰写实验报告，所有实验代码、运行结果和结果表格均直接保存在 Jupyter Notebook 中。"
+          ],
+          "pitfalls": [
+            "提交前清除 Outputs，导致训练输出和表格结果缺失。",
+            "Notebook 不能从上到下顺序运行，或单元格依赖顺序混乱。",
+            "超参数对比实验未采用控制变量法，同时改变多个主要超参数。",
+            "VGG 训练设置未尽量与 LeNet 保持一致。",
+            "LeNet 未适配 CIFAR-10，或未标注主要层输入/输出通道及特征图尺寸。",
+            "VGG 未体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样。",
+            "ResNet 未明确实现 Shortcut / Residual Connection，或未处理输入输出通道数、空间尺寸不一致。",
+            "表 1 至表 5 缺少指定列、指定行或结果未准确填写。",
+            "仅保留最终结果而删除完整训练输出。",
+            "文件命名不符合“学号_姓名_CNN实验.ipynb”要求，或提交了多个文件。",
+            "CPU 训练较慢时随意修改多组设置，导致同一张表内无法进行控制变量比较。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:27:52.202Z",
+            "plan": {
+              "goal": "使用 PyTorch 在 Jupyter Notebook 中完成 CIFAR-10 图像分类的 LeNet、VGG、ResNet 完整 CNN 训练与测试，按控制变量法完成学习率、批大小、优化器和 epoch 对比实验，并在 Notebook 中保留全部代码、运行输出和结果表格，最终提交 1 个完整 .ipynb 文件。",
+              "prerequisites": [
+                "实验环境为 macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0，并能使用 Jupyter Notebook。",
+                "CIFAR-10 数据集可被 PyTorch 正常加载，训练集和测试集均可用于模型训练与测试。",
+                "具备完成多次 CNN 训练与超参数对比实验的计算资源；CPU 训练可能较慢，可适当调整超参数取值，但同一张表内必须采用控制变量法。",
+                "准备提交文件，文件格式为 Jupyter Notebook（.ipynb），文件命名为“学号_姓名_CNN实验.ipynb”。"
+              ],
+              "steps": [
+                {
+                  "id": "62306f42-559b-478e-b178-09f9ab0459c3",
+                  "title": "创建并配置实验 Notebook",
+                  "instruction": "新建 Jupyter Notebook，命名为“学号_姓名_CNN实验.ipynb”。在 Notebook 中导入 PyTorch、NumPy 及所需模块，设置使用 CPU 运行，并确认 CIFAR-10 数据路径可访问。",
+                  "check": "Notebook 文件存在且命名正确；环境配置单元格包含 PyTorch、NumPy 导入和 CPU 设置；数据路径可供后续加载。"
+                },
+                {
+                  "id": "05ebf722-5360-47c0-9a67-6afbbf9966c3",
+                  "title": "加载 CIFAR-10 数据",
+                  "instruction": "使用 PyTorch 加载 CIFAR-10 训练集和测试集，构建训练与测试 DataLoader，并记录所用 batch size 等数据加载设置。不同超参数实验应保持除被比较超参数之外的数据加载设置一致。",
+                  "check": "训练集和测试集能够通过 DataLoader 生成批次；Notebook 中记录了 batch size 等设置；后续实验可复用该数据加载流程。"
+                },
+                {
+                  "id": "b653396b-ad18-4ff8-a262-b56a16be35f7",
+                  "title": "实现并标注 LeNet-style 网络",
+                  "instruction": "自行搭建适用于 CIFAR-10 的 LeNet-style 网络，完成前向传播定义。标注主要层的输入/输出通道及特征图尺寸，并计算模型参数量。",
+                  "check": "LeNet-style 模型可接收 CIFAR-10 输入并输出分类结果；主要层的输入/输出通道和特征图尺寸已标注；模型参数量已记录。"
+                },
+                {
+                  "id": "fed874c5-6408-4b04-837e-a424cf3c9867",
+                  "title": "训练与测试 LeNet",
+                  "instruction": "实现训练和测试流程，使用分类损失与优化器训练 LeNet-style 网络。记录模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+                  "check": "LeNet 完成训练和测试；五项评价指标均有记录；Notebook 中保留每个训练过程的完整输出。"
+                },
+                {
+                  "id": "d0aea413-7f3f-4086-a48a-38039ae017d2",
+                  "title": "实现简化版 VGG",
+                  "instruction": "实现适配 CIFAR-10 的简化版 VGG，结构应体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样的基本思想。",
+                  "check": "VGG 模型定义中包含连续 3×3 卷积堆叠、分阶段通道数增加和下采样；模型可输出 CIFAR-10 分类结果。"
+                },
+                {
+                  "id": "25424ff1-7299-4b6b-96e6-3c7b1b9bd40f",
+                  "title": "训练与测试 VGG",
+                  "instruction": "训练和测试简化版 VGG，训练设置尽量与 LeNet 保持一致。记录与 LeNet 相同的评价指标，包括模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+                  "check": "VGG 完成训练和测试；训练设置与 LeNet 尽量一致并已记录；相同评价指标均已填写；完整训练输出已保留。"
+                },
+                {
+                  "id": "ca9b95ae-c858-4db7-bae9-451c059e1136",
+                  "title": "实现 Basic Residual Block 与简化版 ResNet",
+                  "instruction": "实现 Basic Residual Block，并使用残差块构建适配 CIFAR-10 的简化版 ResNet。代码中必须明确体现 Shortcut / Residual Connection，并正确处理输入与输出通道数或空间尺寸不一致的情况。",
+                  "check": "Basic Residual Block 代码中存在明确的 Shortcut / Residual Connection；输入输出通道数或空间尺寸不一致时有对应处理；ResNet 可输出 CIFAR-10 分类结果。"
+                },
+                {
+                  "id": "5bb8068b-5456-4c0a-992d-da16707113fc",
+                  "title": "训练与测试 ResNet",
+                  "instruction": "训练和测试简化版 ResNet，记录与 LeNet、VGG 相同的评价指标，包括模型参数量、训练时间、Final Loss、Train Accuracy 和 Test Accuracy，并保留完整训练输出。",
+                  "check": "ResNet 完成训练和测试；五项评价指标均有记录；完整训练输出已保留。"
+                },
+                {
+                  "id": "1683c49b-b144-4bc3-a655-7455914f3852",
+                  "title": "填写表 1 不同 CNN 结构对比",
+                  "instruction": "在 Notebook 中创建并填写表 1，列包括 Model、Parameters、Training Time、Final Loss、Train Acc、Test Acc，行包括 LeNet、VGG、ResNet。将三个模型的结果准确填入对应单元格。",
+                  "check": "表 1 包含指定列和三个模型行；LeNet、VGG、ResNet 的参数、训练时间、Final Loss、Train Acc、Test Acc 均已填写。"
+                },
+                {
+                  "id": "9918733d-309b-4b69-9ff4-a4a707fe942b",
+                  "title": "选择超参数实验模型并固定基础设置",
+                  "instruction": "从 VGG 或 ResNet 中选择一个模型用于超参数实验，并在 Notebook 中记录所选模型及基础训练设置。每组超参数实验原则上只改变一个主要超参数，其余设置保持一致。",
+                  "check": "已明确选择 VGG 或 ResNet；基础训练设置已记录；后续每组实验均遵循控制变量法。"
+                },
+                {
+                  "id": "29e3ef35-b565-4647-9094-98a9a8557977",
+                  "title": "完成 Learning Rate 对比并填写表 2",
+                  "instruction": "在所选模型上设置若干合理的学习率进行对比实验。每次只改变学习率，其余设置保持一致。创建并填写表 2，列包括 Learning Rate、Final Loss、Train Acc、Test Acc、Training Time。",
+                  "check": "表 2 包含不同学习率及对应四项结果；实验中仅学习率发生变化；其余训练设置保持一致并已记录。"
+                },
+                {
+                  "id": "e5936187-fb18-4552-9a06-b8797fdcf8ed",
+                  "title": "完成 Batch Size 对比并填写表 3",
+                  "instruction": "在所选模型上设置若干合理的 batch size 进行对比实验。每次只改变 batch size，其余设置保持一致。创建并填写表 3，列包括 Batch Size、Final Loss、Train Acc、Test Acc、Training Time。",
+                  "check": "表 3 包含不同 batch size 及对应四项结果；实验中仅 batch size 发生变化；其余训练设置保持一致并已记录。"
+                },
+                {
+                  "id": "0206f5c0-9612-4885-8c82-0cb861a2c718",
+                  "title": "完成 Optimizer 对比并填写表 4",
+                  "instruction": "在所选模型上分别使用 SGD、Adam、AdamW 进行对比实验。表 4 列包括 Optimizer、Learning Rate、Final Loss、Train Acc、Test Acc。记录每种优化器使用的学习率，并保持除优化器及表中记录的学习率设置外的其他训练设置一致。",
+                  "check": "表 4 包含 SGD、Adam、AdamW 三行；优化器、学习率、Final Loss、Train Acc、Test Acc 均已填写；实验设置满足控制变量要求。"
+                },
+                {
+                  "id": "e49ab57e-53a3-438e-a025-9adc3232a5e2",
+                  "title": "完成 Epoch 对比并填写表 5",
+                  "instruction": "在所选模型上分别按 10、20、30 个 epoch 进行训练对比。每次只改变 epoch 数，其余设置保持一致。创建并填写表 5，列包括 Epochs、Final Loss、Train Acc、Test Acc、Training Time。",
+                  "check": "表 5 包含 10、20、30 三个 epoch 设置及对应结果；实验中仅 epoch 数发生变化；其余训练设置保持一致并已记录。"
+                },
+                {
+                  "id": "14fc96c7-ec11-4114-b9df-09f4cb13201e",
+                  "title": "绘制并保留 Loss / Accuracy 曲线",
+                  "instruction": "建议绘制模型训练过程中的 Loss / Accuracy 曲线，用于直观比较 LeNet、VGG、ResNet 以及不同超参数下的训练过程。若绘制曲线，应保留图形输出。",
+                  "check": "若绘制曲线，Notebook 中保留对应图形输出；曲线与模型或超参数实验对应关系清晰。"
+                },
+                {
+                  "id": "1f31b079-5701-4e71-852e-4f79b817e899",
+                  "title": "检查 Notebook 并提交",
+                  "instruction": "确保 Notebook 能够从上到下顺序运行，代码结构清晰并包含必要注释。保留 LeNet、VGG、ResNet 的模型定义、训练过程和测试结果，保留不同超参数实验的运行结果及对应表格。提交前不得清除 Outputs，最终提交 1 个完整 .ipynb 文件。",
+                  "check": "Notebook 可从顶部到底部顺序运行；所有 Outputs 均保留；模型定义、训练测试结果、超参数实验结果和表 1 至表 5 均存在；最终提交文件为“学号_姓名_CNN实验.ipynb”。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "提交文件为 Jupyter Notebook（.ipynb），文件名为“学号_姓名_CNN实验.ipynb”，且仅提交 1 个完整文件。",
+                "Notebook 能够从上到下顺序运行，代码结构清晰并包含必要注释。",
+                "提交前未清除 Outputs，完整训练输出、超参数实验输出和表格均保留在 Notebook 中。",
+                "已实现适用于 CIFAR-10 的 LeNet-style 网络，并标注主要层输入/输出通道及特征图尺寸。",
+                "已实现适配 CIFAR-10 的简化版 VGG，体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样。",
+                "已实现 Basic Residual Block 和简化版 ResNet，代码中明确体现 Shortcut / Residual Connection，并处理通道数或空间尺寸不一致情况。",
+                "LeNet、VGG、ResNet 均完成数据加载、模型构建、训练和测试，并记录模型参数量、训练时间、Final Loss、Train Accuracy、Test Accuracy。",
+                "表 1 已填写 LeNet、VGG、ResNet 的 Parameters、Training Time、Final Loss、Train Acc、Test Acc。",
+                "已从 VGG 或 ResNet 中选择一个模型完成超参数实验，每组实验原则上只改变一个主要超参数，其余设置保持一致。",
+                "表 2 已记录不同 Learning Rate 下的 Final Loss、Train Acc、Test Acc、Training Time。",
+                "表 3 已记录不同 Batch Size 下的 Final Loss、Train Acc、Test Acc、Training Time。",
+                "表 4 已记录 SGD、Adam、AdamW 的 Learning Rate、Final Loss、Train Acc、Test Acc。",
+                "表 5 已记录 10、20、30 个 Epoch 下的 Final Loss、Train Acc、Test Acc、Training Time。",
+                "建议绘制 Loss / Accuracy 曲线；若绘制，相关图形输出应保留在 Notebook 中。",
+                "无需单独撰写实验报告，所有实验代码、运行结果和结果表格均直接保存在 Jupyter Notebook 中。"
+              ],
+              "pitfalls": [
+                "提交前清除 Outputs，导致训练输出和表格结果缺失。",
+                "Notebook 不能从上到下顺序运行，或单元格依赖顺序混乱。",
+                "超参数对比实验未采用控制变量法，同时改变多个主要超参数。",
+                "VGG 训练设置未尽量与 LeNet 保持一致。",
+                "LeNet 未适配 CIFAR-10，或未标注主要层输入/输出通道及特征图尺寸。",
+                "VGG 未体现连续 3×3 卷积堆叠、逐阶段增加通道数和下采样。",
+                "ResNet 未明确实现 Shortcut / Residual Connection，或未处理输入输出通道数、空间尺寸不一致。",
+                "表 1 至表 5 缺少指定列、指定行或结果未准确填写。",
+                "仅保留最终结果而删除完整训练输出。",
+                "文件命名不符合“学号_姓名_CNN实验.ipynb”要求，或提交了多个文件。",
+                "CPU 训练较慢时随意修改多组设置，导致同一张表内无法进行控制变量比较。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "ec3df3c5-54ea-4dfa-97fa-c97b040899a3",
+        "title": "P-DL01 LeNet 输出长度",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "courseIds": []
+      },
+      "elapsedMs": 28278
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "2c36bfd9-e199-4e21-9f32-2a402b46dd02",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/2c36bfd9-e199-4e21-9f32-2a402b46dd02/workspace/scan",
+    "at": "2026-12-07T11:27:52.207Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-DL01/源码",
+      "files": [
+        {
+          "path": "solution.py",
+          "bytes": 301,
+          "language": "Python"
+        }
+      ],
+      "totalFiles": 1,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-DL01/源码"
+    },
+    "elapsedMs": 3
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/2c36bfd9-e199-4e21-9f32-2a402b46dd02/code-analyses",
+      "at": "2026-12-07T11:27:52.212Z",
+      "status": 200,
+      "response": {
+        "id": "e04e945c-e045-4fe5-a09c-12613f67033e",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-DL01/源码",
+        "question": "正在做LeNet 输出长度。前向能运行，但输出列数与分类任务不一致。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.py",
+              "language": "Python",
+              "chars": 301,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因只有一个：LeNet 最后一层全连接把特征映射到了 100 维输出，而不是 CIFAR-10 的 10 类。solution.py 第 8 行 `nn.Linear(84, 100)` 的输出维度直接决定前向输出列数，所以前向能跑通（形状合法），只是列数为 100，与 10 类标签不匹配；用 CrossEntropyLoss 训练时报错或指标算错就来自这里。\n\n依据与尺寸核对（静态阅读 solution.py）：输入 3×32×32（CIFAR-10）→ 第 5 行 Conv2d(3,6,5) 得 6×28×28 → AvgPool2d(2) 得 6×14×14 → 第 6 行 Conv2d(6,16,5) 得 16×10×10 → AvgPool2d(2) 得 16×5×5 = 400 → 第 7 行 `nn.Flatten()` 后接 `nn.Linear(16*5*5, 120)`，这一维度对 32×32 输入是正确的，因此“前向能运行”说明输入确实是 32×32；问题不在展平维度，只在第 8 行最后的输出维度。注意该网络没有自适应池化，若之后把数据 resize 到 28×28（经典 LeNet 设置），`16*5*5` 就会变成 16×4×4，反而会报维度不匹配——保持 32×32 输入即可。\n\n最小修改：把第 8 行最后一个 `nn.Linear(84, 100)` 改为 `nn.Linear(84, 10)`，其余结构一行不动；分类头输出 10 维后，配合常用的 CrossEntropyLoss（内部含 softmax/log-softmax），模型末尾不需要再加 Softmax。也可顺手把类别数写成参数 `num_classes=10`，但那不是修复所必需。\n\n本次没有执行任何代码，以上均为静态推断；修改后是否与训练/测试脚本的损失函数、标签编码一致，需要在 Notebook 中实际运行确认（当前只提供了模型定义文件，训练循环未纳入本次阅读范围）。\n\n另外按实验手册，LeNet 步骤还要求标注主要层的输入/输出通道与特征图尺寸并记录模型参数量，当前 solution.py 中没有任何注释标注，也没有参数量统计，这属于手册偏差，与本次输出列数问题无关。\n\nPATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"        nn.Linear(120, 84), nn.ReLU(), nn.Linear(84, 100),\",\"after\":\"        nn.Linear(120, 84), nn.ReLU(), nn.Linear(84, 10),\"}]}",
+          "summary": "solution.py 仅含 make_lenet()，用 nn.Sequential 拼出 LeNet-style 网络：Conv2d(3,6,5)+ReLU+AvgPool2d(2) → Conv2d(6,16,5)+ReLU+AvgPool2d(2) → Flatten → Linear(400,120)+ReLU → Linear(120,84)+ReLU → Linear(84,100)。职责是构造适配 CIFAR-10（3×32×32）的分类模型，接口为无参返回 nn.Module，依赖 torch.nn。关键数据流为 32×32 经两次 5×5 卷积与两次 2×2 平均池化得 16×5×5=400 维，展平后进全连接；前两处 Linear 维度与 32×32 输入自洽，唯一缺陷是最后输出维度为 100，应为 10 类。未提供训练/测试脚本，无法判断损失函数与标签编码，也无法核对参数量统计与尺寸标注；本次阅读覆盖全部给定文件（未截断），不对整个 Notebook 项目下结论。",
+          "findings": [
+            {
+              "file": "solution.py",
+              "lineStart": 8,
+              "lineEnd": 8,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "LeNet 分类头输出 100 维而非 CIFAR-10 的 10 类",
+              "detail": "第 8 行 `nn.Linear(84, 100)` 使网络前向输出形状为 (N, 100)，而 CIFAR-10 标签为 0~9 共 10 类。形状本身合法，所以前向能跑通，但用 CrossEntropyLoss 训练会因类别数不匹配报错，或使准确率/损失计算失去意义；这正是“输出列数与分类任务不一致”的直接原因。前序层（Conv2d(3,6,5)、AvgPool2d(2)、Conv2d(6,16,5)、AvgPool2d(2)、Flatten、Linear(16*5*5,120)、Linear(120,84)）在 32×32 输入下维度均正确。",
+              "suggestion": "将第 8 行最后一个全连接改为 nn.Linear(84, 10)；也可将类别数提为参数（如 num_classes=10）并在最后一层使用，便于后续复用。"
+            },
+            {
+              "file": "solution.py",
+              "lineStart": 5,
+              "lineEnd": 7,
+              "severity": "低",
+              "category": "运行风险",
+              "title": "展平维度硬编码为 16*5*5，仅对 32×32 输入成立",
+              "detail": "网络未使用 AdaptiveAvgPool2d，第 7 行 `nn.Linear(16*5*5, 120)` 依赖输入为 32×32 时 16×5×5 的特征图尺寸。若后续在数据预处理中把图像 resize 成 28×28（经典 LeNet 设置），展平后为 16×4×4，此处会抛维度不匹配错误。当前前向可运行说明输入仍是 32×32，暂无实际故障。",
+              "suggestion": "保持 CIFAR-10 原始 32×32 输入不做 resize；或在代码注释/表格中明确记录输入尺寸与各层特征图尺寸，若需兼容其他尺寸可改用自适应池化。"
+            },
+            {
+              "file": "solution.py",
+              "lineStart": 3,
+              "lineEnd": 9,
+              "severity": "低",
+              "category": "手册偏差",
+              "title": "缺少层尺寸标注与参数量统计",
+              "detail": "实验手册要求 LeNet-style 网络标注主要层的输入/输出通道及特征图尺寸，并计算模型参数量；当前文件只有结构定义，无任何尺寸注释，也没有参数量统计代码，Notebook 提交材料中的对应检查项将无法体现。该问题不影响输出列数，但影响验收。",
+              "suggestion": "在各层旁补注释（如 Conv1: 3→6, 32×32→28×28；Pool1→14×14；Conv2: 6→16, 14×14→10×10；Pool2→5×5；Flatten: 400），并在构造模型后用 sum(p.numel() for p in model.parameters()) 记录参数量。"
+            }
+          ],
+          "planAlignment": "实验方案中“实现并标注 LeNet-style 网络”要求模型可接收 CIFAR-10 输入并输出正确的分类结果，同时标注各层通道/尺寸并记录参数量；当前代码结构符合 LeNet-style 的“卷积-池化-卷积-池化-全连接”思路，输入输出通道安排（3→6→16）也符合手册方向，但输出维度写成 100 违反了 10 类分类的基本要求，必须先改为 10 才能进入后续的 LeNet 训练与测试、表 1 填写以及与其他模型的对比；此外尺寸标注和参数量记录尚未落实，需在交付前补齐，以保证控制变量对比与表格填写的可追溯性。"
+        },
+        "createdAt": "2026-12-07T11:28:04.252Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-DL01/源码",
+        "question": "正在做LeNet 输出长度。前向能运行，但输出列数与分类任务不一致。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.py"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 12041
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "e04e945c-e045-4fe5-a09c-12613f67033e",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/P-DL01/源码",
+    "question": "正在做LeNet 输出长度。前向能运行，但输出列数与分类任务不一致。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.py",
+          "language": "Python",
+          "chars": 301,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因只有一个：LeNet 最后一层全连接把特征映射到了 100 维输出，而不是 CIFAR-10 的 10 类。solution.py 第 8 行 `nn.Linear(84, 100)` 的输出维度直接决定前向输出列数，所以前向能跑通（形状合法），只是列数为 100，与 10 类标签不匹配；用 CrossEntropyLoss 训练时报错或指标算错就来自这里。\n\n依据与尺寸核对（静态阅读 solution.py）：输入 3×32×32（CIFAR-10）→ 第 5 行 Conv2d(3,6,5) 得 6×28×28 → AvgPool2d(2) 得 6×14×14 → 第 6 行 Conv2d(6,16,5) 得 16×10×10 → AvgPool2d(2) 得 16×5×5 = 400 → 第 7 行 `nn.Flatten()` 后接 `nn.Linear(16*5*5, 120)`，这一维度对 32×32 输入是正确的，因此“前向能运行”说明输入确实是 32×32；问题不在展平维度，只在第 8 行最后的输出维度。注意该网络没有自适应池化，若之后把数据 resize 到 28×28（经典 LeNet 设置），`16*5*5` 就会变成 16×4×4，反而会报维度不匹配——保持 32×32 输入即可。\n\n最小修改：把第 8 行最后一个 `nn.Linear(84, 100)` 改为 `nn.Linear(84, 10)`，其余结构一行不动；分类头输出 10 维后，配合常用的 CrossEntropyLoss（内部含 softmax/log-softmax），模型末尾不需要再加 Softmax。也可顺手把类别数写成参数 `num_classes=10`，但那不是修复所必需。\n\n本次没有执行任何代码，以上均为静态推断；修改后是否与训练/测试脚本的损失函数、标签编码一致，需要在 Notebook 中实际运行确认（当前只提供了模型定义文件，训练循环未纳入本次阅读范围）。\n\n另外按实验手册，LeNet 步骤还要求标注主要层的输入/输出通道与特征图尺寸并记录模型参数量，当前 solution.py 中没有任何注释标注，也没有参数量统计，这属于手册偏差，与本次输出列数问题无关。\n\nPATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"        nn.Linear(120, 84), nn.ReLU(), nn.Linear(84, 100),\",\"after\":\"        nn.Linear(120, 84), nn.ReLU(), nn.Linear(84, 10),\"}]}",
+      "summary": "solution.py 仅含 make_lenet()，用 nn.Sequential 拼出 LeNet-style 网络：Conv2d(3,6,5)+ReLU+AvgPool2d(2) → Conv2d(6,16,5)+ReLU+AvgPool2d(2) → Flatten → Linear(400,120)+ReLU → Linear(120,84)+ReLU → Linear(84,100)。职责是构造适配 CIFAR-10（3×32×32）的分类模型，接口为无参返回 nn.Module，依赖 torch.nn。关键数据流为 32×32 经两次 5×5 卷积与两次 2×2 平均池化得 16×5×5=400 维，展平后进全连接；前两处 Linear 维度与 32×32 输入自洽，唯一缺陷是最后输出维度为 100，应为 10 类。未提供训练/测试脚本，无法判断损失函数与标签编码，也无法核对参数量统计与尺寸标注；本次阅读覆盖全部给定文件（未截断），不对整个 Notebook 项目下结论。",
+      "findings": [
+        {
+          "file": "solution.py",
+          "lineStart": 8,
+          "lineEnd": 8,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "LeNet 分类头输出 100 维而非 CIFAR-10 的 10 类",
+          "detail": "第 8 行 `nn.Linear(84, 100)` 使网络前向输出形状为 (N, 100)，而 CIFAR-10 标签为 0~9 共 10 类。形状本身合法，所以前向能跑通，但用 CrossEntropyLoss 训练会因类别数不匹配报错，或使准确率/损失计算失去意义；这正是“输出列数与分类任务不一致”的直接原因。前序层（Conv2d(3,6,5)、AvgPool2d(2)、Conv2d(6,16,5)、AvgPool2d(2)、Flatten、Linear(16*5*5,120)、Linear(120,84)）在 32×32 输入下维度均正确。",
+          "suggestion": "将第 8 行最后一个全连接改为 nn.Linear(84, 10)；也可将类别数提为参数（如 num_classes=10）并在最后一层使用，便于后续复用。"
+        },
+        {
+          "file": "solution.py",
+          "lineStart": 5,
+          "lineEnd": 7,
+          "severity": "低",
+          "category": "运行风险",
+          "title": "展平维度硬编码为 16*5*5，仅对 32×32 输入成立",
+          "detail": "网络未使用 AdaptiveAvgPool2d，第 7 行 `nn.Linear(16*5*5, 120)` 依赖输入为 32×32 时 16×5×5 的特征图尺寸。若后续在数据预处理中把图像 resize 成 28×28（经典 LeNet 设置），展平后为 16×4×4，此处会抛维度不匹配错误。当前前向可运行说明输入仍是 32×32，暂无实际故障。",
+          "suggestion": "保持 CIFAR-10 原始 32×32 输入不做 resize；或在代码注释/表格中明确记录输入尺寸与各层特征图尺寸，若需兼容其他尺寸可改用自适应池化。"
+        },
+        {
+          "file": "solution.py",
+          "lineStart": 3,
+          "lineEnd": 9,
+          "severity": "低",
+          "category": "手册偏差",
+          "title": "缺少层尺寸标注与参数量统计",
+          "detail": "实验手册要求 LeNet-style 网络标注主要层的输入/输出通道及特征图尺寸，并计算模型参数量；当前文件只有结构定义，无任何尺寸注释，也没有参数量统计代码，Notebook 提交材料中的对应检查项将无法体现。该问题不影响输出列数，但影响验收。",
+          "suggestion": "在各层旁补注释（如 Conv1: 3→6, 32×32→28×28；Pool1→14×14；Conv2: 6→16, 14×14→10×10；Pool2→5×5；Flatten: 400），并在构造模型后用 sum(p.numel() for p in model.parameters()) 记录参数量。"
+        }
+      ],
+      "planAlignment": "实验方案中“实现并标注 LeNet-style 网络”要求模型可接收 CIFAR-10 输入并输出正确的分类结果，同时标注各层通道/尺寸并记录参数量；当前代码结构符合 LeNet-style 的“卷积-池化-卷积-池化-全连接”思路，输入输出通道安排（3→6→16）也符合手册方向，但输出维度写成 100 违反了 10 类分类的基本要求，必须先改为 10 才能进入后续的 LeNet 训练与测试、表 1 填写以及与其他模型的对比；此外尺寸标注和参数量记录尚未落实，需在交付前补齐，以保证控制变量对比与表格填写的可追溯性。"
+    },
+    "createdAt": "2026-12-07T11:28:04.252Z"
+  },
+  "stage": "已取得分析"
+}

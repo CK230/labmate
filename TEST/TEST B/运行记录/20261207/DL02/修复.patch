@@ -1,0 +1,9 @@
+--- a/solution.py
++++ b/solution.py
+@@ -11,5 +11,5 @@
+     def forward(self, tokens, lengths):
+         states, _ = self.rnn(self.embedding(tokens))
+         rows = torch.arange(tokens.shape[0], device=tokens.device)
+-        last = states[:, -1]
++        last = states[rows, lengths - 1]
+         return self.classifier(last)

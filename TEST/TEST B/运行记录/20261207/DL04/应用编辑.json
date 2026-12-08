@@ -1,0 +1,9 @@
+{
+  "edits": [
+    {
+      "file": "solution.py",
+      "before": "    return nn.functional.cross_entropy(model(tokens), labels.float())",
+      "after": "    return nn.functional.cross_entropy(model(tokens), labels.long())"
+    }
+  ]
+}

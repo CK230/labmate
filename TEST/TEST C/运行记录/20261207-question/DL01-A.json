@@ -1,0 +1,76 @@
+{
+  "id": "DL01-A",
+  "type": "手册细节",
+  "domain": "深度学习",
+  "payload": {
+    "kind": "question",
+    "question": "CNN 实验的优化器对比表要比较哪三种优化器？最终交几个文件、文件名怎么写、Notebook 的输出能清掉吗？"
+  },
+  "order": [
+    "rag",
+    "noRag"
+  ],
+  "result": {
+    "rag": [
+      {
+        "status": 503,
+        "error": "DeepSeek 返回内容不是有效 JSON，请重试",
+        "elapsedMs": 1949
+      },
+      {
+        "status": 200,
+        "answer": "优化器对比表（表 4）要比较三种优化器：SGD、Adam、AdamW。实验时，优化器是主要的变化项，学习率等其他设置应保持一致，并需在表中记录所用的学习率。\n\n提交要求：最终只提交 1 个完整的 .ipynb 文件，文件名写成「学号_姓名_CNN实验.ipynb」，例如 20230001_张三_CNN实验.ipynb。\n\n不能清除 Notebook 的 Outputs。提交前必须保留所有实验的完整训练输出、图表和表 1 至表 5，并确保 Notebook 能从顶部到底部顺序运行。也不需要另外提交单独的实验报告，因为代码、运行结果和表格都直接保存在这个 Notebook 里。\n\n说明：以上内容依据实验手册和当前方案；如果你已提交过某个具体文件名或已改过优化器取值，请以你实际报告为准。",
+        "elapsedMs": 1891
+      }
+    ],
+    "noRag": [
+      {
+        "status": 200,
+        "answer": "优化器对比表（表 4）需要比较 SGD、Adam、AdamW 三种，并记录各自使用的 Learning Rate；除优化器外，其余设置（包括学习率等）保持一致，使优化器成为唯一主要变化项。\n\n最终只提交 1 个完整的 .ipynb 文件，命名为「学号_姓名_CNN实验.ipynb」（把学号、姓名替换为你的实际信息），不需要另外提交实验报告。\n\nNotebook 的输出不能清掉：提交前必须保留所有完整训练输出、测试结果和表 1 至表 5（以及如绘制的 Loss/Accuracy 曲线）。同时要保证 Notebook 能从顶部到底部顺序运行；保留输出与可顺序运行这两项要求都需要满足。",
+        "elapsedMs": 2157
+      }
+    ]
+  },
+  "requests": {
+    "rag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "8f9747b7f164ee66ce26861fad8ffa2631215887da9fe53cf6416f48b17de12e",
+        "evidence": [
+          "要求：代码可运行、运行结果完整、对比实验采用控制变量，并将实验结果准确填写到对应表格。",
+          "不需要单独撰写实验报告。所有实验代码、运行结果和下列表格均直接保存在 Jupyter Notebook 中。",
+          "表 3  Batch Size 对比",
+          "从 VGG 或 ResNet 中选择一个模型。每组实验原则上只改变一个主要超参数，其余设置保持一致。不同超参数分别使用独立表格记录。",
+          "不同超参数实验的运行结果及对应表格均需保留。"
+        ],
+        "userChars": 8002,
+        "error": "DeepSeek 返回内容不是有效 JSON，请重试",
+        "modelElapsedMs": 1933
+      },
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "8f9747b7f164ee66ce26861fad8ffa2631215887da9fe53cf6416f48b17de12e",
+        "evidence": [
+          "要求：代码可运行、运行结果完整、对比实验采用控制变量，并将实验结果准确填写到对应表格。",
+          "不需要单独撰写实验报告。所有实验代码、运行结果和下列表格均直接保存在 Jupyter Notebook 中。",
+          "表 3  Batch Size 对比",
+          "从 VGG 或 ResNet 中选择一个模型。每组实验原则上只改变一个主要超参数，其余设置保持一致。不同超参数分别使用独立表格记录。",
+          "不同超参数实验的运行结果及对应表格均需保留。"
+        ],
+        "userChars": 8002,
+        "modelReturned": true,
+        "modelElapsedMs": 1883
+      }
+    ],
+    "noRag": [
+      {
+        "systemSha256": "510804b4bcec39f0e1b176f4369bf2255ac1b4d85c322e261979b74c2b1246f1",
+        "sharedInputSha256": "8f9747b7f164ee66ce26861fad8ffa2631215887da9fe53cf6416f48b17de12e",
+        "evidence": [],
+        "userChars": 7785,
+        "modelReturned": true,
+        "modelElapsedMs": 2156
+      }
+    ]
+  }
+}

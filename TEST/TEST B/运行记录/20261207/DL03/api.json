@@ -1,0 +1,472 @@
+{
+  "id": "DL03",
+  "title": "DL03 Transformer 翻译目标对齐",
+  "group": "formal",
+  "domain": "深度学习",
+  "manual": {
+    "upload": {
+      "method": "POST",
+      "url": "/api/manuals",
+      "at": "2026-12-07T11:29:57.620Z",
+      "status": 200,
+      "response": {
+        "id": "793c4cdd-c723-4dfb-9c59-3ab9dfa0c25c",
+        "name": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+        "sections": 186,
+        "chunks": 186
+      },
+      "request": {
+        "file": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+        "bytes": 32399,
+        "sha256": "b2f327b076cefcab1ace82697b265c57b7fb58cea9463534b1d1e48f1ccbc731",
+        "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      },
+      "elapsedMs": 290
+    },
+    "manualId": "793c4cdd-c723-4dfb-9c59-3ab9dfa0c25c"
+  },
+  "creation": [
+    {
+      "method": "POST",
+      "url": "/api/experiments",
+      "at": "2026-12-07T11:29:57.911Z",
+      "status": 200,
+      "response": {
+        "id": "172d088c-57c2-4f83-8c1c-55ca4aaeb248",
+        "title": "DL03 Transformer 翻译目标对齐",
+        "manualId": "793c4cdd-c723-4dfb-9c59-3ab9dfa0c25c",
+        "manualName": "深度学习实验_Transformer_文本情感分类+中英机器翻译.docx",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "status": "active",
+        "currentVersion": 1,
+        "createdAt": "2026-12-07T11:30:47.284Z",
+        "updatedAt": "2026-12-07T11:30:47.284Z",
+        "courses": [],
+        "plan": {
+          "goal": "在两次90分钟实验课内完成两个综合性、对比性实验：第一，使用PyTorch构建Transformer自注意力编码器完成DAIR.AI Emotion英文短文本六类情绪分类，覆盖分词、词表构建、Padding/Truncation、DataLoader、模型训练评估及不同层数和注意力头数配置比较；第二，构建Transformer Encoder–Decoder完成ManyThings/Tatoeba中英短句翻译，覆盖中文字符级/英文词级分词、特殊标记、目标序列移位、掩码、Teacher Forcing训练、Greedy Decoding、BLEU评估、错误分析和结构对比，并按提交要求形成可运行代码与实验报告。",
+          "prerequisites": [
+            "实验环境为macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；安装并使用Python、PyTorch、Scikit-learn、Matplotlib；翻译实验可选安装SacreBLEU。",
+            "情感分类需可访问Hugging Face数据集dair-ai/emotion；先安装datasets，若版本不兼容需按提示调整datasets版本。",
+            "翻译实验需下载ManyThings/Tatoeba中英平行语料cmn-eng.zip，并读取其中的cmn.txt；确认文件为Tab分隔，至少包含英文句子和中文句子两列。",
+            "情感分类使用推荐split配置：训练集16,000条、验证集2,000条、测试集2,000条；翻译实验按80%/10%/10%划分训练、验证、测试集，划分前去除完全重复句对。",
+            "CPU训练可能较慢；翻译实验可固定随机种子后抽取10,000–20,000对短句，算力不足可减少至5,000对，并需在报告中说明。",
+            "准备固定随机种子设置，并准备保存代码、模型文件、损失曲线、指标表、翻译案例和实验报告的目录。"
+          ],
+          "steps": [
+            {
+              "id": "c057dfe3-d2d6-4b42-9b28-b7323959f456",
+              "title": "情感分类：加载数据并探索六类标签分布",
+              "instruction": "使用datasets.load_dataset(\"dair-ai/emotion\", \"split\")加载数据集，分别获取train、validation、test。查看并打印训练集样例，核对六个类别编号与名称：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。统计六类情绪标签的样本分布，并记录训练集、验证集、测试集规模。",
+              "check": "已展示数据样例，已记录六类标签名称与编号，已统计并记录六类样本分布和三个split的样本数。"
+            },
+            {
+              "id": "f13c1362-9f91-4acd-ac84-0a9d200da742",
+              "title": "情感分类：英文分词、词表构建、Padding/Truncation与DataLoader",
+              "instruction": "完成英文文本分词、词汇表构建及词语到整数ID的映射。按建议最大序列长度64完成Padding和Truncation，按Batch Size 64使用DataLoader构建批次。词汇表上限建议10,000，可按需要调整并记录。输出词表、编码后的训练/验证/测试数据和对应DataLoader。",
+              "check": "每条文本已转换为整数ID序列并完成定长处理；批次样本与标签形状对应；词表大小、最大序列长度、批大小已记录。"
+            },
+            {
+              "id": "0bb77847-bf0e-4b78-8cfd-3115590f550c",
+              "title": "情感分类：搭建Transformer编码器分类模型",
+              "instruction": "按Embedding→位置编码→多头自注意力→前馈网络→分类头→Emotion Classification的结构搭建模型。使用nn.Embedding生成词嵌入并叠加位置编码，可使用nn.TransformerEncoder建立序列模型。对编码序列采用首token池化或平均池化得到句向量进行分类，避免仅依赖单一位置。实现前向传播、CrossEntropyLoss计算与反向传播。基线参数：Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1、Batch Size 64、Learning Rate 0.001、Optimizer Adam、Loss CrossEntropyLoss、Epochs 5–10。",
+              "check": "模型输出维度为6类；前向传播、损失计算和反向传播流程完整；池化方式明确；关键超参数已记录。"
+            },
+            {
+              "id": "c11ea652-c57a-44cf-bcfa-c862df34eae3",
+              "title": "情感分类：训练、曲线绘制与测试集评估",
+              "instruction": "按设定的5–10个Epoch训练模型，记录每个Epoch的训练损失和验证集准确率。使用Matplotlib绘制Training Loss和Validation Accuracy曲线。在固定测试集上统计最终分类结果，记录Accuracy，并使用Scikit-learn计算Macro-F1。",
+              "check": "已记录每个Epoch的训练损失与验证准确率；已生成Training Loss和Validation Accuracy曲线；已在固定测试集上得到Accuracy和Macro-F1结果。"
+            },
+            {
+              "id": "ed668185-f9fe-4df4-8c41-d23f83dfb56a",
+              "title": "情感分类：实现不同配置Transformer",
+              "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线Transformer基础上调整编码器层数、注意力头数num_heads与隐藏维度等配置并分别实现。至少覆盖1层、2层、6层配置以及一个明确记录头数的多头配置；若6层配置因算力不足出现OOM，记录实际算力/配置和OOM原因。运行各配置的训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+              "check": "各对比配置均已实现并记录明确参数；各配置均完成训练与评估，或因算力不足按实际情况记录原因；对比实验设置保持公平。"
+            },
+            {
+              "id": "fa482194-4322-434b-8f1e-47939b8d16c1",
+              "title": "情感分类：填写模型性能比较表",
+              "instruction": "整理并填写性能比较表，行包括Transformer（1层）、Transformer（2层）、Transformer（6层，若OOM需标注算力和原因）、Multi-head（记录实际头数）；列包括Accuracy、Macro-F1、参数量、训练时间（秒）。基于同一测试集和一致评估方式汇总结果。",
+              "check": "比较表包含所有要求配置和四项指标；6层配置若未完成已说明原因；Multi-head配置已注明实际头数；训练时间与参数量记录完整。"
+            },
+            {
+              "id": "8c988545-b122-4d2d-ad8a-567deec0ebe0",
+              "title": "翻译：读取平行语料并展示样例、统计句长",
+              "instruction": "使用zipfile读取cmn-eng.zip中的cmn.txt，以utf-8-sig解码并按行读取。每行通常以Tab分隔，仅使用前两列，并确认翻译方向为中文→英文；按parts[1]为中文、parts[0]为英文构造句对。展示至少5组中英句对样例，统计中文句子和英文句子的长度分布。",
+              "check": "已正确读取cmn.txt并使用前两列；已确认数据方向为中文→英文；已展示至少5组样例并记录中英文句长分布。"
+            },
+            {
+              "id": "cd764f9a-584b-4c14-948d-74622644c598",
+              "title": "翻译：去重抽样、划分、词表构建、目标移位与DataLoader",
+              "instruction": "划分前先去除完全重复句对，避免数据泄漏。固定随机种子，随机抽取10,000–20,000对短句；如算力不足可减少至5,000对并记录。按80%/10%/10%划分训练、验证、测试集。中文采用字符级分词，英文采用简单词级分词，统一小写并处理标点。设置<pad>、<unk>、<bos>、<eos>特殊标记；建议最大源/目标长度分别为32/32；词表仅由训练集构建。在英文目标句首尾添加<bos>和<eos>，构造Decoder输入时去掉末尾token，构造预测标签时去掉开头token。使用DataLoader构建批次，Batch Size设为32–64。",
+              "check": "已去除完全重复句对后再划分；中英文词表和特殊标记已建立且词表仅由训练集构建；序列已完成Token→ID、Padding、Truncation；Decoder输入与标签移位形状对应；DataLoader批次可用。"
+            },
+            {
+              "id": "38f83665-f560-4ff8-a988-47608085fdf7",
+              "title": "翻译：搭建Transformer Encoder–Decoder模型",
+              "instruction": "按中文输入→Embedding+位置编码→Encoder→Decoder（Masked Self-Attention+Cross-Attention）→Linear→英文词概率的结构搭建模型。可直接使用nn.Transformer(batch_first=True)，不要求手写多头注意力。参数建议：Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Optimizer Adam、Loss CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10并可调整。实现源序列Padding Mask、目标序列Padding Mask以及目标端Causal Mask，防止模型提前看到未来词。输出层映射到英文词表大小；使用Teacher Forcing训练，并核对logits与标签的形状对应关系。",
+              "check": "模型结构包含Encoder、Decoder、Masked Self-Attention、Cross-Attention和输出层；三类掩码均已实现并传入模型；输出logits维度与英文词表大小一致；Teacher Forcing下logits与标签形状对应。"
+            },
+            {
+              "id": "700bbc4d-f51f-43ae-9c6c-90694e6e1b4b",
+              "title": "翻译：训练、保存最佳模型与Greedy Decoding初步翻译",
+              "instruction": "实现训练和验证循环，记录每个Epoch的Training Loss和Validation Loss。绘制损失曲线，保存验证集损失最低的模型。实现Greedy Decoding：从<bos>开始逐词预测，遇到<eos>或达到最大长度时停止。展示至少5组“中文原句/英文参考/模型翻译”对照。",
+              "check": "已记录每个Epoch的训练损失和验证损失并生成损失曲线；已保存验证集损失最低的模型；已实现Greedy Decoding并能生成翻译；已展示至少5组三类对照案例。"
+            },
+            {
+              "id": "253c05ad-2cb2-4eb1-91d3-2588dc1f0f4c",
+              "title": "翻译：测试集BLEU评估与错误分析",
+              "instruction": "在固定测试集上执行Greedy Decoding，使用SacreBLEU或其他标准BLEU实现计算语料级BLEU。展示至少10组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象。统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+              "check": "已在固定测试集上计算语料级BLEU；已展示至少10组测试翻译；错误分析覆盖词序、漏译、重复生成、未登录词等现象；已记录参数量、训练时间并讨论句子长度与翻译质量。"
+            },
+            {
+              "id": "9fe1a872-76a0-4706-b7d3-5c4356a0b639",
+              "title": "翻译：Transformer结构对比实验",
+              "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致。以2层Encoder+2层Decoder、4个注意力头作为基线，分别比较较浅模型（1+1层/4头）、较深模型（3+3层/4头）及不同注意力头数（2+2层/2头）。运行训练与评估，填写对比表，列为测试集BLEU、验证集最低Loss、参数量、训练时间（秒）。若算力有限，允许减少数据量或Epoch，但需在报告中明确说明，并尽量保持对比公平。",
+              "check": "对比实验覆盖1+1层/4头、2+2层/4头基线、3+3层/4头、2+2层/2头；各配置均记录测试集BLEU、验证集最低Loss、参数量和训练时间；若缩减数据或Epoch已说明且对比公平性有交代。"
+            },
+            {
+              "id": "d7dab765-3b99-4fe6-afbf-5127d2d0ac74",
+              "title": "翻译：实验总结与任务机制对比",
+              "instruction": "结合BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响。对比第一次情绪分类实验：说明分类任务为何只需Encoder，而机器翻译为何需要Decoder和Causal Mask。讨论Teacher Forcing训练与自回归推理的区别，以及简单Greedy Decoding的局限。",
+              "check": "总结中已结合定量指标、曲线和案例分析层数与头数影响；已解释Encoder用于分类、Decoder与Causal Mask用于翻译的原因；已讨论Teacher Forcing、自回归推理和Greedy Decoding局限。"
+            },
+            {
+              "id": "383a2495-253c-4c97-9ad1-f4cb5709ef08",
+              "title": "提交：可运行代码、Notebook运行结果与实验报告",
+              "instruction": "提交可运行的PyTorch和Jupyter Notebook运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估。提交实验报告，内容包含模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析。注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+              "check": "代码可运行且包含数据处理、模型定义、训练、翻译推理与评估；Notebook或结果中包含运行结果；报告包含模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析；已注明环境、数据规模、随机种子、实际训练时间和未完成配置原因。"
+            }
+          ],
+          "acceptanceCriteria": [
+            "情感分类实验完成端到端流程：数据加载、六类分布统计、英文分词、词表构建、Padding/Truncation、DataLoader、Transformer编码器模型、训练和固定测试集评估均可复现。",
+            "情感分类实验生成Training Loss和Validation Accuracy曲线，并记录测试集Accuracy与Macro-F1。",
+            "情感分类实验完成1层、2层、6层（若OOM则说明算力和原因）及多头配置的对比，性能表包含Accuracy、Macro-F1、参数量和训练时间，且对比设置保持一致。",
+            "翻译实验完成平行语料读取、去重后按80%/10%/10%划分、中文字符级与英文词级分词、特殊标记设置、词表构建、Padding/Truncation、Decoder输入与标签移位及DataLoader构建。",
+            "翻译模型包含Encoder–Decoder、Masked Self-Attention、Cross-Attention、Padding Mask和Causal Mask；使用Teacher Forcing训练并保存验证集损失最低的模型。",
+            "翻译实验生成训练与验证损失曲线，完成Greedy Decoding，展示至少5组初步翻译案例，并在固定测试集上展示至少10组翻译案例和错误分析。",
+            "翻译实验计算语料级BLEU，完成1+1层/4头、2+2层/4头基线、3+3层/4头、2+2层/2头的结构对比，表格包含测试集BLEU、验证集最低Loss、参数量和训练时间；若缩减数据或Epoch已说明原因。",
+            "实验总结结合BLEU、曲线与案例说明层数和注意力头数影响，并解释分类任务只需Encoder、翻译任务需要Decoder与Causal Mask的原因，以及Teacher Forcing与自回归推理、Greedy Decoding的差异和局限。",
+            "提交物包含可运行的PyTorch与Jupyter Notebook运行结果代码、实验报告、模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析，并注明训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。"
+          ],
+          "pitfalls": [
+            "datasets安装或版本不兼容可能导致情感数据集加载失败，应按提示调整datasets版本。",
+            "情感分类六类标签编号与名称必须保持一致，统计分布和评估时不能混用标签映射。",
+            "最大序列长度、词表大小、批大小等预处理参数需记录并在对比实验中保持一致，否则指标不可比。",
+            "情感分类池化方式需明确，不能在不说明的情况下仅依赖任意单一位置表示。",
+            "翻译语料两列顺序容易混淆，必须确认读取后构造的是中文→英文句对，而不是英文→中文。",
+            "翻译实验必须在划分前去除完全重复句对，否则可能造成训练集与测试集数据泄漏。",
+            "翻译词表只能由训练集构建，并需统一处理<unk>未登录词；验证集和测试集不得参与词表构建。",
+            "英文目标序列必须正确添加<bos>和<eos>，Decoder输入去掉末尾token、标签去掉开头token，避免移位错误。",
+            "源端Padding Mask、目标端Padding Mask和Causal Mask均需正确传入模型；缺少Causal Mask会导致模型看到未来词。",
+            "CrossEntropyLoss需设置ignore_index=pad_id，并核对logits与标签形状，避免Padding参与损失计算或维度错位。",
+            "Greedy Decoding需在遇到<eos>或达到最大长度时停止，否则可能重复生成或无法结束。",
+            "结构对比实验必须保持数据划分、词表、训练轮数、优化器及其他超参数一致；若因算力缩减数据或Epoch，需明确说明以保证结论公平。",
+            "CPU训练时间可能较长，6层编码器或3+3层翻译模型可能出现OOM；不能伪造结果，应记录实际算力、配置和OOM原因。",
+            "BLEU需在固定测试集上按语料级计算，不能混用不同测试集或不同解码设置的结果进行比较。",
+            "报告中不能只给Accuracy或BLEU单一指标，应同时记录Macro-F1、参数量、训练时间、验证损失及必要的翻译案例分析。",
+            "提交时需注明随机种子、数据规模、训练环境和实际训练时间；无法完成的配置需说明原因，不能省略。"
+          ]
+        },
+        "progress": {},
+        "messages": [],
+        "versions": [
+          {
+            "number": 1,
+            "rationale": "依据实验手册生成初始方案",
+            "createdAt": "2026-12-07T11:30:47.284Z",
+            "plan": {
+              "goal": "在两次90分钟实验课内完成两个综合性、对比性实验：第一，使用PyTorch构建Transformer自注意力编码器完成DAIR.AI Emotion英文短文本六类情绪分类，覆盖分词、词表构建、Padding/Truncation、DataLoader、模型训练评估及不同层数和注意力头数配置比较；第二，构建Transformer Encoder–Decoder完成ManyThings/Tatoeba中英短句翻译，覆盖中文字符级/英文词级分词、特殊标记、目标序列移位、掩码、Teacher Forcing训练、Greedy Decoding、BLEU评估、错误分析和结构对比，并按提交要求形成可运行代码与实验报告。",
+              "prerequisites": [
+                "实验环境为macOS、CPU、Python 3.11.16、NumPy 2.4.6、PyTorch 2.14.0；安装并使用Python、PyTorch、Scikit-learn、Matplotlib；翻译实验可选安装SacreBLEU。",
+                "情感分类需可访问Hugging Face数据集dair-ai/emotion；先安装datasets，若版本不兼容需按提示调整datasets版本。",
+                "翻译实验需下载ManyThings/Tatoeba中英平行语料cmn-eng.zip，并读取其中的cmn.txt；确认文件为Tab分隔，至少包含英文句子和中文句子两列。",
+                "情感分类使用推荐split配置：训练集16,000条、验证集2,000条、测试集2,000条；翻译实验按80%/10%/10%划分训练、验证、测试集，划分前去除完全重复句对。",
+                "CPU训练可能较慢；翻译实验可固定随机种子后抽取10,000–20,000对短句，算力不足可减少至5,000对，并需在报告中说明。",
+                "准备固定随机种子设置，并准备保存代码、模型文件、损失曲线、指标表、翻译案例和实验报告的目录。"
+              ],
+              "steps": [
+                {
+                  "id": "c057dfe3-d2d6-4b42-9b28-b7323959f456",
+                  "title": "情感分类：加载数据并探索六类标签分布",
+                  "instruction": "使用datasets.load_dataset(\"dair-ai/emotion\", \"split\")加载数据集，分别获取train、validation、test。查看并打印训练集样例，核对六个类别编号与名称：0 Sadness、1 Joy、2 Love、3 Anger、4 Fear、5 Surprise。统计六类情绪标签的样本分布，并记录训练集、验证集、测试集规模。",
+                  "check": "已展示数据样例，已记录六类标签名称与编号，已统计并记录六类样本分布和三个split的样本数。"
+                },
+                {
+                  "id": "f13c1362-9f91-4acd-ac84-0a9d200da742",
+                  "title": "情感分类：英文分词、词表构建、Padding/Truncation与DataLoader",
+                  "instruction": "完成英文文本分词、词汇表构建及词语到整数ID的映射。按建议最大序列长度64完成Padding和Truncation，按Batch Size 64使用DataLoader构建批次。词汇表上限建议10,000，可按需要调整并记录。输出词表、编码后的训练/验证/测试数据和对应DataLoader。",
+                  "check": "每条文本已转换为整数ID序列并完成定长处理；批次样本与标签形状对应；词表大小、最大序列长度、批大小已记录。"
+                },
+                {
+                  "id": "0bb77847-bf0e-4b78-8cfd-3115590f550c",
+                  "title": "情感分类：搭建Transformer编码器分类模型",
+                  "instruction": "按Embedding→位置编码→多头自注意力→前馈网络→分类头→Emotion Classification的结构搭建模型。使用nn.Embedding生成词嵌入并叠加位置编码，可使用nn.TransformerEncoder建立序列模型。对编码序列采用首token池化或平均池化得到句向量进行分类，避免仅依赖单一位置。实现前向传播、CrossEntropyLoss计算与反向传播。基线参数：Embedding Dimension 100、Hidden Dimension 128、Encoder Layers 1、Batch Size 64、Learning Rate 0.001、Optimizer Adam、Loss CrossEntropyLoss、Epochs 5–10。",
+                  "check": "模型输出维度为6类；前向传播、损失计算和反向传播流程完整；池化方式明确；关键超参数已记录。"
+                },
+                {
+                  "id": "c11ea652-c57a-44cf-bcfa-c862df34eae3",
+                  "title": "情感分类：训练、曲线绘制与测试集评估",
+                  "instruction": "按设定的5–10个Epoch训练模型，记录每个Epoch的训练损失和验证集准确率。使用Matplotlib绘制Training Loss和Validation Accuracy曲线。在固定测试集上统计最终分类结果，记录Accuracy，并使用Scikit-learn计算Macro-F1。",
+                  "check": "已记录每个Epoch的训练损失与验证准确率；已生成Training Loss和Validation Accuracy曲线；已在固定测试集上得到Accuracy和Macro-F1结果。"
+                },
+                {
+                  "id": "ed668185-f9fe-4df4-8c41-d23f83dfb56a",
+                  "title": "情感分类：实现不同配置Transformer",
+                  "instruction": "保持数据划分、词向量维度、隐藏层维度、优化器、训练轮数等实验设置一致，在基线Transformer基础上调整编码器层数、注意力头数num_heads与隐藏维度等配置并分别实现。至少覆盖1层、2层、6层配置以及一个明确记录头数的多头配置；若6层配置因算力不足出现OOM，记录实际算力/配置和OOM原因。运行各配置的训练与评估，理解注意力头数与层数对模型容量和效果的影响。",
+                  "check": "各对比配置均已实现并记录明确参数；各配置均完成训练与评估，或因算力不足按实际情况记录原因；对比实验设置保持公平。"
+                },
+                {
+                  "id": "fa482194-4322-434b-8f1e-47939b8d16c1",
+                  "title": "情感分类：填写模型性能比较表",
+                  "instruction": "整理并填写性能比较表，行包括Transformer（1层）、Transformer（2层）、Transformer（6层，若OOM需标注算力和原因）、Multi-head（记录实际头数）；列包括Accuracy、Macro-F1、参数量、训练时间（秒）。基于同一测试集和一致评估方式汇总结果。",
+                  "check": "比较表包含所有要求配置和四项指标；6层配置若未完成已说明原因；Multi-head配置已注明实际头数；训练时间与参数量记录完整。"
+                },
+                {
+                  "id": "8c988545-b122-4d2d-ad8a-567deec0ebe0",
+                  "title": "翻译：读取平行语料并展示样例、统计句长",
+                  "instruction": "使用zipfile读取cmn-eng.zip中的cmn.txt，以utf-8-sig解码并按行读取。每行通常以Tab分隔，仅使用前两列，并确认翻译方向为中文→英文；按parts[1]为中文、parts[0]为英文构造句对。展示至少5组中英句对样例，统计中文句子和英文句子的长度分布。",
+                  "check": "已正确读取cmn.txt并使用前两列；已确认数据方向为中文→英文；已展示至少5组样例并记录中英文句长分布。"
+                },
+                {
+                  "id": "cd764f9a-584b-4c14-948d-74622644c598",
+                  "title": "翻译：去重抽样、划分、词表构建、目标移位与DataLoader",
+                  "instruction": "划分前先去除完全重复句对，避免数据泄漏。固定随机种子，随机抽取10,000–20,000对短句；如算力不足可减少至5,000对并记录。按80%/10%/10%划分训练、验证、测试集。中文采用字符级分词，英文采用简单词级分词，统一小写并处理标点。设置<pad>、<unk>、<bos>、<eos>特殊标记；建议最大源/目标长度分别为32/32；词表仅由训练集构建。在英文目标句首尾添加<bos>和<eos>，构造Decoder输入时去掉末尾token，构造预测标签时去掉开头token。使用DataLoader构建批次，Batch Size设为32–64。",
+                  "check": "已去除完全重复句对后再划分；中英文词表和特殊标记已建立且词表仅由训练集构建；序列已完成Token→ID、Padding、Truncation；Decoder输入与标签移位形状对应；DataLoader批次可用。"
+                },
+                {
+                  "id": "38f83665-f560-4ff8-a988-47608085fdf7",
+                  "title": "翻译：搭建Transformer Encoder–Decoder模型",
+                  "instruction": "按中文输入→Embedding+位置编码→Encoder→Decoder（Masked Self-Attention+Cross-Attention）→Linear→英文词概率的结构搭建模型。可直接使用nn.Transformer(batch_first=True)，不要求手写多头注意力。参数建议：Embedding/d_model 128、Attention Heads 4、Encoder Layers 2、Decoder Layers 2、Feedforward Dimension 256、Batch Size 32–64、Learning Rate 0.0005、Optimizer Adam、Loss CrossEntropyLoss(ignore_index=pad_id)、Epochs 5–10并可调整。实现源序列Padding Mask、目标序列Padding Mask以及目标端Causal Mask，防止模型提前看到未来词。输出层映射到英文词表大小；使用Teacher Forcing训练，并核对logits与标签的形状对应关系。",
+                  "check": "模型结构包含Encoder、Decoder、Masked Self-Attention、Cross-Attention和输出层；三类掩码均已实现并传入模型；输出logits维度与英文词表大小一致；Teacher Forcing下logits与标签形状对应。"
+                },
+                {
+                  "id": "700bbc4d-f51f-43ae-9c6c-90694e6e1b4b",
+                  "title": "翻译：训练、保存最佳模型与Greedy Decoding初步翻译",
+                  "instruction": "实现训练和验证循环，记录每个Epoch的Training Loss和Validation Loss。绘制损失曲线，保存验证集损失最低的模型。实现Greedy Decoding：从<bos>开始逐词预测，遇到<eos>或达到最大长度时停止。展示至少5组“中文原句/英文参考/模型翻译”对照。",
+                  "check": "已记录每个Epoch的训练损失和验证损失并生成损失曲线；已保存验证集损失最低的模型；已实现Greedy Decoding并能生成翻译；已展示至少5组三类对照案例。"
+                },
+                {
+                  "id": "253c05ad-2cb2-4eb1-91d3-2588dc1f0f4c",
+                  "title": "翻译：测试集BLEU评估与错误分析",
+                  "instruction": "在固定测试集上执行Greedy Decoding，使用SacreBLEU或其他标准BLEU实现计算语料级BLEU。展示至少10组测试翻译，分析词序错误、漏译、重复生成及未登录词等现象。统计参数量、训练时间，并讨论句子长度与翻译质量之间的关系。",
+                  "check": "已在固定测试集上计算语料级BLEU；已展示至少10组测试翻译；错误分析覆盖词序、漏译、重复生成、未登录词等现象；已记录参数量、训练时间并讨论句子长度与翻译质量。"
+                },
+                {
+                  "id": "9fe1a872-76a0-4706-b7d3-5c4356a0b639",
+                  "title": "翻译：Transformer结构对比实验",
+                  "instruction": "保持数据划分、词表、训练轮数、优化器及其他超参数一致。以2层Encoder+2层Decoder、4个注意力头作为基线，分别比较较浅模型（1+1层/4头）、较深模型（3+3层/4头）及不同注意力头数（2+2层/2头）。运行训练与评估，填写对比表，列为测试集BLEU、验证集最低Loss、参数量、训练时间（秒）。若算力有限，允许减少数据量或Epoch，但需在报告中明确说明，并尽量保持对比公平。",
+                  "check": "对比实验覆盖1+1层/4头、2+2层/4头基线、3+3层/4头、2+2层/2头；各配置均记录测试集BLEU、验证集最低Loss、参数量和训练时间；若缩减数据或Epoch已说明且对比公平性有交代。"
+                },
+                {
+                  "id": "d7dab765-3b99-4fe6-afbf-5127d2d0ac74",
+                  "title": "翻译：实验总结与任务机制对比",
+                  "instruction": "结合BLEU、训练曲线与翻译案例，分析模型层数和注意力头数的影响。对比第一次情绪分类实验：说明分类任务为何只需Encoder，而机器翻译为何需要Decoder和Causal Mask。讨论Teacher Forcing训练与自回归推理的区别，以及简单Greedy Decoding的局限。",
+                  "check": "总结中已结合定量指标、曲线和案例分析层数与头数影响；已解释Encoder用于分类、Decoder与Causal Mask用于翻译的原因；已讨论Teacher Forcing、自回归推理和Greedy Decoding局限。"
+                },
+                {
+                  "id": "383a2495-253c-4c97-9ad1-f4cb5709ef08",
+                  "title": "提交：可运行代码、Notebook运行结果与实验报告",
+                  "instruction": "提交可运行的PyTorch和Jupyter Notebook运行结果代码，包含数据处理、模型定义、训练、翻译推理与评估。提交实验报告，内容包含模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析。注明训练环境、数据规模、随机种子和实际训练时间；无法完成的配置需说明原因。",
+                  "check": "代码可运行且包含数据处理、模型定义、训练、翻译推理与评估；Notebook或结果中包含运行结果；报告包含模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析；已注明环境、数据规模、随机种子、实际训练时间和未完成配置原因。"
+                }
+              ],
+              "acceptanceCriteria": [
+                "情感分类实验完成端到端流程：数据加载、六类分布统计、英文分词、词表构建、Padding/Truncation、DataLoader、Transformer编码器模型、训练和固定测试集评估均可复现。",
+                "情感分类实验生成Training Loss和Validation Accuracy曲线，并记录测试集Accuracy与Macro-F1。",
+                "情感分类实验完成1层、2层、6层（若OOM则说明算力和原因）及多头配置的对比，性能表包含Accuracy、Macro-F1、参数量和训练时间，且对比设置保持一致。",
+                "翻译实验完成平行语料读取、去重后按80%/10%/10%划分、中文字符级与英文词级分词、特殊标记设置、词表构建、Padding/Truncation、Decoder输入与标签移位及DataLoader构建。",
+                "翻译模型包含Encoder–Decoder、Masked Self-Attention、Cross-Attention、Padding Mask和Causal Mask；使用Teacher Forcing训练并保存验证集损失最低的模型。",
+                "翻译实验生成训练与验证损失曲线，完成Greedy Decoding，展示至少5组初步翻译案例，并在固定测试集上展示至少10组翻译案例和错误分析。",
+                "翻译实验计算语料级BLEU，完成1+1层/4头、2+2层/4头基线、3+3层/4头、2+2层/2头的结构对比，表格包含测试集BLEU、验证集最低Loss、参数量和训练时间；若缩减数据或Epoch已说明原因。",
+                "实验总结结合BLEU、曲线与案例说明层数和注意力头数影响，并解释分类任务只需Encoder、翻译任务需要Decoder与Causal Mask的原因，以及Teacher Forcing与自回归推理、Greedy Decoding的差异和局限。",
+                "提交物包含可运行的PyTorch与Jupyter Notebook运行结果代码、实验报告、模型结构与关键参数、Loss曲线、BLEU对比表、至少10组翻译案例及分析，并注明训练环境、数据规模、随机种子、实际训练时间和未完成配置原因。"
+              ],
+              "pitfalls": [
+                "datasets安装或版本不兼容可能导致情感数据集加载失败，应按提示调整datasets版本。",
+                "情感分类六类标签编号与名称必须保持一致，统计分布和评估时不能混用标签映射。",
+                "最大序列长度、词表大小、批大小等预处理参数需记录并在对比实验中保持一致，否则指标不可比。",
+                "情感分类池化方式需明确，不能在不说明的情况下仅依赖任意单一位置表示。",
+                "翻译语料两列顺序容易混淆，必须确认读取后构造的是中文→英文句对，而不是英文→中文。",
+                "翻译实验必须在划分前去除完全重复句对，否则可能造成训练集与测试集数据泄漏。",
+                "翻译词表只能由训练集构建，并需统一处理<unk>未登录词；验证集和测试集不得参与词表构建。",
+                "英文目标序列必须正确添加<bos>和<eos>，Decoder输入去掉末尾token、标签去掉开头token，避免移位错误。",
+                "源端Padding Mask、目标端Padding Mask和Causal Mask均需正确传入模型；缺少Causal Mask会导致模型看到未来词。",
+                "CrossEntropyLoss需设置ignore_index=pad_id，并核对logits与标签形状，避免Padding参与损失计算或维度错位。",
+                "Greedy Decoding需在遇到<eos>或达到最大长度时停止，否则可能重复生成或无法结束。",
+                "结构对比实验必须保持数据划分、词表、训练轮数、优化器及其他超参数一致；若因算力缩减数据或Epoch，需明确说明以保证结论公平。",
+                "CPU训练时间可能较长，6层编码器或3+3层翻译模型可能出现OOM；不能伪造结果，应记录实际算力、配置和OOM原因。",
+                "BLEU需在固定测试集上按语料级计算，不能混用不同测试集或不同解码设置的结果进行比较。",
+                "报告中不能只给Accuracy或BLEU单一指标，应同时记录Macro-F1、参数量、训练时间、验证损失及必要的翻译案例分析。",
+                "提交时需注明随机种子、数据规模、训练环境和实际训练时间；无法完成的配置需说明原因，不能省略。"
+              ]
+            }
+          }
+        ],
+        "pending": [],
+        "codeAnalyses": [],
+        "report": null
+      },
+      "request": {
+        "manualId": "793c4cdd-c723-4dfb-9c59-3ab9dfa0c25c",
+        "title": "DL03 Transformer 翻译目标对齐",
+        "environment": "macOS，CPU，Python 3.11.16，NumPy 2.4.6，PyTorch 2.14.0",
+        "courseIds": []
+      },
+      "elapsedMs": 49375
+    }
+  ],
+  "inFlight": null,
+  "experimentId": "172d088c-57c2-4f83-8c1c-55ca4aaeb248",
+  "scan": {
+    "method": "POST",
+    "url": "/api/experiments/172d088c-57c2-4f83-8c1c-55ca4aaeb248/workspace/scan",
+    "at": "2026-12-07T11:30:47.288Z",
+    "status": 200,
+    "response": {
+      "root": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL03/源码",
+      "files": [
+        {
+          "path": "solution.py",
+          "bytes": 357,
+          "language": "Python"
+        },
+        {
+          "path": "token_ids.py",
+          "bytes": 24,
+          "language": "Python"
+        }
+      ],
+      "totalFiles": 2,
+      "truncated": false
+    },
+    "request": {
+      "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL03/源码"
+    },
+    "elapsedMs": 14
+  },
+  "analysisAttempts": [
+    {
+      "method": "POST",
+      "url": "/api/experiments/172d088c-57c2-4f83-8c1c-55ca4aaeb248/code-analyses",
+      "at": "2026-12-07T11:30:47.303Z",
+      "status": 200,
+      "response": {
+        "id": "478b3866-7a1a-4e68-9055-575295f275dd",
+        "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL03/源码",
+        "question": "正在做Transformer 翻译目标对齐。训练损失变化不正常，怀疑目标序列与解码器输入对齐错误。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": {
+          "batchCount": 1,
+          "scanTruncated": false,
+          "included": [
+            {
+              "path": "solution.py",
+              "language": "Python",
+              "chars": 357,
+              "truncated": false
+            },
+            {
+              "path": "token_ids.py",
+              "language": "Python",
+              "chars": 24,
+              "truncated": false
+            }
+          ],
+          "omitted": []
+        },
+        "result": {
+          "answer": "根因在 solution.py 第8–9行：`decoder_input` 和 `labels` 都取 `full[:, :-1]`，两者完全相同，目标序列没有右移一位。按实验手册的翻译数据步骤，Decoder 输入应去掉末尾 token，标签应去掉开头 token；因此正确做法是 `decoder_input = full[:, :-1]`，`labels = full[:, 1:]`。当前写法会让每个位置都学习预测当前输入 token（首位置监督 BOS、EOS 不进入标签），而不是预测下一个英文词，训练损失会因此异常。最小修改只改 `labels` 的切片。该结论来自静态阅读，未运行代码。\nPATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"    decoder_input = full[:, :-1]\\n    labels = full[:, :-1]\",\"after\":\"    decoder_input = full[:, :-1]\\n    labels = full[:, 1:]\"}]}",
+          "summary": "本批文件 solution.py 定义 decoder_batch：输入英文目标 ID 序列列表，为每条序列加 BOS/EOS，按批内最大长度补 PAD，然后切片返回 decoder_input 与 labels 两个张量。token_ids.py 只定义 PAD=0、BOS=1、EOS=2，是 solution.py 的依赖。关键数据流是“加特殊标记→Padding→切片”，但当前切片错误导致输入与标签未移位。待确认的问题包括：上游是否已按最大目标长度 32 截断，以及训练损失是否设置 ignore_index=PAD；这些不在本批两个文件中。",
+          "findings": [
+            {
+              "file": "solution.py",
+              "lineStart": 8,
+              "lineEnd": 9,
+              "severity": "高",
+              "category": "逻辑错误",
+              "title": "标签未右移，Decoder 输入与标签完全相同",
+              "detail": "第8行 decoder_input 取 full[:, :-1]，第9行 labels 也取 full[:, :-1]，两者逐元素相同。这样每个位置监督的是当前 token 而不是下一个 token：首位置监督 BOS，末尾 EOS 没有作为标签参与训练，直接破坏 Teacher Forcing 的目标对齐，是训练损失异常的根因。",
+              "suggestion": "将第9行改为 labels = full[:, 1:]，保持 decoder_input = full[:, :-1] 不变。"
+            },
+            {
+              "file": "solution.py",
+              "lineStart": 5,
+              "lineEnd": 7,
+              "severity": "中",
+              "category": "手册偏差",
+              "title": "目标批次只做 Padding，未按建议最大目标长度截断",
+              "detail": "targets 按原句长度加 BOS/EOS，width 直接取批内最大长度，没有按实验手册建议的最大目标长度 32 截断。若上游未预先截断，长目标会生成超过 32 的宽度，和翻译实验的 Padding/Truncation 要求不一致；这不是本次对齐错误的根因，但会影响批次形状与训练稳定性。",
+              "suggestion": "在上游或本函数中加入最大目标长度参数，先截断 sentence 再添加 BOS/EOS，确保 EOS 保留且宽度不超过设定上限。"
+            }
+          ],
+          "planAlignment": "对应『翻译：去重抽样、划分、词表构建、目标移位与DataLoader』中的目标移位与 DataLoader 构造要求。实验手册明确要求“Decoder 输入去掉末尾 token、标签去掉开头 token”，当前 solution.py 的 labels 未去掉开头 token，因此与手册目标移位规则不符；当前记录未显示该步骤已完成执行结果，无法确认上游截断和损失 ignore_index 设置。"
+        },
+        "createdAt": "2026-12-07T11:31:06.120Z"
+      },
+      "request": {
+        "path": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL03/源码",
+        "question": "正在做Transformer 翻译目标对齐。训练损失变化不正常，怀疑目标序列与解码器输入对齐错误。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+        "files": [
+          "solution.py",
+          "token_ids.py"
+        ],
+        "errorLog": ""
+      },
+      "elapsedMs": 18819
+    }
+  ],
+  "completeCoverage": true,
+  "analysis": {
+    "id": "478b3866-7a1a-4e68-9055-575295f275dd",
+    "workspacePath": "/Users/ck/Documents/university/lab/人工智能实践/labmate/project/TEST/TEST B/样本/DL03/源码",
+    "question": "正在做Transformer 翻译目标对齐。训练损失变化不正常，怀疑目标序列与解码器输入对齐错误。\n请结合所选代码和实验手册找出根因，指出文件与行号，并给出可以直接应用的最小修改。\n如果可以确定修改，请在 answer 文本末尾加上 PATCH_JSON= 和一个 JSON 对象。\n对象包含 edits 数组；每项指定 file（相对路径）、before（原文件中唯一出现的完整原代码片段，保留缩进）、after（替换后的完整片段）。",
+    "files": {
+      "batchCount": 1,
+      "scanTruncated": false,
+      "included": [
+        {
+          "path": "solution.py",
+          "language": "Python",
+          "chars": 357,
+          "truncated": false
+        },
+        {
+          "path": "token_ids.py",
+          "language": "Python",
+          "chars": 24,
+          "truncated": false
+        }
+      ],
+      "omitted": []
+    },
+    "result": {
+      "answer": "根因在 solution.py 第8–9行：`decoder_input` 和 `labels` 都取 `full[:, :-1]`，两者完全相同，目标序列没有右移一位。按实验手册的翻译数据步骤，Decoder 输入应去掉末尾 token，标签应去掉开头 token；因此正确做法是 `decoder_input = full[:, :-1]`，`labels = full[:, 1:]`。当前写法会让每个位置都学习预测当前输入 token（首位置监督 BOS、EOS 不进入标签），而不是预测下一个英文词，训练损失会因此异常。最小修改只改 `labels` 的切片。该结论来自静态阅读，未运行代码。\nPATCH_JSON={\"edits\":[{\"file\":\"solution.py\",\"before\":\"    decoder_input = full[:, :-1]\\n    labels = full[:, :-1]\",\"after\":\"    decoder_input = full[:, :-1]\\n    labels = full[:, 1:]\"}]}",
+      "summary": "本批文件 solution.py 定义 decoder_batch：输入英文目标 ID 序列列表，为每条序列加 BOS/EOS，按批内最大长度补 PAD，然后切片返回 decoder_input 与 labels 两个张量。token_ids.py 只定义 PAD=0、BOS=1、EOS=2，是 solution.py 的依赖。关键数据流是“加特殊标记→Padding→切片”，但当前切片错误导致输入与标签未移位。待确认的问题包括：上游是否已按最大目标长度 32 截断，以及训练损失是否设置 ignore_index=PAD；这些不在本批两个文件中。",
+      "findings": [
+        {
+          "file": "solution.py",
+          "lineStart": 8,
+          "lineEnd": 9,
+          "severity": "高",
+          "category": "逻辑错误",
+          "title": "标签未右移，Decoder 输入与标签完全相同",
+          "detail": "第8行 decoder_input 取 full[:, :-1]，第9行 labels 也取 full[:, :-1]，两者逐元素相同。这样每个位置监督的是当前 token 而不是下一个 token：首位置监督 BOS，末尾 EOS 没有作为标签参与训练，直接破坏 Teacher Forcing 的目标对齐，是训练损失异常的根因。",
+          "suggestion": "将第9行改为 labels = full[:, 1:]，保持 decoder_input = full[:, :-1] 不变。"
+        },
+        {
+          "file": "solution.py",
+          "lineStart": 5,
+          "lineEnd": 7,
+          "severity": "中",
+          "category": "手册偏差",
+          "title": "目标批次只做 Padding，未按建议最大目标长度截断",
+          "detail": "targets 按原句长度加 BOS/EOS，width 直接取批内最大长度，没有按实验手册建议的最大目标长度 32 截断。若上游未预先截断，长目标会生成超过 32 的宽度，和翻译实验的 Padding/Truncation 要求不一致；这不是本次对齐错误的根因，但会影响批次形状与训练稳定性。",
+          "suggestion": "在上游或本函数中加入最大目标长度参数，先截断 sentence 再添加 BOS/EOS，确保 EOS 保留且宽度不超过设定上限。"
+        }
+      ],
+      "planAlignment": "对应『翻译：去重抽样、划分、词表构建、目标移位与DataLoader』中的目标移位与 DataLoader 构造要求。实验手册明确要求“Decoder 输入去掉末尾 token、标签去掉开头 token”，当前 solution.py 的 labels 未去掉开头 token，因此与手册目标移位规则不符；当前记录未显示该步骤已完成执行结果，无法确认上游截断和损失 ignore_index 设置。"
+    },
+    "createdAt": "2026-12-07T11:31:06.120Z"
+  },
+  "stage": "已取得分析"
+}

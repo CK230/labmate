@@ -1,0 +1,6 @@
+{
+  "file": "solution.py",
+  "lineStart": 7,
+  "lineEnd": 7,
+  "cause": "取距离最大值选成了最远的训练样本。"
+}
